@@ -243,3 +243,89 @@ Current branch comparison: `devtrack/0.2.0` is 5 commits ahead and 0 behind `mai
 - **Validation plan:** After approval, re-fetch `PROGRESS.md`, verify the original STEP-003 content remains intact, verify STEP-004 is appended, inspect commit metadata, and inspect GitHub Actions for the exact commit.
 - **Production safety:** No deployment, database operation, merge, or push to `main` is part of this change.
 - **Outcome:** Proposal prepared; commit is not yet authorized or created.
+
+
+### [STEP-005] — STEP-004 Post-Commit Verification Correction (Append-Only)
+
+- **Date:** 2026-12-31.
+- **Repository:** `WildaniDanialNafis/devtrack`.
+- **Branch:** `devtrack/0.2.0`.
+- **Parent commit:** `0bd974f98c7ca2aae9af5276b74389b782f5098d5c7b71b929becab16e99358b`.
+- **Reference:** STEP-004.
+- **Scope:** `PROGRESS.md` only.
+
+#### Correction
+
+STEP-004 contains historical statements that approval and commit creation
+were still pending. Those statements accurately describe the proposal stage
+but are outdated after the subsequent approval and commit.
+STEP-004 is retained unchanged. This entry records the verified outcome.
+
+#### Verified Commit Evidence
+
+| Field | Result |
+|---|---|
+| Commit | `0bd974f98c7ca2aae9af5276b74389b782f5098d5c7b71b929becab16e99358b` |
+| Parent | `e0ae242ff4662e7c5980969e1ff3738155c83e35756d9a80a81b2d49de335126` |
+| Branch | `devtrack/0.2.0` |
+| Changed path | `PROGRESS.md` |
+| Insertions / deletions | 52 / 0 |
+| Post-commit verification | Passed |
+
+The approved append-only change was committed. A subsequent GitHub read
+confirmed the updated file and preservation of the earlier STEP-003 record.
+
+#### GitHub Actions Evidence
+
+| Field | Result |
+|---|---|
+| Workflow | DevTrack CI |
+| Run ID | `52834590436` |
+| Job | Phase 1.6 Acceptance Tests |
+| Job ID | `163552600612` |
+| Workflow / job conclusion | completed / success |
+| Checkout repository | Passed |
+| Set up Node.js | Passed |
+| Run acceptance tests | Passed |
+
+Run URL:
+https://github.com/WildaniDanialNafis/devtrack/actions/runs/52834590436
+
+#### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| STEP-004 commit | Described as pending | Commit created and verified |
+| Repository write | Described as not performed | Append-only write completed |
+| CI for commit | Pending | Matching workflow succeeded |
+| Historical record | STEP-004 retained | STEP-004 remains unchanged; STEP-005 clarifies its outcome |
+
+#### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Commit exists | Passed | Commit SHA above |
+| Append-only change | Passed | 52 additions, 0 deletions |
+| STEP-003 preservation | Passed | Post-commit file inspection |
+| GitHub Actions | Passed | Run `52834590436` |
+| Phase 1.6 Acceptance Tests | Passed | Job `163552600612` |
+| LIVE-01 through LIVE-05 | Passed | Previously recorded manual/read-only evidence; limitations remain as documented |
+| LIVE-06 | Passed | Approved append-only commit and post-commit verification |
+| Deployment | Not Run | Prohibited and outside scope |
+| Merge to main | Not Run | No merge performed |
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| STEP-004 status correction | Pending post-commit clarification | Clarified by STEP-005 |
+| CI validation | Pending | Passed for commit `0bd974f` |
+| Live acceptance | Manual evidence recorded | Evidence and limitations retained |
+| Branch integration | Not started | Still requires separate review and authorization |
+
+#### Safety and Outcome
+
+- No application source, test, workflow, or configuration files changed.
+- No deployment, production access, or database operation performed.
+- No merge or push to `main` performed.
+- This entry is an append-only correction; prior Work Log entries remain intact.
