@@ -168,3 +168,26 @@ The baseline CI run validates the deterministic policy model. It does not establ
 | Step ID(s) | Archive path | Original pointer | Notes |
 |---|---|---|---|
 | STEP-001 | `docs/progress/phase-1.6-acceptance.md` | This report | Detailed acceptance evidence |
+
+
+### [STEP-003] — Post-Commit Status Correction (Append-Only)
+
+- **Date:** 2026-12-31.
+- **Branch:** `devtrack/0.2.0`.
+- **Parent commit:** `d264b865919573ecd5215eebb39d5d991f21b114a4a3db3c4a1c945788a34880`.
+- **Evidence:** Final documentation commit `d264b865919573ecd5215eebb39d5d991f21b114a4a3db3c4a1c945788a34880` contains the two progress documents. Matching GitHub Actions run `52827188814` completed successfully; job `Phase 1.6 Acceptance Tests` (`163527452698`) and its checkout, Node.js setup, and acceptance-test steps passed.
+- **Correction:** Pending statements in STEP-002 are retained as a historical snapshot. This entry records the subsequent commit and matching CI outcome.
+- **Current outcome:** Final documentation commit and matching CI are Passed. LIVE-01 through LIVE-06 remain Not Run. No merge, deployment, production access, or push to `main` occurred.
+- **Next action:** Obtain qualifying evidence for safe live acceptance, then perform a separate branch review before considering integration.
+
+### Current status correction
+
+| Check | Current status | Evidence |
+|---|---|---|
+| Final documentation commit | Passed | `d264b865919573ecd5215eebb39d5d991f21b114a4a3db3c4a1c945788a34880` |
+| Matching GitHub Actions | Passed | Run `52827188814`; job `163527452698` |
+| LIVE-01 through LIVE-06 | Not Run | No qualifying live behavioral evidence |
+| Deployment | Not Run | Outside scope and prohibited |
+| Merge to main | Not Run | No merge performed |
+
+Current branch comparison: `devtrack/0.2.0` is 5 commits ahead and 0 behind `main`. No merge or push to `main` was performed.

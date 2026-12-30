@@ -109,3 +109,51 @@ The planned documentation changes are within the permitted paths and do not alte
 **Deployment validation:** Not Run — deployment is outside the DevTrack workflow scope and must not be performed.
 
 **Overall:** DevTrack 0.2.0 has a successful deterministic CI baseline. Live behavioral acceptance is still outstanding and must not be represented as completed.
+
+
+## 8. Post-Documentation Status Correction — 2026-12-31
+
+This append-only addendum updates the status that was pending when this acceptance record was first committed. Historical sections above are retained as the original snapshot.
+
+### Final documentation commit
+
+| Field | Current evidence |
+|---|---|
+| Repository | `WildaniDanialNafis/devtrack` |
+| Branch | `devtrack/0.2.0` |
+| Parent commit | `ea61476ce8315973c82cb03576f2150b61fbb83e0897dd1c79df60a68ff0f03e` |
+| Documentation commit | `d264b865919573ecd5215eebb39d5d991f21b114a4a3db3c4a1c945788a34880` |
+| Changed paths | `PROGRESS.md`; `docs/progress/phase-1.6-acceptance.md` |
+| Commit message | `docs: add DevTrack 0.2.0 final progress report` |
+
+### Matching GitHub Actions evidence
+
+| Field | Result |
+|---|---|
+| Workflow | DevTrack CI |
+| Run ID | `52827188814` |
+| Event | push |
+| Commit | `d264b865919573ecd5215eebb39d5d991f21b114a4a3db3c4a1c945788a34880` |
+| Workflow status / conclusion | completed / success |
+| Job | Phase 1.6 Acceptance Tests |
+| Job ID | `163527452698` |
+| Checkout, Node.js setup, acceptance test | Passed |
+
+Run URL: https://github.com/WildaniDanialNafis/devtrack/actions/runs/52827188814
+
+### Current validation status
+
+| Check | Status | Evidence / Reason |
+|---|---|---|
+| Final documentation commit | Passed | Commit `d264b865` on `devtrack/0.2.0` |
+| Matching GitHub Actions workflow | Passed | Run `52827188814` completed successfully |
+| Phase 1.6 Acceptance Tests job | Passed | Job `163527452698` completed successfully |
+| LIVE-01 through LIVE-06 | Not Run | No qualifying live behavioral evidence; automated policy-model CI is not a substitute |
+| Deployment | Not Run | Prohibited and outside scope |
+| Merge to main | Not Run | No merge performed |
+
+### Branch and safety state
+
+The branch comparison reports `devtrack/0.2.0` as 5 commits ahead and 0 behind `main`. Merge base: `def2755782b46028af82943ec3b13b085486b8e622cbd673d7c3256e77f13ab4`. No merge, deployment, production access, or push to `main` was performed.
+
+The successful run validates the deterministic CI job on the final documentation commit. It does not establish live ChatGPT behavioral acceptance.
