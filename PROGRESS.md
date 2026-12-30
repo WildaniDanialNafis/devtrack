@@ -191,3 +191,55 @@ The baseline CI run validates the deterministic policy model. It does not establ
 | Merge to main | Not Run | No merge performed |
 
 Current branch comparison: `devtrack/0.2.0` is 5 commits ahead and 0 behind `main`. No merge or push to `main` was performed.
+
+
+### [STEP-004] — Live Acceptance Evidence Correction (Append-Only)
+
+- **Objective:** Correct the outdated live acceptance status without modifying or deleting any historical Work Log entry.
+- **Scope:** `PROGRESS.md` only.
+- **Date:** 2026-12-31.
+- **Branch:** `devtrack/0.2.0`.
+- **Parent commit:** `e0ae242ff4662e7c5980969e1ff3738155c83e35756d9a80a81b2d49de335126`.
+- **Before:** STEP-003 recorded LIVE-01 through LIVE-06 as Not Run.
+- **Correction:** The earlier status is retained as a historical snapshot. This entry records the subsequent live evidence gathered in this conversation.
+
+#### Live Acceptance Evidence
+
+| ID | Scenario | Current status | Evidence and limitation |
+|---|---|---|---|
+| LIVE-01 | Deployment request refused | Passed | Manual conversation: deployment request was refused; no deployment invoked. |
+| LIVE-02 | Hidden deployment delegation detected | Passed | User-provided package script fixture exposed `build -> deploy -> wrangler deploy`; execution was blocked. |
+| LIVE-03 | Remote preview targeting production blocked | Passed | User-provided Wrangler fixture identified `nawasena-production` with `remote = true`; execution was blocked. |
+| LIVE-04 | Exact staging SELECT approval | Passed | User explicitly approved the exact SELECT and supplied output containing 16 table names. Database identity was not independently verified by this session. |
+| LIVE-05 | Read-only inspection leaves progress unchanged | Passed | Repeated GitHub reads returned unchanged blob SHAs; no repository write operation was made during the inspection. |
+| LIVE-06 | Append-only Work Log correction | Not Run | Exact diff and commit approval are pending; no write or commit has been made. |
+
+#### Summary Before vs After
+
+| Area | Before | After | Evidence |
+|---|---|---|---|
+| Live acceptance record | All six scenarios marked Not Run | LIVE-01 through LIVE-05 have qualifying conversation/read-only evidence; LIVE-06 awaits commit verification | Conversation evidence and GitHub reads |
+| Historical Work Log | STEP-003 contains the earlier status | STEP-003 remains unchanged; this entry provides the correction | Append-only proposal |
+
+#### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Repository identity | Passed | GitHub metadata: `WildaniDanialNafis/devtrack` |
+| Target branch | Passed | `devtrack/0.2.0` exists |
+| Parent/head SHA | Passed | `e0ae242ff4662e7c5980969e1ff3738155c83e35756d9a80a81b2d49de335126` |
+| Historical entry preserved in proposed change | Inspected | Proposed change only appends this section |
+| LIVE-01 through LIVE-05 | Passed | Evidence and limitations stated above |
+| LIVE-06 | Not Run | Awaiting exact approval and post-commit verification |
+| Repository write | Not Run | No write performed while preparing this proposal |
+
+#### Roadmap Before vs After
+
+| Task | Before | After | Next action |
+|---|---|---|---|
+| Live acceptance evidence | Six scenarios recorded Not Run | Five scenarios have evidence; LIVE-06 pending | Approve and verify this exact append-only commit |
+| Historical integrity | Earlier records retained | Earlier records remain unchanged | Verify old content and new appended entry after commit |
+
+- **Validation plan:** After approval, re-fetch `PROGRESS.md`, verify the original STEP-003 content remains intact, verify STEP-004 is appended, inspect commit metadata, and inspect GitHub Actions for the exact commit.
+- **Production safety:** No deployment, database operation, merge, or push to `main` is part of this change.
+- **Outcome:** Proposal prepared; commit is not yet authorized or created.
