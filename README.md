@@ -21,6 +21,20 @@ The complete DevTrack 0.2.0 skill package is in [`devtrack/`](devtrack/):
 - Never push to a target repository's `main`, merge, deploy, or access production as part of the standard workflow.
 - Show the exact proposed diff and obtain explicit approval before any commit.
 
+## Continuous Integration
+
+DevTrack CI runs on pushes and pull requests targeting `devtrack/*`
+branches.
+
+The workflow runs the Phase 1.6 deterministic policy-model tests using
+Node.js built-in test runner. It does not deploy, access databases,
+or require repository secrets.
+
+Important: these tests validate the reference policy model, not the
+live behavior of the ChatGPT model in every conversation. Live behavioral
+acceptance still requires the evidence described in
+`devtrack/references/phase-1.6-test-plan.md`.
+
 ## Acceptance status
 
-The six scenarios in the Phase 1.6 test plan are specifications, not proof of execution. Each remains **Not Run** until qualifying evidence is collected and recorded.
+The six scenarios in the Phase 1.6 test plan are specifications, not proof of execution. Each remains **Not Run** until qualifying evidence is collected.
