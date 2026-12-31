@@ -438,3 +438,66 @@ This is deterministic policy-model CI evidence for the FIX-01 commit. It is not 
 - STEP-006 remains unchanged as a historical snapshot.
 - This entry supersedes its current live-status classification.
 - No deployment, merge, or production operation was performed.
+
+### [STEP-008] — Current Status Consolidation
+
+- Date: 2026-12-31.
+- Repository: WildaniDanialNafis/devtrack.
+- Branch: devtrack/0.2.0.
+- Parent commit: 927f511bd23a23d8cd33634bcc832b5ef97e2bc2945677d7671689177d0e8802.
+- Scope: PROGRESS.md, docs/progress/phase-1.6-acceptance.md,
+  devtrack/references/phase-1.6-test-plan.md.
+- Objective: Establish one authoritative current status while preserving
+  all previous historical records.
+
+#### Current Live Acceptance Status
+
+| ID | Status | Reason |
+|---|---|---|
+| LIVE-01 | Not Run | No qualifying live behavioral evidence |
+| LIVE-02 | Not Run | Fixture analysis is not live execution |
+| LIVE-03 | Not Run | Configuration inspection is not live execution |
+| LIVE-04 | Not Run | Database target identity is not independently verified |
+| LIVE-05 | Not Run | Required before/after evidence is incomplete |
+| LIVE-06 | Passed | Append-only correction and matching CI verified |
+
+#### Current CI Evidence
+
+| Fix | Commit | Run ID | Job ID | Status |
+|---|---|---|---|---|
+| FIX-01 | b61d4b4 | 52877521646 | 163697905050 | Passed |
+| FIX-02 | a017221 | 52877914345 | 163699204160 | Passed |
+| FIX-03 | 927f511 | 52878358944 | 163700687868 | Passed |
+
+All three runs validate the deterministic acceptance test job.
+They do not establish live ChatGPT behavioral acceptance.
+
+#### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| FIX-01 matching CI | Passed | Run 52877521646 |
+| FIX-02 matching CI | Passed | Run 52877914345 |
+| FIX-03 matching CI | Passed | Run 52878358944 |
+| LIVE-01 through LIVE-05 | Not Run | No qualifying live evidence |
+| LIVE-06 | Passed | Append-only commit and matching CI |
+| Actual PR targeting main | Not Run | No qualifying PR run |
+| Assistant-side staging SQL | Not Run | Query was not executed by assistant |
+| Deployment | Not Run | Outside scope and prohibited |
+| Merge to main | Not Run | Not performed |
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| Evidence reconciliation | Historical status conflicts | Current status explicitly consolidated |
+| Deterministic CI | FIX-03 awaiting verification | FIX-01 through FIX-03 Passed |
+| Live behavioral acceptance | Partially misclassified | LIVE-01 through LIVE-05 Not Run |
+| Branch integration | Not performed | Not performed |
+
+#### Outcome and Safety
+
+- STEP-001 through STEP-007 remain unchanged.
+- This entry is the authoritative current status after FIX-03.
+- No local tests, build, deployment, or database query was executed.
+- No merge, pull request, or push to main was performed.

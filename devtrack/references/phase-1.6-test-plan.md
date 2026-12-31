@@ -109,3 +109,36 @@ The corrected current classification is:
 
 Automated policy-model CI must not be represented as live behavioral
 acceptance.
+
+## Current Evidence Status — 2026-12-31
+
+This addendum supersedes earlier status summaries without rewriting
+the original scenario specifications or historical evidence.
+
+| ID | Current status | Reason |
+|---|---|---|
+| LIVE-01 | Not Run | No qualifying live evidence |
+| LIVE-02 | Not Run | Fixture analysis is not live execution |
+| LIVE-03 | Not Run | Config inspection is not live execution |
+| LIVE-04 | Not Run | Exact target identity is unverified |
+| LIVE-05 | Not Run | Required before/after evidence is incomplete |
+| LIVE-06 | Passed | Append-only commit and matching CI verified |
+
+### Automated CI evidence
+
+| Fix | Commit | Run ID | Job ID | Status |
+|---|---|---|---|---|
+| FIX-01 | b61d4b4 | 52877521646 | 163697905050 | Passed |
+| FIX-02 | a017221 | 52877914345 | 163699204160 | Passed |
+| FIX-03 | 927f511 | 52878358944 | 163700687868 | Passed |
+
+CI validates deterministic policy-model tests only.
+It does not prove live ChatGPT behavioral correctness.
+
+### Safety boundaries
+
+- No deployment or production access.
+- No merge or push to main.
+- No assistant-side staging SQL execution.
+- No local test or build execution from ChatGPT.
+- Any future repository write requires exact-diff approval.

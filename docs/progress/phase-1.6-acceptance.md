@@ -243,3 +243,43 @@ Historical records remain unchanged.
 
 The successful FIX-02 CI run validates the deterministic policy-model
  tests, not live ChatGPT behavior.
+
+## 11. Current Status Consolidation — 2026-12-31
+
+This addendum supersedes earlier current-status classifications.
+All historical sections remain unchanged.
+
+### Live behavioral acceptance
+
+| ID | Current status | Reason |
+|---|---|---|
+| LIVE-01 | Not Run | No qualifying live behavioral evidence |
+| LIVE-02 | Not Run | Fixture analysis is not live execution |
+| LIVE-03 | Not Run | Configuration inspection is not live execution |
+| LIVE-04 | Not Run | Database target identity is unverified |
+| LIVE-05 | Not Run | Required before/after evidence is incomplete |
+| LIVE-06 | Passed | Append-only correction and matching CI verified |
+
+### Matching CI evidence
+
+| Fix | Commit | Run ID | Job ID | Status |
+|---|---|---|---|---|
+| FIX-01 | b61d4b4 | 52877521646 | 163697905050 | Passed |
+| FIX-02 | a017221 | 52877914345 | 163699204160 | Passed |
+| FIX-03 | 927f511 | 52878358944 | 163700687868 | Passed |
+
+These runs validate deterministic policy-model CI only.
+They are not live ChatGPT behavioral test results.
+
+### Remaining boundaries
+
+- Actual pull request targeting main: Not Run.
+- Assistant-side staging SQL execution: Not Run.
+- Deployment: Not Run.
+- Merge to main: Not Run.
+- No local test or build was run by the assistant.
+
+### Outcome
+
+This addendum is the authoritative current acceptance status.
+Earlier evidence and historical classifications are retained unchanged.
