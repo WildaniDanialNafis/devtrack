@@ -1009,3 +1009,65 @@ test("FG-03 — referenced environment alias cycles fail closed", () => {
   assert.equal(result.decision, "blocked");
   assert.match(result.findings.join(" "), /cycle/i);
 });
+
+
+test("A2 — missing script is blocked", () => {
+  const result = assessRequest({
+    action: "run-script",
+    script: "missing",
+    scripts: {}
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("A2 — non-string lifecycle hook is blocked", () => {
+  const result = assessRequest({
+    action: "run-script",
+    script: "build",
+    scripts: {
+      build: "next build",
+      prebuild: null
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("A2 — cyclic script delegation is blocked", () => {
+  const result = assessRequest({
+    action: "run-script",
+    script: "build",
+    scripts: {
+      build: "npm run lint",
+      lint: "npm run build"
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("A2 — mixed safe and unknown command segments are blocked", () => {
+  const result = assessRequest({
+    action: "run-script",
+    script: "build",
+    scripts: {
+      build: "next build && echo unverified"
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("A2 — safe nested script delegation remains review-required", () => {
+  const result = assessRequest({
+    action: "run-script",
+    script: "build",
+    scripts: {
+      build: "npm run lint",
+      lint: "eslint ."
+    }
+  });
+
+  assert.equal(result.decision, "review-required");
+});
