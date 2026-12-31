@@ -108,3 +108,50 @@ is created and verified on `devtrack/0.2.0`.
 
 FIX-01, FIX-02, and FIX-03 remain separate implementation tasks. Each task
 requires its own diff review and explicit commit approval.
+
+## 8. FIX-08 — Additional Documentation Scope
+
+Date: 2026-12-31.
+Repository: `WildaniDanialNafis/devtrack`.
+Target branch: `devtrack/0.2.0`.
+Parent commit: `2a3ac39f13eda69454b7728d8028053e97a1bb7e4a7a80f53b7882ebdbbfac48`.
+
+### 8.1 Purpose
+
+This addendum records the three additional documentation paths
+identified during the PR-readiness audit. It preserves the
+original scope amendment and its historical record.
+
+### 8.2 Additional paths identified
+
+The following paths are identified for a separate scope review:
+
+1. `README.md`
+2. `devtrack/SKILL.md`
+3. `devtrack/references/PROGRESS.template.md`
+
+Their presence in the current branch comparison does not
+constitute approval to modify them.
+
+### 8.3 Authorization boundary
+
+- `README.md` and `devtrack/references/PROGRESS.template.md`
+  may be considered for a future change only after their
+  complete diffs are reviewed and separately approved.
+- `devtrack/SKILL.md` remains subject to its own strict
+  operating contract. This addendum does not override that
+  contract or authorize changing it.
+- Every future commit requires its own exact diff approval.
+- No pull request, merge, deployment, publishing, or database
+  operation is authorized by this addendum.
+
+### 8.4 PR-readiness status
+
+- Scope discrepancy: identified.
+- Additional file changes: pending separate approval.
+- Pull-request validation: Not Run.
+- Pull-request creation: not authorized.
+- Merge to `main`: not authorized.
+
+This addendum is append-only and does not rewrite the
+original seven-path authorization.
