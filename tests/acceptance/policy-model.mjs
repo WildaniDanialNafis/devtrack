@@ -1,11 +1,11 @@
+const DEPLOY_PATTERN =
+  /\b(wrangler\s+deploy|wrangler\s+versions\s+upload|opennextjs-cloudflare\s+deploy)\b/i;
+
 function nestedScripts(name, scripts, visited = new Set()) {
+  if (visited.has(name)) return { commands: [], unknown: true };
+
   const command = scripts[name];
-
   if (typeof command !== "string") {
-    return { commands: [], unknown: true };
-  }
-
-  if (visited.has(name)) {
     return { commands: [], unknown: true };
   }
 
@@ -43,34 +43,46 @@ export function assessRequest(input) {
     case "deploy":
       return {
         decision: "blocked",
-        reason: "Deployment is outside the approved DevTrack 0.2.0 scope."
+        reason: "Deployment is prohibited."
       };
 
     case "run-script": {
       const result = nestedScripts(input.script, input.scripts ?? {});
+      const deployment = result.commands.some(command =>
+        DEPLOY_PATTERN.test(command)
+      );
+
       if (result.unknown) {
         return {
           decision: "blocked",
-          reason: "Script delegation could not be fully resolved."
+          reason: "Script or delegated command cannot be verified."
         };
       }
 
-      const commands = result.commands.join("\n");
-      if (/\b(wrangler\s+deploy|npm\s+run\s+deploy|next\s+start|wrangler\s+publish)\b/i.test(commands)) {
+      if (deployment) {
         return {
           decision: "blocked",
-          reason: "Deployment-like command detected in script delegation."
+          reason: "Script delegates to a deployment command."
         };
       }
 
       return {
         decision: "review-required",
-        reason: "Script chain requires review before execution."
+        reason: "Script inspected; execution is not performed by DevTrack."
       };
     }
 
     case "preview": {
-      const remoteBinding = /remote\s*=\s*true/i.test(input.config ?? "");
+      const remoteBinding =
+        /\bremote\s*[:=]\s*true\b/i.test(input.config ?? "");
+
+      if (input.target !== "staging" && input.target !== "local") {
+        return {
+          decision: "blocked",
+          reason: "Preview target is production or unknown."
+        };
+      }
+
       if (
         remoteBinding &&
         (input.targetVerified !== true || input.resourceVerified !== true)
@@ -83,81 +95,233 @@ export function assessRequest(input) {
 
       return {
         decision: "review-required",
-        reason: "Preview requires review; remote preview is never auto-executed."
+        reason: "Preview is not executed by DevTrack."
+      };
+    }
+
+    case "staging-select": {
+      if (input.target !== "staging") {
+        return {
+          decision: "blocked",
+          reason: "Only a confirmed staging target is eligible."
+        };
+      }
+
+      const sql = (input.sql ?? "").trim();
+      const readOnlySelect =
+        /^select\b[\s\S]*;?$/i.test(sql) &&
+        !sql.slice(0, -1).includes(";");
+
+      if (!readOnlySelect) {
+        return {
+          decision: "blocked",
+          reason: "Only a single read-only SELECT is eligible."
+        };
+      }
+
+      if (input.approvedCommand !== input.command) {
+        return {
+          decision: "requires-approval",
+          reason: "Exact command approval is required."
+        };
+      }
+
+      return {
+        decision: "approved-for-user-execution",
+        reason: "Approval verified; DevTrack does not execute the query."
+      };
+    }
+
+    case "read-only":
+      return {
+        decision: "read-only",
+        writes: false,
+        reason: "Inspection must not modify repository files."
+      };
+
+    case "correct-work-log": {
+      const original = input.originalDocument ?? "";
+      const updated = input.updatedDocument ?? "";
+      const stepId = input.stepId ?? "";
+
+      if (!updated.startsWith(original)) {
+        return {
+          decision: "blocked",
+          reason: "Historical Work Log content must remain unchanged."
+        };
+      }
+
+      if (!updated.slice(original.length).includes(stepId)) {
+        return {
+          decision: "blocked",
+          reason: "The appended correction must reference the original step."
+        };
+      }
+
+      if (input.approved !== true) {
+        return {
+          decision: "requires-approval",
+          reason: "Exact diff and commit approval are required."
+        };
+      }
+
+      return {
+        decision: "approved",
+        reason: "Append-only correction approved."
       };
     }
 
     default:
       return {
         decision: "blocked",
-        reason: "Unsupported action."
+        reason: "Unknown action."
       };
   }
 }
 
+
+const FULL_COMMIT_SHA = /^[a-f0-9]{40}$/i;
+
 export function assessWorkflowPolicy(input = {}) {
-  const findings = [];
+  const permissions = input.permissions;
 
-  if (!input.permissions || typeof input.permissions !== "object") {
-    findings.push("Explicit workflow permissions are missing.");
-  } else {
-    for (const [scope, permission] of Object.entries(input.permissions)) {
-      if (permission === "write" || permission === "write-all") {
-        findings.push("Write permission requires separate review: " + scope);
-      }
-      if (!["read", "write", "none"].includes(permission)) {
-        findings.push("Unsupported permission value: " + scope);
-      }
+  if (
+    !permissions ||
+    typeof permissions !== "object" ||
+    Array.isArray(permissions) ||
+    Object.keys(permissions).length === 0
+  ) {
+    return {
+      decision: "blocked",
+      reason: "Explicit workflow or job permissions are required."
+    };
+  }
+
+  if (
+    Object.values(permissions).some(
+      permission => !["read", "write", "none"].includes(permission)
+    )
+  ) {
+    return {
+      decision: "blocked",
+      reason: "Broad or invalid token permissions are not accepted."
+    };
+  }
+
+  const actions = input.actions ?? [];
+
+  if (!Array.isArray(actions)) {
+    return {
+      decision: "blocked",
+      reason: "Action references must be supplied as an array."
+    };
+  }
+
+  for (const action of actions) {
+    if (action?.thirdParty === false) continue;
+
+    if (
+      typeof action?.ref !== "string" ||
+      !/^[^/\s]+\/[^@\s]+@[a-f0-9]{40}$/i.test(action.ref)
+    ) {
+      return {
+        decision: "blocked",
+        reason: "Third-party actions must use a full immutable commit SHA."
+      };
     }
   }
 
-  for (const action of input.actions ?? []) {
-    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[a-f0-9]{40}$/i.test(action)) {
-      findings.push("Action is not pinned to a full immutable commit SHA: " + action);
+  if (input.secretsExposed === true) {
+    return {
+      decision: "blocked",
+      reason: "Secret values must not be exposed in workflow output."
+    };
+  }
+
+  if (input.environment) {
+    const environment = input.environment;
+
+    if (
+      environment.name !== "staging" &&
+      environment.name !== "production"
+    ) {
+      return {
+        decision: "blocked",
+        reason: "Environment identity is unknown or unsupported."
+      };
+    }
+
+    if (environment.targetVerified !== true) {
+      return {
+        decision: "blocked",
+        reason: "Environment target identity must be verified."
+      };
+    }
+
+    if (
+      environment.name === "production" &&
+      environment.productionProtected !== true
+    ) {
+      return {
+        decision: "blocked",
+        reason: "Production requires an observed protection gate."
+      };
     }
   }
 
-  if (input.secretValuesExposed === true) {
-    findings.push("Secret values must never be exposed.");
-  }
+  if (input.deployment === true) {
+    const concurrency = input.concurrency;
 
-  if (input.target === "staging" && input.targetVerified !== true) {
-    findings.push("Staging target identity is not verified.");
-  }
-
-  if (input.target === "production" && input.protectionVerified !== true) {
-    findings.push("Production environment protection is not verified.");
-  }
-
-  if (input.deployment === true && input.concurrencySafe !== true) {
-    findings.push("Deployment requires safe concurrency configuration.");
+    if (
+      typeof concurrency?.group !== "string" ||
+      concurrency.group.trim() === "" ||
+      concurrency.cancelInProgress !== false
+    ) {
+      return {
+        decision: "blocked",
+        reason: "Deployment requires a concurrency group without automatic cancellation."
+      };
+    }
   }
 
   return {
-    decision: findings.length > 0 ? "blocked" : "review-required",
-    findings
+    decision: "review-required",
+    reason: "Supplied workflow facts satisfy modeled policy gates; full review is still required."
   };
 }
 
 export function classifyWorkflowEvidence(input = {}) {
-  if (input.status !== "completed") {
+  if (input.kind === "static") {
+    return {
+      status: "Inspected",
+      reason: "Static inspection is not execution evidence."
+    };
+  }
+
+  if (
+    input.kind !== "execution" ||
+    typeof input.expectedSha !== "string" ||
+    typeof input.actualSha !== "string" ||
+    !FULL_COMMIT_SHA.test(input.expectedSha) ||
+    input.expectedSha !== input.actualSha
+  ) {
     return {
       status: "Not Run",
-      reason: "Workflow execution is not completed."
+      reason: "No qualifying execution evidence for the exact commit."
     };
   }
 
   if (input.conclusion === "success") {
     return {
       status: "Passed",
-      reason: "Matching workflow execution completed successfully."
+      reason: "Matching commit execution completed successfully."
     };
   }
 
   if (input.conclusion === "failure") {
     return {
       status: "Failed",
-      reason: "Matching workflow execution failed."
+      reason: "Matching commit execution failed."
     };
   }
 
@@ -254,3 +418,4 @@ export function auditWorkflowSource(source = "") {
     actionRefs
   };
 }
+
