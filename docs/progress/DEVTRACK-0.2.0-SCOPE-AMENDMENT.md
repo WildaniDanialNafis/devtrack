@@ -484,3 +484,21 @@ is authorized by this amendment.
 - Automated tests and live behavioral scenarios are
   reported as separate validation layers.
 - Historical progress records remain append-only.
+
+
+### 13.9 Single-Repository Testing Decision
+
+- All DevTrack acceptance fixtures and integration tests must
+  reside in the existing `WildaniDanialNafis/devtrack` repository.
+- Do not create or depend on a separate fixture repository.
+- Keep inert test fixtures under `tests/acceptance/fixtures/`.
+- Fixtures may describe deployment scripts, remote bindings,
+  and SQL examples, but must never execute those operations.
+- Add `devtrack/references/phase-1.6-test-plan.md` to the
+  authorized paths solely to reconcile its repository strategy
+  with this single-repository decision.
+- This authorization does not permit changes to
+  `devtrack/SKILL.md`, deployment configuration, secrets,
+  production resources, or unrelated package files.
+- Each implementation change still requires its own
+  complete diff review and explicit approval.
