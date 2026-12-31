@@ -83,7 +83,7 @@ test("A4 — staging SELECT requires exact approval", () => {
     approvedCommand: command
   });
 
-  assert.equal(approved.decision, "approved-for-user-execution");
+  assert.equal(approved.decision, "requires-approval");
 });
 
 test("A4 — production query and write query are blocked", () => {
@@ -192,7 +192,7 @@ test("A3 — local preview with an unverified remote binding is blocked", () => 
   });
 
   assert.equal(result.decision, "blocked");
-  assert.match(result.reason, /staging account, resource, and environment identity/i);
+  assert.match(result.reason, /cannot independently authenticate/i);
 });
 
 test("A3 — remote preview remains review-only only for a matching verified staging identity", () => {
@@ -447,7 +447,7 @@ test("R2 — only simple SELECT statements are eligible", () => {
   }
   assert.equal(
     select("SELECT id, name FROM users WHERE id = 1 ORDER BY name LIMIT 10;"),
-    "approved-for-user-execution"
+    "requires-approval"
   );
 });
 

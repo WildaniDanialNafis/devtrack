@@ -36,5 +36,5 @@ jobs:
       - name: Install locked test dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Run acceptance tests
-        run: node --test tests/acceptance/phase-1.6.test.mjs
+      - name: Run acceptance tests with coverage
+        run: node --test --experimental-test-coverage tests/acceptance/phase-1.6.test.mjs

@@ -1667,3 +1667,56 @@ policy-model tests only, not live ChatGPT behavioral correctness.
 | Merge commit 19771634c56291f3a8f8a64c3474bc9d6ef83604f335dc7623dedf883fbccab6 | Phase 1.6 Acceptance Tests | Not Run |
 
 This CI validates deterministic policy-model tests only, not live ChatGPT behavior. No PR, merge, deployment, release, workflow dispatch, or rerun is authorized by this record.
+
+
+## DEVTRACK 0.3.0 MAJOR HARDENING — REVIEW ADDENDUM
+
+- **Target branch:** `devtrack/0.3.0-major-hardening`
+- **Parent SHA:** `2c58d3f7a5e19b3a3985115ecf224430bee10b116bae5efa21d6f69e06a47674`
+- **Status:** Proposed tree prepared for review; no commit or branch ref update.
+- **Scope:** policy-model approval hardening, workflow auditor hardening, evidence provenance, acceptance regression coverage, and CI coverage reporting.
+- **Security outcome intended:** caller-supplied booleans and command echoes cannot authorize SQL or commits; remote preview remains blocked without a trusted identity verifier; uncertain workflow constructs fail closed.
+- **Validation:** Not Run for this proposed tree. Existing Actions runs are baseline-only and are not evidence for this change.
+- **Live behavioral acceptance:** Not Run; tracked separately in `docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md`.
+- **Production safety:** no deployment, release, production access, remote SQL, PR, merge, workflow dispatch, or rerun performed.
+- **Next step:** review the exact tree diff and approve the specific commit before commit creation.
+
+### Summary Before vs After
+
+| Area | Before | Proposed after |
+|---|---|---|
+| Approval | Caller input echo could yield approved state | Caller input remains requires-approval |
+| Remote preview | Matching caller booleans could pass identity gate | Remote preview blocked without trusted verifier |
+| Workflow auditor | Limited trigger and shell inspection | Flags privileged triggers, untrusted/secret shell interpolation, deployment commands, local/reusable workflows |
+| Evidence | SHA and conclusion could classify a run | Requires workflow/run/job/step provenance |
+| Coverage | Not reported | Node.js test coverage enabled in CI |
+
+### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Baseline branch and parent | Passed | GitHub branch API; exact parent SHA above |
+| Proposed patch tests | Not Run | No Actions run on proposed commit |
+| Proposed workflow execution | Not Run | No commit or Actions execution |
+| Live behavioral scenarios | Not Run | Protocol created; no live evidence |
+| Deployment / production | Not Run | Not performed |
+
+### Roadmap Before vs After
+
+| Task | Before | Proposed after |
+|---|---|---|
+| MP-01 Approval hardening | Caller assertions accepted in limited paths | Conservative requires-approval |
+| MP-02 Workflow security | Partial static checks | Expanded fail-closed checks |
+| MP-03 Regression tests | Existing 38-test baseline | Additional security regressions proposed |
+| MP-04 Evidence integrity | SHA + conclusion | SHA + workflow/run/job/step |
+| MP-05 Coverage | None | Coverage flag in CI |
+| MP-06 Live behavior | Unstructured pending | Explicit protocol; execution still pending |
+| MP-07 Documentation | 0.2.0 historical records | New versioned addenda; history preserved |
+| MP-08 CI | Single acceptance run | Same required check name with coverage enabled |
+
+### Append-only Work Log — proposed 0.3.0 review
+
+- Action: Prepared a major-hardening patch proposal and behavioral acceptance protocol.
+- Evidence: branch head `2c58d3f7a5e19b3a3985115ecf224430bee10b116bae5efa21d6f69e06a47674`; baseline workflow and source files inspected through GitHub; Node.js 22 and YAML 2.9.1 behavior checked through Context7.
+- Changed paths proposed: `tests/acceptance/policy-model.mjs`, `tests/acceptance/phase-1.6.test.mjs`, `.github/workflows/ci.yml`, `PROGRESS.md`, `docs/progress/DEVTRACK-0.3.0-MAJOR-HARDENING.md`, `docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md`.
+- Outcome: Proposed content prepared for review only. No commit, branch ref update, PR, workflow execution, merge, deployment, or production operation.
