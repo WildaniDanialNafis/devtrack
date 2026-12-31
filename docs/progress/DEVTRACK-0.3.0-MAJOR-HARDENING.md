@@ -29,3 +29,16 @@
 - A trusted approval verifier and secure key/identity lifecycle are not implemented by this policy-only repository. The safe behavior is to refuse authorization rather than infer authenticity.
 - The auditor is a conservative static analyzer, not a complete GitHub Actions interpreter. Findings that require following external reusable workflows, local actions, or dynamic scripts remain blocked for manual review.
 - Coverage is reported by Node.js's experimental test coverage facility; it is not a substitute for live behavioral or GitHub API integration testing.
+
+## Addendum — review hardening scope (2026-12-31)
+
+The review patch extends workflow-source checks to cover additional
+untrusted GitHub contexts, shell use of environment values from workflow,
+job, and step scopes, and untrusted or secret expressions passed to action
+inputs.
+
+These checks are conservative static indicators, not a complete data-flow
+engine. Shell indirection, dynamically generated scripts, composite action
+internals, and external action implementation behavior remain limitations.
+The actual test and coverage results must be recorded from the candidate
+worktree; baseline results are not patch validation.

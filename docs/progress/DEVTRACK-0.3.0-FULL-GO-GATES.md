@@ -45,3 +45,20 @@ FULL GO is not granted until all eight gates have qualifying evidence and
 there are no unresolved P1 safety findings. Any gate marked Not Run, Blocked,
 or Failed prevents FULL GO. Product readiness and target compatibility are
 reported separately.
+
+## Addendum — FG-03 and FG-04 evidence requirements (2026-12-31)
+
+FG-03 threat coverage must include untrusted GitHub context and workflow
+inputs in shell commands, environment-variable flow from workflow/job/step
+scopes, secret flow, and expressions passed to action inputs. Static
+pattern checks remain conservative and cannot certify arbitrary dynamic
+data flow or external action implementations.
+
+FG-04 must distinguish caller-supplied evidence from connector-observed
+evidence. A commit SHA and a success string are insufficient. Record the
+exact workflow path, run ID, head SHA, job, and step, and inspect their
+conclusions through GitHub.
+
+This addendum defines acceptance requirements; it does not mark any gate
+Passed. Live evidence and candidate-SHA Actions results remain separately
+required.

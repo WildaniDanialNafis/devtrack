@@ -30,3 +30,9 @@ test("progress reporting preserves separate required tables", () => {
   assert.match(template, /Roadmap Before vs After/i);
   assert.match(guide, /least-privilege/i);
 });
+
+test("workflow preparation documents environment and action-input trust boundaries", () => {
+  assert.match(guide, /environment variable/i);
+  assert.match(guide, /action input/i);
+  assert.match(guide, /untrusted/i);
+});

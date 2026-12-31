@@ -776,3 +776,78 @@ test("MP-04 — SHA and success without workflow/run/job/step provenance is Not 
   assert.equal(result.status, "Not Run");
   assert.match(result.reason, /workflow path, run ID, job name, and step name/i);
 });
+
+test("MP-03 — untrusted GitHub contexts and workflow inputs are blocked in shell", () => {
+  const expressions = [
+    "${{ github.ref_name }}",
+    "${{ inputs.command }}",
+    "${{ github.event.issue.title }}"
+  ];
+
+  for (const expression of expressions) {
+    const source =
+      "permissions:\n  contents: read\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo '" +
+      expression + "'\n";
+    assert.equal(auditWorkflowSource(source).decision, "blocked", expression);
+  }
+});
+
+test("MP-03 — untrusted environment values reaching shell are blocked", () => {
+  const fixtures = [
+    "env:\n  USER_INPUT: \"${{ github.event.issue.title }}\"\njobs:\n  check:\n    steps:\n      - run: echo \"$USER_INPUT\"\n",
+    "jobs:\n  check:\n    env:\n      USER_INPUT: \"${{ inputs.command }}\"\n    steps:\n      - run: echo \"${USER_INPUT}\"\n",
+    "jobs:\n  check:\n    steps:\n      - env:\n          USER_INPUT: \"${{ github.ref_name }}\"\n        run: echo \"$USER_INPUT\"\n"
+  ];
+
+  for (const body of fixtures) {
+    const source = "permissions:\n  contents: read\n" + body;
+    assert.equal(auditWorkflowSource(source).decision, "blocked");
+  }
+});
+
+test("MP-03 — untrusted values passed to action inputs require blocking review", () => {
+  const source =
+    "permissions:\n  contents: read\njobs:\n  check:\n    steps:\n      - uses: owner/action@0123456789abcdef0123456789abcdef01234567\n        with:\n          command: \"${{ inputs.command }}\"\n";
+  const result = auditWorkflowSource(source);
+
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /action input/i);
+});
+
+test("MP-03 — unused untrusted environment value does not create shell-flow finding", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "env:\n  USER_INPUT: \"${{ github.event.issue.title }}\"\n" +
+    "jobs:\n  check:\n    steps:\n      - run: node --test\n";
+  const result = auditWorkflowSource(source);
+
+  assert.equal(result.decision, "review-required");
+  assert.equal(result.findings.length, 0);
+});
+
+
+test("MP-03 — secret environment values reaching shell are blocked", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  check:\n    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+    "    steps:\n      - run: echo \"$TOKEN\"\n";
+
+  assert.equal(auditWorkflowSource(source).decision, "blocked");
+});
+
+test("MP-03 — only the exact pinned checkout ref input receives its narrow exception", () => {
+  const safeSource =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  check:\n    steps:\n" +
+    "      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10\n" +
+    "        with:\n          ref: \"${{ github.ref }}\"\n";
+
+  const unsafeSource =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  check:\n    steps:\n" +
+    "      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10\n" +
+    "        with:\n          token: \"${{ secrets.DEPLOY_TOKEN }}\"\n";
+
+  assert.equal(auditWorkflowSource(safeSource).findings.length, 0);
+  assert.equal(auditWorkflowSource(unsafeSource).decision, "blocked");
+});

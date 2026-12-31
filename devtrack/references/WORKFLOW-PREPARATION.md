@@ -397,3 +397,26 @@ library/topic consulted and do not rely on stale examples.
 **DevTrack safety rule:** Workflow preparation is not workflow execution.
 Every repository write requires exact-diff approval, and every execution
 claim requires qualifying evidence.
+
+## 15. Untrusted workflow data-flow review
+
+Inspect untrusted values from `github.event`, `github.head_ref`,
+`github.ref`, `github.ref_name`, and `inputs.*`.
+
+Review workflow-level, job-level, and step-level environment variable
+mappings. Trace whether untrusted or secret-derived values reach shell
+commands through `$NAME` or `${NAME}` expansion.
+
+Review every action input (`with` input) passed to an action. An expression passed to an
+action is not automatically safe: inspect the receiving action's behavior
+and trust boundary. If its implementation cannot be inspected, require
+manual review and do not treat static inspection as a security pass.
+
+A documented control input such as `actions/checkout`'s `ref` selector may
+receive a narrowly scoped exception only when the action is pinned to a
+full commit SHA and the input is exactly `${{ github.ref }}`. This exception
+does not apply to other inputs, actions, or GitHub expressions.
+
+Static pattern checks cannot prove complete data-flow safety. Indirect
+expansion, aliases through scripts, generated commands, composite actions,
+and external action internals remain limitations.

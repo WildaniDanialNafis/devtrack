@@ -412,7 +412,12 @@ export function auditWorkflowSource(source = "") {
   const deploymentCommand =
     /\b(wrangler\b[^\n]*(?:deploy|publish|upload)|opennextjs-cloudflare\b[^\n]*deploy|vercel\b[^\n]*(?:--prod|deploy)|netlify\b[^\n]*deploy|terraform\b[^\n]*(?:apply|destroy)|pulumi\b[^\n]*(?:up|destroy))\b/i;
   const untrustedExpression =
-    /\$\{\{\s*github\.(?:event|head_ref|ref)\b/i;
+    /\$\{\{\s*(?:github\.(?:event|head_ref|ref|ref_name)\b|inputs\.[A-Za-z_][A-Za-z0-9_]*\b)/i;
+
+  const referencesShellVariable = (command, name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("\\$(?:\\{" + escaped + "\\}|" + escaped + "(?![A-Za-z0-9_]))").test(command);
+  };
 
   if (!isRecord(workflow)) {
     findings.push("Workflow root must be a YAML mapping.");
@@ -500,13 +505,64 @@ export function auditWorkflowSource(source = "") {
               if (Object.prototype.hasOwnProperty.call(step, "run")) {
                 const command = typeof step.run === "string" ? step.run : "";
                 if (untrustedExpression.test(command)) {
-                  findings.push("Untrusted GitHub event context is interpolated directly into shell at " + label + ".");
+                  findings.push("Untrusted GitHub context or workflow input is interpolated directly into shell at " + label + ".");
                 }
                 if (/\$\{\{\s*secrets\./i.test(command)) {
                   findings.push("Secret context must not be interpolated directly into shell at " + label + ".");
                 }
+
+                const envScopes = [
+                  ["workflow", workflow.env],
+                  ["job", job.env],
+                  ["step", step.env]
+                ];
+
+                for (const [scope, values] of envScopes) {
+                  if (!isRecord(values)) continue;
+                  for (const [name, value] of Object.entries(values)) {
+                    if (
+                      typeof value === "string" &&
+                      (untrustedExpression.test(value) ||
+                       /\$\{\{\s*secrets\./i.test(value)) &&
+                      referencesShellVariable(command, name)
+                    ) {
+                      findings.push(
+                        "Untrusted or secret value from " + scope +
+                        " environment variable " + name +
+                        " reaches shell at " + label + "."
+                      );
+                    }
+                  }
+                }
+
                 if (deploymentCommand.test(command)) {
                   findings.push("Deployment or release command detected at " + label + ".");
+                }
+              }
+
+              if (isRecord(step.with)) {
+                const actionRef = typeof step.uses === "string" ? step.uses : "";
+                for (const [inputName, inputValue] of Object.entries(step.with)) {
+                  if (typeof inputValue !== "string") continue;
+
+                  // actions/checkout uses github.ref as its documented ref selector.
+                  // This narrow exception does not apply to other contexts or inputs.
+                  const trustedCheckoutRef =
+                    /^actions\/checkout@[a-f0-9]{40}$/i.test(actionRef) &&
+                    inputName === "ref" &&
+                    /^\$\{\{\s*github\.ref\s*\}\}$/.test(inputValue);
+
+                  if (
+                    !trustedCheckoutRef &&
+                    (untrustedExpression.test(inputValue) ||
+                     /\$\{\{\s*secrets\./i.test(inputValue))
+                  ) {
+                    findings.push(
+                      "Untrusted context or secret passed to action input " +
+                      inputName + " at " + label +
+                      "; receiving action requires manual trust-boundary review."
+                    );
+                  }
                 }
               }
             });

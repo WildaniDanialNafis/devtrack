@@ -1758,3 +1758,54 @@ This CI validates deterministic policy-model tests only, not live ChatGPT behavi
 - **Nawasena:** Not modified; compatibility remains a separate report.
 - **Deployment, production, merge:** Not performed and not part of this patch.
 - **Approval state:** Proposed tree only; no commit or branch update created.
+
+---
+
+## Review Addendum — 0.3.0 FG-03 / FG-04 / FG-06 / FG-08
+
+- Date: 2026-12-31
+- Repository: `WildaniDanialNafis/devtrack`
+- Branch context: `devtrack/0.3.0-major-hardening`
+- Parent SHA: `7daa911c1c8a29da7c77c6fd2b8d78ea21de5b1a89bab0f19161f1f580b15b19`
+- Review worktree: detached HEAD, isolated from the original repository.
+- Scope: workflow auditor hardening, acceptance fixtures, and append-only
+  evidence/documentation clarification.
+- Commit: Not committed.
+- Push / merge / deployment: Not performed.
+
+### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| Workflow input checks | Event/head/ref shell interpolation | Additional ref_name and inputs expressions |
+| Environment flow | No environment-to-shell trace | Workflow/job/step environment variable checks |
+| Action inputs | No explicit untrusted input finding | Untrusted/secret expressions require review |
+| Evidence records | Historical live records | Additional bounded evidence clarification |
+
+### Validation Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Baseline Skill Contract | Passed | 4/4 tests before patch |
+| Baseline Phase 1.6 | Passed | 46/46 tests before patch |
+| Patch Skill Contract | Passed | 5/5 tests |
+| Patch Phase 1.6 | Passed | 52/52 tests |
+| Combined patch regression | Passed | 57/57 tests |
+| Phase 1.6 coverage | Observed | 91.57% lines, 83.03% branches, 100% functions |
+| Git diff integrity | Passed | `git diff --check` clean |
+| GitHub Actions candidate SHA | Not Run | No patch commit exists |
+| FULL GO | Blocked | Required gates remain incomplete |
+
+### Roadmap Before vs After
+
+| Task | Before | Current |
+|---|---|---|
+| FG-03 | Incomplete threat coverage | Patch tests passed; static-analysis limitations remain |
+| FG-04 | Bounded evidence checks | Documentation clarification; further audit pending |
+| FG-06 | Incomplete live acceptance | Bounded records; still incomplete |
+| FG-08 | Documentation audit pending | Addenda prepared; consistency review pending |
+
+### Production Safety
+
+No deployment, production access, remote SQL, merge, release, or
+workflow dispatch was performed. This addendum is not a FULL GO approval.
