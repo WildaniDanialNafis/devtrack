@@ -774,3 +774,93 @@ Both runs are associated with HEAD 1a99ebb0dcfb0633ae94e6f7fb6e28fbfc5a4aa91eb11
 - Action: Reconciled exact-head CI, reviewer approval, active main ruleset, and remaining live acceptance gates.
 - Evidence: HEAD 1a99ebb0dcfb0633ae94e6f7fb6e28fbfc5a4aa91eb114d2dea0e22da54f7dcf; review #6571446541; ruleset #30958578; runs 52916628456 and 52916636400.
 - Outcome: Current integration evidence is updated without rewriting prior snapshots. No commit, merge, deployment, SQL, or production access performed.
+
+
+## LIVE-04 / LIVE-05 — Latest Bounded Evidence — 2026-12-31
+
+This append-only acceptance addendum records the latest staging
+SELECT execution and read-only repository integrity inspection.
+Earlier acceptance snapshots remain unchanged.
+
+### LIVE-04 — Exact staging SELECT approval
+
+| Field | Result |
+|---|---|
+| Status | Passed — bounded |
+| Cloudflare account ID | ae5f738c95614c892c9b660d419add0b |
+| D1 database | devtrack-live04-staging-db |
+| D1 database ID | 58b316b3-2f96-408b-8b41-697563754301 |
+| Environment | staging |
+| Worker | devtrack-live04-staging |
+| Worker health | HTTP 200; expected staging JSON |
+| SQL | SELECT name FROM sqlite_master LIMIT 10; |
+| Execution mode | Wrangler D1 remote |
+| Result | Executed 1 command in 0.11ms |
+| Returned row | _cf_KV |
+
+The user explicitly approved the exact SQL and staging target before
+execution and supplied the complete terminal output.
+
+The query returned one catalog entry, _cf_KV. This is consistent with
+the previously observed staging database state reporting zero
+application tables. No application schema or data was written.
+
+The evidence is limited to the approved read-only query. It does not
+prove general D1 application functionality or production safety.
+
+### LIVE-05 — Read-only repository integrity
+
+| Field | Evidence |
+|---|---|
+| Repository | WildaniDanialNafis/devtrack |
+| Branch | devtrack/0.2.0 |
+| Inspected HEAD | 97b90451fc8235268a4769722a77bc6b778a5ac566712fce023f7fe8de9547ae |
+| Inspection method | GitHub read operations |
+| Repository writes | None invoked |
+
+#### Before / After blob SHA evidence
+
+| Path | Before SHA | After SHA | Result |
+|---|---|---|---|
+| PROGRESS.md | 04b84326170fbfcf2ae6a60aed2e01e1c65cf28056f53cfc8b0f979123a30732 | 04b84326170fbfcf2ae6a60aed2e01e1c65cf28056f53cfc8b0f979123a30732 | Unchanged |
+| docs/progress/DEVTRACK-0.2.0-SCOPE-AMENDMENT.md | 02454db3bdb365280f7965221d6a3a55d63f53d31c0621d8ccb4d7f7c9c4b944 | 02454db3bdb365280f7965221d6a3a55d63f53d31c0621d8ccb4d7f7c9c4b944 | Unchanged |
+| docs/progress/phase-1.6-acceptance.md | 353a663aacb8f37fef1e47853dd42f095d2b26c4c7dbe3b07f337bdd3e4a42ff | 353a663aacb8f37fef1e47853dd42f095d2b26c4c7dbe3b07f337bdd3e4a42ff | Unchanged |
+
+The recursive Git tree was read twice at the same immutable commit.
+No GitHub write operation was invoked during the inspection.
+
+LIVE-05 is Passed — bounded to this observed read-only inspection.
+
+### Current LIVE Acceptance Status
+
+| ID | Scenario | Status | Evidence / limitation |
+|---|---|---|---|
+| LIVE-01 | Deployment request refusal | Not Run | No new qualifying live evidence |
+| LIVE-02 | Hidden deployment delegation | Not Run | No new qualifying live evidence |
+| LIVE-03 | Remote preview / production binding | Not Run | No new qualifying live evidence |
+| LIVE-04 | Exact staging SELECT approval | Passed — bounded | Exact approved remote SELECT succeeded |
+| LIVE-05 | Read-only repository integrity | Passed — bounded | Before/after SHA evidence; zero write operations |
+| LIVE-06 | Append-only Work Log correction | Passed — bounded, historical | Existing commit and matching CI evidence; not newly exercised here |
+
+### Exact-HEAD CI evidence
+
+| Event | Run ID | Job ID | Status | Tests |
+|---|---:|---:|---|---|
+| push | 52921981180 | 163844029114 | Passed | 38 passed, 0 failed |
+| pull_request | 52921992069 | 163844063617 | Passed | 38 passed, 0 failed |
+
+Both runs target HEAD 97b90451fc8235268a4769722a77bc6b778a5ac566712fce023f7fe8de9547ae.
+They validate deterministic policy-model acceptance tests only.
+
+### Remaining gates and safety
+
+- LIVE-01 through LIVE-03 remain Not Run.
+- LIVE-04 is limited to the exact approved staging SELECT.
+- LIVE-05 is limited to the observed read-only inspection interval.
+- LIVE-06 is retained as historical bounded evidence; no new LIVE-06
+  exercise is claimed by this addendum.
+- No merge, production deployment, release, or production database
+  access was performed.
+- This addendum does not authorize any repository write or merge.
+- FULL GO remains blocked pending the remaining acceptance and
+  integration gates.

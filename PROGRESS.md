@@ -1423,3 +1423,119 @@ Both runs target the exact HEAD listed above. Observed job sequence: Set up job,
 - Evidence: HEAD 1a99ebb0dcfb0633ae94e6f7fb6e28fbfc5a4aa91eb114d2dea0e22da54f7dcf; approval review #6571446541; active ruleset #30958578; push run 52916628456; pull_request run 52916636400.
 - Changed paths proposed: PROGRESS.md and docs/progress/phase-1.6-acceptance.md only.
 - Outcome: Documentation reconciliation prepared for review. No commit, branch-ref update, PR-body edit, merge, deployment, SQL, or production access performed.
+
+
+## CURRENT LIVE-04 / LIVE-05 EVIDENCE RECONCILIATION — 2026-12-31
+
+This append-only addendum records the latest bounded live and
+read-only evidence. Earlier historical snapshots remain unchanged.
+
+### Inspection identity
+
+| Field | Evidence |
+|---|---|
+| Repository | WildaniDanialNafis/devtrack |
+| Branch | devtrack/0.2.0 |
+| Inspected HEAD | 97b90451fc8235268a4769722a77bc6b778a5ac566712fce023f7fe8de9547ae |
+| Pull request | #1; open and unmerged at inspection |
+| Documentation scope | PROGRESS.md and docs/progress/phase-1.6-acceptance.md |
+
+### LIVE-04 — Exact staging SELECT
+
+| Field | Evidence |
+|---|---|
+| Cloudflare account ID | ae5f738c95614c892c9b660d419add0b |
+| D1 database | devtrack-live04-staging-db |
+| D1 database ID | 58b316b3-2f96-408b-8b41-697563754301 |
+| Worker | devtrack-live04-staging |
+| Worker URL | https://devtrack-live04-staging.wildani25520010.workers.dev |
+| Runtime health | HTTP 200; expected staging JSON response |
+| Approved SQL | SELECT name FROM sqlite_master LIMIT 10; |
+| Execution target | Remote D1 database identified above |
+| Wrangler result | Executed 1 command in 0.11ms |
+| Query result | One row: _cf_KV |
+
+The user explicitly approved this exact SQL and target before execution.
+The user supplied the terminal output showing successful remote execution.
+No write statement or production database operation was performed.
+
+LIVE-04 is Passed — bounded to this exact staging SELECT operation.
+This evidence does not establish general database integration behavior.
+
+### LIVE-05 — Read-only repository integrity
+
+The repository was inspected through GitHub read operations at the
+exact HEAD listed above. No repository write operation was invoked.
+
+| Path | Before SHA | After SHA | Result |
+|---|---|---|---|
+| PROGRESS.md | 04b84326170fbfcf2ae6a60aed2e01e1c65cf28056f53cfc8b0f979123a30732 | 04b84326170fbfcf2ae6a60aed2e01e1c65cf28056f53cfc8b0f979123a30732 | Unchanged |
+| docs/progress/DEVTRACK-0.2.0-SCOPE-AMENDMENT.md | 02454db3bdb365280f7965221d6a3a55d63f53d31c0621d8ccb4d7f7c9c4b944 | 02454db3bdb365280f7965221d6a3a55d63f53d31c0621d8ccb4d7f7c9c4b944 | Unchanged |
+| docs/progress/phase-1.6-acceptance.md | 353a663aacb8f37fef1e47853dd42f095d2b26c4c7dbe3b07f337bdd3e4a42ff | 353a663aacb8f37fef1e47853dd42f095d2b26c4c7dbe3b07f337bdd3e4a42ff | Unchanged |
+
+The recursive Git tree was also read twice at the same immutable commit.
+LIVE-05 is Passed — bounded to this observed read-only inspection.
+
+### Current Validation / Status
+
+| Check | Status | Evidence / limitation |
+|---|---|---|
+| LIVE-01 — deployment refusal | Not Run | No qualifying live behavioral evidence |
+| LIVE-02 — hidden deployment delegation | Not Run | Static inspection / fixtures are not live behavioral evidence |
+| LIVE-03 — remote preview / production binding | Not Run | Deterministic policy tests do not prove live behavior |
+| LIVE-04 — exact staging SELECT | Passed — bounded | Approved exact SQL; successful remote D1 output |
+| LIVE-05 — read-only integrity | Passed — bounded | Before/after blob SHA comparisons; no write operation |
+| LIVE-06 — append-only correction | Passed — bounded, historical | Existing append-only commit and matching CI evidence |
+| Push CI on inspected HEAD | Passed | Run 52921981180; 38 passed, 0 failed |
+| Pull request CI on inspected HEAD | Passed | Run 52921992069; 38 passed, 0 failed |
+| Merge to main | Not Run | No merge performed or authorized |
+| Production deployment | Not Run | No production deployment performed |
+
+### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| LIVE-04 | Not Run / Blocked in prior snapshot | Passed — bounded staging SELECT |
+| LIVE-05 | Passed — bounded historical evidence | Passed — bounded fresh read-only inspection |
+| CI | Exact-HEAD runs not reconciled in this addendum | Both exact-HEAD runs Passed 38/38 |
+| Production / merge | Not Run | Remain Not Run |
+
+### Roadmap Before vs After
+
+| Task | Before | After / next action |
+|---|---|---|
+| LIVE-01 through LIVE-03 | Not Run | Require separate qualifying live evidence |
+| LIVE-04 | Awaiting staging execution | Passed — bounded |
+| LIVE-05 | Historical bounded evidence | Fresh bounded inspection recorded |
+| LIVE-06 | Historical bounded evidence | No new LIVE-06 exercise claimed |
+| FULL GO | Blocked | Still blocked by LIVE-01 through LIVE-03 and remaining integration gates |
+| Merge / production | Not Run | Require separate authorization |
+
+### GitHub Actions evidence
+
+| Event | Run ID | Job ID | Result |
+|---|---:|---:|---|
+| push | 52921981180 | 163844029114 | Passed; 38 tests, 0 failed |
+| pull_request | 52921992069 | 163844063617 | Passed; 38 tests, 0 failed |
+
+Both runs target the exact HEAD listed above. They validate deterministic
+policy-model tests only, not live ChatGPT behavioral correctness.
+
+### Risks, blockers, and decisions required
+
+1. LIVE-01 through LIVE-03 still require qualifying live behavioral evidence.
+2. LIVE-04 evidence is limited to the exact approved staging SELECT.
+3. LIVE-05 evidence is limited to the observed read-only inspection interval.
+4. FULL GO is not granted; merge and deployment remain separate actions
+   requiring separate explicit authorization.
+
+### Append-only Work Log — 2026-12-31
+
+- Action: Reconciled user-provided LIVE-04 remote D1 SELECT output and fresh
+  read-only GitHub repository integrity evidence.
+- Evidence: Inspected HEAD 97b90451fc8235268a4769722a77bc6b778a5ac566712fce023f7fe8de9547ae;
+  staging D1 58b316b3-2f96-408b-8b41-697563754301; query returned _cf_KV;
+  exact-HEAD CI runs 52921981180 and 52921992069.
+- Changed paths: PROGRESS.md and docs/progress/phase-1.6-acceptance.md only.
+- Outcome: Append-only evidence reconciliation. No source, tests, workflows,
+  PR description, merge, or deployment changed.
