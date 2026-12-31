@@ -1,5 +1,7 @@
 # DevTrack 0.2.0 — Progress Report
 
+> **Current-version note (2026-12-31):** This report began as the DevTrack 0.2.0 baseline on `devtrack/0.2.0`. Its original Project Information and baseline tables below are retained as historical context, not as the current repository state. The active skill contract is version 0.3.0 on `devtrack/0.3.0-major-hardening`. Current 0.3.0 gate and live-acceptance status is recorded in `docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md` and `docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md`.
+
 ## 1. Project Information
 
 | Field | Value |
@@ -1934,3 +1936,64 @@ Both jobs completed successfully on the exact candidate SHA. Phase 1.6 reported 
 #### Production Safety
 
 No merge, pull request, deployment, release, production access, remote SQL, workflow dispatch, or manual rerun was performed. The inspected CI workflow has read-only `contents: read` permission and test-only jobs; this documentation push can trigger that CI workflow, not a deployment workflow. FG-04 is Passed only within the stated tested scope and does not certify all live ChatGPT interactions.
+
+
+
+### [STEP-013] — FG-08 Documentation Consistency Audit and CI Reconciliation
+
+- **Date:** 2026-12-31.
+- **Repository:** `WildaniDanialNafis/devtrack`.
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Audit baseline SHA:** `34abe233327be0e212e22ff0c12f5fc41555f8bf58d74de304ef207dc8cd3ea6`.
+- **Objective:** Reconcile current skill version, live acceptance records, eight-gate status, and exact-commit CI evidence without rewriting historical 0.2.0 work-log entries.
+- **Scope:** `README.md`, `PROGRESS.md`, `docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md`, and `docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md`.
+- **Before:** README described the skill as 0.2.0, omitted LIVE-07, and summarized an older CI job layout. The root progress report's 0.2.0 metadata was not labeled as a historical baseline. The behavioral-acceptance addendum did not provide one current table for LIVE-01 through LIVE-07. The FULL GO matrix showed initial statuses but no consolidated current status for all eight gates.
+- **Implementation:** Clarified the active skill version (0.3.0) separately from the private 0.2.0 policy-test harness; labeled the original root progress sections as the 0.2.0 baseline; documented all seven bounded live-scenario outcomes; added a current gate-status snapshot and exact-candidate CI evidence.
+- **Evidence boundary:** LIVE-01 through LIVE-03 are historical, bounded conversation evidence and were not rerun on the documentation audit baseline. LIVE-04 remains Blocked / Not Run. LIVE-05 through LIVE-07 retain their stated bounded limitations.
+  
+#### Summary Before vs After
+
+| Area | Before | After | Evidence |
+|---|---|---|---|
+| Skill version metadata | README showed 0.2.0 | README identifies skill 0.3.0 and distinguishes the 0.2.0 test harness | `devtrack/SKILL.md`, `package.json`, README |
+| Progress report context | 0.2.0 metadata appeared current | 0.2.0 report explicitly labeled as historical baseline | Current-version note at the top of this file |
+| Live acceptance | Current rows were split across partial addenda | One seven-scenario status snapshot | 0.3.0 behavioral-acceptance record |
+| Gate status | Initial status matrix only | Current FG-01 through FG-08 snapshot | FULL GO gate matrix |
+| Exact-commit CI | Latest documentation commit had no report entry | Run #86 recorded against the exact audit baseline SHA | GitHub Actions run `52977577942` |
+
+#### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Repository / branch / audit baseline | Passed | GitHub branch ref and commit metadata; exact baseline SHA above |
+| Documentation consistency review | Inspected | README, PROGRESS.md, skill, gate matrix, behavioral acceptance, template, and CI workflow reviewed |
+| CI on audit baseline | Passed | Run #86, exact SHA `34abe233327be0e212e22ff0c12f5fc41555f8bf58d74de304ef207dc8cd3ea6` |
+| Skill Contract Regression | Passed | 5/5 tests; job `164028571712` |
+| Phase 1.6 Acceptance Tests | Passed | 58/58 tests; job `164028572380` |
+| Combined CI tests | Passed | 63/63; no skipped acceptance or contract tests |
+| CI for the proposed documentation commit | Not Run | No documentation candidate commit exists at this audit stage |
+| FG-08 final post-change verification | Not Run | Requires exact approved documentation commit and post-commit inspection |
+| FULL GO | Blocked | FG-06 remains incomplete; FG-08 candidate verification is pending |
+
+#### GitHub Actions Jobs / Checks
+
+| Workflow / Run | Job | Status |
+|---|---|---|
+| DevTrack CI — [Run #86](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52977577942) | Skill Contract Regression (`164028571712`) | Passed — 5/5 |
+| DevTrack CI — [Run #86](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52977577942) | Phase 1.6 Acceptance Tests (`164028572380`) | Passed — 58/58 |
+
+Both jobs and every listed step completed successfully on the exact audit baseline SHA. Coverage was 96.72% lines, 87.96% branches, and 100% functions. The logs included non-failing Node.js/punycode deprecation warnings.
+
+#### Roadmap Before vs After
+
+| Task | Before | After | Reason |
+|---|---|---|---|
+| README / active version | 0.2.0 shown as current | 0.3.0 skill version distinguished from test-harness metadata | Product and harness versions are separate |
+| Live acceptance record | Partial current status | Seven bounded scenarios summarized | Current table added |
+| FULL GO status | Initial statuses only | Current eight-gate snapshot | Each gate has explicit current evidence/limitation |
+| FG-08 | Documentation audit not complete | Candidate reconciliation documented; final post-commit verification pending | Exact approved commit and matching CI still required |
+| FULL GO | Blocked | Blocked | FG-06 remains incomplete |
+
+#### Production Safety
+
+Only documentation paths are in scope. No workflow configuration, package manifest, lockfile, application source, deployment configuration, or secrets were changed. The inspected workflow has `contents: read` and test-only jobs. No workflow dispatch, rerun, merge, deployment, release, production access, or remote SQL was performed.

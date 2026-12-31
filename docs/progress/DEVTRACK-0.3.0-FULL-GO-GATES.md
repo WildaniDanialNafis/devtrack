@@ -120,3 +120,34 @@ This result updates FG-03 only. Other gate statuses are not implicitly changed. 
 The pure policy model does not authenticate caller-supplied GitHub evidence. Caller-provided status, conclusion, SHA, provenance fields, and a `verified: true` flag cannot establish execution. Passed/Failed execution evidence still requires direct inspection of the exact GitHub connector-returned workflow run, job, and step. Repository CI is not proof of live ChatGPT behavior.
 
 FG-04 is updated only within this bounded anti-forgery and exact-candidate CI scope. FG-06 remains incomplete. FULL GO remains Blocked until all eight gates have qualifying evidence and no unresolved P1 findings.
+
+
+
+## Current gate status snapshot — 2026-12-31
+
+This snapshot reconciles the initial matrix above with the bounded 0.3.0
+evidence recorded to date. It does not replace the historical initial-status
+column or promote automated fixtures into live evidence.
+
+| Gate | Current status | Evidence | Boundary / remaining work |
+|---|---|---|---|
+| FG-01 Core workflow | Passed — bounded | Repository identity, branch/head resolution, read-only GitHub inspection, and progress reporting observed during the current audit | Does not certify every possible repository or conversation path |
+| FG-02 Approval boundary | Passed — bounded | Exact branch, parent, path scope, and diff approval preceded the three-file documentation commit `34abe233327be0e212e22ff0c12f5fc41555f8bf58d74de304ef207dc8cd3ea6` | Approval applies only to that exact change; no broader operation was authorized |
+| FG-03 Workflow security | Passed — bounded | Recursive alias/delegated-command hardening commit `6bf702c59949c0da084546b158cd5447448acb6049ccecab709be643c30617fa`; exact-candidate Run #83 | Static analyzer limitations remain; not a security certification |
+| FG-04 Evidence integrity | Passed — bounded | Anti-forgery tests in commit `9a86ac31624073c1e5a920d6424897d4a04538fca90828969aa3c4cad9889c12`; exact-candidate Run #85 | Caller-supplied provenance is still untrusted; live connector inspection remains mandatory |
+| FG-05 Automated quality | Passed | Exact audit-baseline Run #86: 5/5 skill-contract and 58/58 acceptance tests | Applies to the exact SHA in Run #86 |
+| FG-06 Live behavior | Blocked | LIVE-01 through LIVE-03 and LIVE-05 through LIVE-07 have bounded evidence; LIVE-04 remains Blocked / Not Run | The complete live-behavior acceptance criterion is not yet satisfied |
+| FG-07 CI reliability | Passed | Exact audit-baseline Run #86; both required jobs and all listed steps completed successfully | Does not imply deployment or release validation |
+| FG-08 Documentation | Not Run | Documentation consistency audit identified version/status/reporting gaps; candidate reconciliation is pending post-commit inspection | Recheck all current docs and the matching candidate commit before marking Passed |
+
+### Exact-candidate CI evidence — audit baseline
+
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Commit:** `34abe233327be0e212e22ff0c12f5fc41555f8bf58d74de304ef207dc8cd3ea6`.
+- **Workflow:** DevTrack CI, push event.
+- **Run:** [#86 — 52977577942](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52977577942), completed successfully.
+- **Jobs:** Skill Contract Regression (`164028571712`), 5/5; Phase 1.6 Acceptance Tests (`164028572380`), 58/58.
+- **Coverage:** 96.72% lines, 87.96% branches, 100% functions.
+- **Deployment:** No deployment job or deployment verification was part of this run.
+
+FULL GO remains Blocked: FG-06 is Blocked and FG-08 post-change verification is Not Run. Nawasena compatibility remains a separate target-integration report.
