@@ -55,7 +55,7 @@
 
 ## 6. Validation Status
 
-| Check | Status (Passed / Failed / Not Run) | Evidence / Reason |
+| Check | Status (Passed / Failed / Not Run / Blocked / Inspected) | Evidence / Reason |
 |---|---|---|
 | [Check] | Not Run | [No matching Actions run or no user output] |
 | GitHub Actions workflow | Not Run | [Exact commit SHA and why no qualifying run is available] |
@@ -96,6 +96,90 @@
 - **Git operations:** [No commit / exact approved commit; no push to main; no merge]
 - **Files changed:** [Only allowed paths]
 - **Secrets:** No secret values recorded; redact evidence.
+
+## 13. Workflow Engineering / CI/CD Status
+
+> Complete this section when CI, CD, release, security, or environment
+> workflow preparation or audit is relevant. Keep static inspection separate
+> from actual workflow execution and deployment evidence.
+
+### 13.1 Workflow scope
+
+| Field | Value |
+|---|---|
+| Workflow category | [CI / CD / Release / Security / Environment / Audit] |
+| Objective | [Observed requirement] |
+| Target repository | [Exact owner/repository] |
+| Target branch | [Exact approved `devtrack/*` branch] |
+| Parent / head SHA | [Full SHA] |
+| Workflow paths | [Exact `.github/workflows/**` paths or None] |
+| Preparation reference | [Relevant guide or documentation path] |
+
+### 13.2 Workflow design and configuration
+
+| Area | Observed design / configuration | Evidence | Status |
+|---|---|---|---|
+| Triggers and branch filters | [Events and filters] | [Workflow path] | Inspected |
+| Jobs and dependencies | [Job names and dependency chain] | [Workflow path] | Inspected |
+| Commands and delegated scripts | [Exact commands and traced scripts] | [Files] | Inspected |
+| Token permissions | [Workflow/job permissions] | [Workflow path] | Inspected |
+| Third-party actions | [Action references and SHA pinning] | [Workflow path] | Inspected |
+| Secrets references | [Names/references only; never values] | [Workflow path] | Inspected |
+| Environments and targets | [Verified target or Unknown] | [Configuration] | Inspected |
+| Concurrency | [Group and cancellation behavior] | [Workflow path] | Inspected |
+| Artifacts and retention | [Observed configuration] | [Workflow path] | Inspected |
+
+Use `Unknown` when target identity or configuration cannot be verified.
+Do not infer a staging target from its label alone.
+
+### 13.3 Environment and deployment safety
+
+| Control | Staging | Production |
+|---|---|---|
+| Target identity | [Verified / Unknown] | [Verified / Unknown] |
+| Credential scope | [Reference only / Unknown] | [Reference only / Unknown] |
+| Approval protection | [Observed / Not configured / Unknown] | [Observed / Not configured / Unknown] |
+| Execution status | [Not Run / Blocked / other evidence-based status] | [Not Run / Blocked / other evidence-based status] |
+
+- **Deployment command chain:** [Exact command and delegated scripts, or Not inspected]
+- **Remote-resource impact:** [Observed impact or Unknown]
+- **Production access:** Not performed unless separately authorized by an applicable contract.
+- **Unresolved risks:** [Risks or None identified]
+
+### 13.4 Workflow validation evidence
+
+| Evidence class | Workflow / check | Commit SHA | Run ID / Job | Status | Evidence URL / Reason |
+|---|---|---|---|---|---|
+| Static configuration inspection | [Workflow/path] | [SHA] | [Not applicable] | Inspected | [File reference] |
+| Static security review | [Permissions/secrets/actions] | [SHA] | [Not applicable] | Inspected | [File reference or finding] |
+| GitHub Actions execution | [Workflow name] | [Exact SHA] | [Run ID and job] | Not Run | [Canonical URL or reason] |
+| Deployment verification | [Target] | [Exact SHA] | [Deployment evidence] | Not Run | [Evidence URL or reason] |
+| Release verification | [Release/tag] | [Exact SHA] | [Release evidence] | Not Run | [Evidence URL or reason] |
+
+Only use `Passed` or `Failed` for qualifying observed execution evidence.
+Use `Not Run` when no matching evidence exists and `Blocked` when a safety
+gate or missing prerequisite prevents proceeding. Static review is
+`Inspected`, not `Passed`.
+
+### 13.5 Approval and repository change record
+
+| Field | Value |
+|---|---|
+| Exact diff approval | [Approved / Pending / Not required for read-only inspection] |
+| Approved paths | [Exact paths] |
+| Commit message | [Exact message or Not committed] |
+| Commit SHA | [Full SHA or Not committed] |
+| Changed paths | [Exact paths or None] |
+| Matching CI result | [Evidence tied to exact commit or Not Run] |
+| PR / merge | Not performed unless separately authorized |
+| Deployment / release | Not performed unless separately authorized |
+
+### 13.6 Workflow next actions
+
+- **Next task:** [Concrete workflow task]
+- **Prerequisites:** [Required evidence, permissions, or approvals]
+- **Passing criteria:** [Objective evidence required]
+- **Risk / execution boundary:** [Side effects and prohibited actions]
 
 ## Archive Index
 
