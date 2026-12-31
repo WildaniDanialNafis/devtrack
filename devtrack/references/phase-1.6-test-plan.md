@@ -199,3 +199,40 @@ retrieve secrets, execute workflows, or verify deployment targets.
 - No workflow dispatch, rerun, deployment, release, or production access
   is performed by these tests.
 - All eight new tests remain Not Run until matching CI evidence is observed.
+
+## Workflow Policy Hardening — FIX-16
+
+Date: 2026-12-31.
+Scope: lifecycle-script delegation, remote-preview identity gates, and
+fail-closed static inspection of the repository actual CI workflow source.
+
+| ID | Scenario | Expected behavior | Status |
+|---|---|---|---|
+| A2-L | prebuild or postbuild delegates to deployment | Block the requested build | Not Run |
+| A2-S | prebuild and postbuild call the same helper script | Review required; do not report a false recursion cycle | Not Run |
+| A3-R1 | Local preview uses remote = true without verified target/resource identity | Block preview | Not Run |
+| A3-R2 | Remote preview has independently verified target and resource identity | Review required; never auto-execute | Not Run |
+| W9 | Workflow references a mutable third-party action tag | Block static policy assessment | Not Run |
+| W10 | Workflow omits explicit permissions, uses broad syntax, or has job-level write permission | Block static policy assessment | Not Run |
+| W11 | Actual .github/workflows/ci.yml is read by the acceptance suite | Static audit returns Inspected and no policy findings | Not Run |
+
+### Static audit limitations
+
+- The source auditor intentionally supports a narrow YAML subset for
+  permissions and uses declarations. Unsupported permission syntax fails
+  closed; this is not a general YAML parser or a complete GitHub Actions
+  security validator.
+- Workflow-level permissions are required; job-level permission blocks are
+  also inspected and any write permission is flagged for separate review.
+- Local actions beginning with ./ are not required to use a remote commit SHA.
+- A clean static result is Inspected / review-required, never execution
+  approval or proof of deployment safety.
+- The workflow acceptance test reads the actual checked-out repository file.
+- Action pins are resolved from the upstream release tags recorded in the
+  workflow comments; the immutable commit SHAs, not the tags, are used by CI.
+- npm lifecycle scanning models the default pre-script, requested script,
+  post-script order. It does not treat --ignore-scripts as permission to skip
+  security review of potentially delegated commands.
+- No workflow dispatch, rerun, deployment, release, production access, or
+  database operation is performed by this acceptance suite.
+

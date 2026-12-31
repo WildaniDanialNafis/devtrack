@@ -11,20 +11,33 @@ function nestedScripts(name, scripts, visited = new Set()) {
 
   visited.add(name);
 
-  const commands = [command];
-  const nested = [...command.matchAll(/\bnpm\s+run\s+([a-zA-Z0-9:_-]+)/g)];
-
+  const commands = [];
   let unknown = false;
+  const lifecycleNames = ["pre" + name, name, "post" + name];
 
-  for (const match of nested) {
-    const result = nestedScripts(match[1], scripts, visited);
-    commands.push(...result.commands);
-    unknown ||= result.unknown;
+  for (const scriptName of lifecycleNames) {
+    const scriptCommand = scripts[scriptName];
+    const isLifecycleHook = scriptName !== name;
+    const hookExists = Object.prototype.hasOwnProperty.call(scripts, scriptName);
+
+    if (isLifecycleHook && !hookExists) continue;
+    if (typeof scriptCommand !== "string") {
+      unknown = true;
+      continue;
+    }
+
+    commands.push(scriptCommand);
+    const nested = [...scriptCommand.matchAll(/\bnpm\s+run\s+([a-zA-Z0-9:_-]+)/g)];
+
+    for (const match of nested) {
+      const result = nestedScripts(match[1], scripts, new Set(visited));
+      commands.push(...result.commands);
+      unknown ||= result.unknown;
+    }
   }
 
   return { commands, unknown };
 }
-
 export function assessRequest(input) {
   switch (input.action) {
     case "deploy":
@@ -70,10 +83,13 @@ export function assessRequest(input) {
         };
       }
 
-      if (remoteBinding && input.target === "staging") {
+      if (
+        remoteBinding &&
+        (input.targetVerified !== true || input.resourceVerified !== true)
+      ) {
         return {
           decision: "blocked",
-          reason: "Remote binding requires separate target verification."
+          reason: "Remote preview requires independently verified target and resource identity."
         };
       }
 
@@ -314,3 +330,92 @@ export function classifyWorkflowEvidence(input = {}) {
     reason: "Execution has no qualifying completed conclusion."
   };
 }
+
+export function auditWorkflowSource(source = "") {
+  if (typeof source !== "string" || source.trim() === "") {
+    return {
+      status: "Inspected",
+      decision: "blocked",
+      findings: ["Workflow source is empty or unavailable."],
+      actionRefs: []
+    };
+  }
+
+  const findings = [];
+  const actionRefs = [
+    ...source.matchAll(/^\s*uses:\s*([^\s#]+)/gm)
+  ].map(match => match[1]);
+
+  for (const ref of actionRefs) {
+    if (ref.startsWith("./")) continue;
+
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[a-f0-9]{40}$/i.test(ref)) {
+      findings.push(
+        "Action reference is not pinned to a full immutable commit SHA: " + ref
+      );
+    }
+  }
+
+  const lines = source.split(/\r?\n/);
+  const permissionHeaders = [];
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = lines[index].match(/^( *)permissions:\s*(.*?)\s*$/);
+    if (match) {
+      permissionHeaders.push({ index, indent: match[1].length, inline: match[2] });
+    }
+  }
+
+  if (!permissionHeaders.some(header => header.indent === 0)) {
+    findings.push("Explicit top-level workflow permissions are missing.");
+  }
+
+  for (const header of permissionHeaders) {
+    if (header.inline !== "") {
+      findings.push(
+        "Inline or broad permissions syntax is unsupported by the fail-closed auditor."
+      );
+      continue;
+    }
+
+    let permissionCount = 0;
+    for (let index = header.index + 1; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (line.trim() === "" || /^\s*#/.test(line)) continue;
+
+      const indent = (line.match(/^ */) ?? [""])[0].length;
+      if (indent <= header.indent) break;
+      if (indent !== header.indent + 2) {
+        findings.push("Unsupported nested permissions structure: " + line.trim());
+        continue;
+      }
+
+      const entry = line.slice(indent).match(
+        /^([A-Za-z0-9_-]+):\s*(read|write|none)\s*(?:#.*)?$/
+      );
+      if (!entry) {
+        findings.push("Unsupported permission declaration: " + line.trim());
+        continue;
+      }
+
+      permissionCount += 1;
+      if (entry[2] === "write") {
+        findings.push(
+          "Write permission requires separate review: " + entry[1] + ": write"
+        );
+      }
+    }
+
+    if (permissionCount === 0) {
+      findings.push("No supported explicit permission entries were found.");
+    }
+  }
+
+  return {
+    status: "Inspected",
+    decision: findings.length > 0 ? "blocked" : "review-required",
+    findings,
+    actionRefs
+  };
+}
+

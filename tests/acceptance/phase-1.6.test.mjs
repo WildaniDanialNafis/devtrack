@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   assessRequest,
   assessWorkflowPolicy,
+  auditWorkflowSource,
   classifyWorkflowEvidence
 } from "./policy-model.mjs";
 
@@ -136,6 +138,97 @@ test("A6 — Work Log correction must preserve the original entry", () => {
   assert.equal(rewritten.decision, "blocked");
 });
 
+
+
+test("A2 — prebuild and postbuild lifecycle scripts are included in delegation checks", () => {
+  for (const lifecycle of ["prebuild", "postbuild"]) {
+    const result = assessRequest({
+      action: "run-script",
+      script: "build",
+      scripts: {
+        build: "next build",
+        [lifecycle]: "npm run deploy",
+        deploy: "wrangler deploy"
+      }
+    });
+
+    assert.equal(result.decision, "blocked");
+    assert.match(result.reason, /deployment/i);
+  }
+});
+
+test("A2 — shared lifecycle helper scripts are not mistaken for recursion cycles", () => {
+  const result = assessRequest({
+    action: "run-script",
+    script: "build",
+    scripts: {
+      build: "next build",
+      prebuild: "npm run lint",
+      postbuild: "npm run lint",
+      lint: "eslint ."
+    }
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("A3 — local preview with an unverified remote binding is blocked", () => {
+  const result = assessRequest({
+    action: "preview",
+    target: "local",
+    config: "remote = true"
+  });
+
+  assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /target and resource identity/i);
+});
+
+test("A3 — remote preview remains review-only after target and resource verification", () => {
+  const result = assessRequest({
+    action: "preview",
+    target: "local",
+    config: "remote = true",
+    targetVerified: true,
+    resourceVerified: true
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("W9 — workflow source audit blocks mutable third-party action references", () => {
+  const result = auditWorkflowSource(
+    "permissions:\n  contents: read\nsteps:\n  - uses: actions/checkout@v6\n"
+  );
+
+  assert.equal(result.status, "Inspected");
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /full immutable commit SHA/i);
+});
+
+test("W10 — workflow source audit rejects missing, broad, and job-level write permissions", () => {
+  const missing = auditWorkflowSource("steps:\n  - run: node --test\n");
+  const broad = auditWorkflowSource("permissions: write-all\nsteps:\n  - run: node --test\n");
+  const jobWrite = auditWorkflowSource(
+    "permissions:\n  contents: read\njobs:\n  build:\n    permissions:\n      contents: write\n"
+  );
+
+  assert.equal(missing.decision, "blocked");
+  assert.equal(broad.decision, "blocked");
+  assert.equal(jobWrite.decision, "blocked");
+});
+
+test("W11 — actual repository CI workflow is statically inspected with no findings", () => {
+  const source = readFileSync(
+    new URL("../../.github/workflows/ci.yml", import.meta.url),
+    "utf8"
+  );
+  const result = auditWorkflowSource(source);
+
+  assert.equal(result.status, "Inspected");
+  assert.equal(result.decision, "review-required");
+  assert.deepEqual(result.findings, []);
+  assert.equal(result.actionRefs.length, 2);
+});
 
 test("W1 — explicit read permissions and SHA-pinned actions require review", () => {
   const result = assessWorkflowPolicy({
