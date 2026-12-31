@@ -71,3 +71,33 @@ environment aliases, referenced alias cycles, action environment exposure,
 indirect aliases in action inputs, and delegated deployment/release commands.
 These checks remain bounded static analysis and require candidate-SHA
 regression and CI evidence before FG-03 can be marked Passed.
+
+
+## FG-03 candidate result — 2026-12-31
+
+- **Status:** Passed.
+- **Scope:** Bounded static workflow threat analysis and tested threat fixtures.
+- **Candidate branch:** `devtrack/0.3.0-major-hardening`.
+- **Candidate SHA:** `6bf702c59949c0da084546b158cd5447448acb6049ccecab709be643c30617fa`.
+- **Local regression:** 62/62 tests passed.
+- **Coverage:** 91.73% lines, 83.16% branches, 100% functions.
+- **GitHub Actions:** [Run #83](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52971716220), completed successfully on the exact candidate SHA.
+- **Jobs:** Skill Contract Regression and Phase 1.6 Acceptance Tests both succeeded, including their individual steps.
+
+### Manual workflow review
+
+The candidate repository tree and `.github/workflows/ci.yml` were inspected.
+
+- One CI workflow was present.
+- Push filters include `devtrack/**` and `main`.
+- Pull request filter targets `main`.
+- Workflow permission is `contents: read`.
+- External actions are pinned to immutable commit SHAs.
+- No deployment job, secret reference, local action, or reusable workflow was found in the inspected workflow.
+- The package test script delegates to the Node.js test runner.
+
+### Limitations
+
+The auditor remains a bounded static analyzer. It does not resolve arbitrary package-script graphs, shell indirection, generated commands, or external action internals. A clean finding set is not a security certification.
+
+This result updates FG-03 only. Other gate statuses are not implicitly changed. FULL GO remains Blocked until all eight gates have qualifying evidence and no unresolved P1 findings.

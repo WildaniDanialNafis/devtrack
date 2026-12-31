@@ -1809,3 +1809,69 @@ This CI validates deterministic policy-model tests only, not live ChatGPT behavi
 
 No deployment, production access, remote SQL, merge, release, or
 workflow dispatch was performed. This addendum is not a FULL GO approval.
+
+
+### [STEP-011] — FG-03 Recursive Alias Hardening and Candidate CI Evidence
+
+- **Date:** 2026-12-31.
+- **Repository:** `WildaniDanialNafis/devtrack`.
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Commit:** `6bf702c59949c0da084546b158cd5447448acb6049ccecab709be643c30617fa`.
+- **Parent:** `a98269f6c1ad80c869dc15bd50e045a9040507f5c83f934e05970003b2b418b5`.
+- **Objective:** Complete FG-03 recursive environment alias and delegated-command threat coverage, then reconcile exact-candidate validation evidence.
+- **Scope:** Five committed files covering the workflow policy model, acceptance tests, workflow preparation guidance, FULL GO gate documentation, and hardening documentation.
+- **Implementation:** Added recursive workflow/job/step environment alias resolution, cycle detection, action environment and input checks, and delegated deployment/release command fixtures.
+- **Security boundary:** Static analysis remains conservative and does not prove arbitrary shell, package-script, generated-command, or external-action behavior safe.
+
+#### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| Environment aliases | Recursive propagation incomplete | Chained aliases traced |
+| Alias cycles | Not explicitly covered | Fail-closed |
+| Action environment | Limited exposure checks | Secret/untrusted alias exposure checked |
+| Action inputs | Indirect aliases incomplete | Indirect aliases checked |
+| Delegated commands | Limited fixtures | Eight command patterns covered |
+| FG-03 | Blocked / incomplete | Passed within tested scope |
+
+#### Validation Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Local Skill Contract | Passed | 5/5 |
+| Local Phase 1.6 | Passed | 57/57 |
+| Combined regression | Passed | 62/62 |
+| Line coverage | Passed | 91.73% |
+| Branch coverage | Passed | 83.16% |
+| Function coverage | Passed | 100% |
+| Git diff integrity | Passed | `git diff --check` clean |
+| Candidate branch SHA | Passed | GitHub branch API |
+| Candidate GitHub Actions | Passed | Run #83 |
+| Manual workflow inspection | Inspected | Actual CI workflow and repository tree |
+| FULL GO | Blocked | Other required gates remain unresolved |
+
+#### GitHub Actions Jobs / Checks
+
+| Run | Job | Status |
+|---|---|---|
+| [52971716220](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52971716220) | Skill Contract Regression | Passed |
+| [52971716220](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52971716220) | Phase 1.6 Acceptance Tests | Passed |
+
+Both jobs and their individual steps completed successfully on the exact candidate SHA.
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| FG-03 recursive alias hardening | Incomplete | Implemented and validated |
+| FG-03 candidate CI | Not Run | Passed |
+| FG-03 documentation | Pending reconciliation | Recorded in STEP-011 |
+| FG-04 evidence integrity | Pending audit | Separate audit initiated |
+| FG-06 live behavior | Incomplete | Still incomplete |
+| FULL GO | Blocked | Blocked |
+
+#### Production Safety
+
+No deployment, release, production access, remote SQL, merge, pull request, workflow dispatch, or manual rerun was performed.
+
+FG-03 is recorded as Passed within its tested static-analysis scope. This is not a complete security certification or FULL GO approval.
