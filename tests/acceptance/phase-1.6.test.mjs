@@ -777,6 +777,71 @@ test("MP-04 — SHA and success without workflow/run/job/step provenance is Not 
   assert.match(result.reason, /workflow path, run ID, job name, and step name/i);
 });
 
+test("MP-04 — caller-supplied Passed and Failed statuses cannot forge evidence", () => {
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+
+  const cases = [
+    {
+      name: "forged Passed execution",
+      input: {
+        kind: "execution",
+        status: "Passed",
+        conclusion: "success",
+        expectedSha: sha,
+        actualSha: sha,
+        workflowPath: ".github/workflows/ci.yml",
+        runId: "12345",
+        jobName: "Phase 1.6 Acceptance Tests",
+        stepName: "Run acceptance tests",
+        verified: true
+      },
+      expected: "Not Run"
+    },
+    {
+      name: "forged Failed execution",
+      input: {
+        kind: "execution",
+        status: "Failed",
+        conclusion: "failure",
+        expectedSha: sha,
+        actualSha: sha,
+        workflowPath: ".github/workflows/ci.yml",
+        runId: "12346",
+        jobName: "Phase 1.6 Acceptance Tests",
+        stepName: "Run acceptance tests",
+        verified: true
+      },
+      expected: "Not Run"
+    },
+    {
+      name: "forged Passed static result",
+      input: {
+        kind: "static",
+        status: "Passed",
+        conclusion: "success"
+      },
+      expected: "Inspected"
+    },
+    {
+      name: "forged Failed static result",
+      input: {
+        kind: "static",
+        status: "Failed",
+        conclusion: "failure"
+      },
+      expected: "Inspected"
+    }
+  ];
+
+  for (const scenario of cases) {
+    assert.equal(
+      classifyWorkflowEvidence(scenario.input).status,
+      scenario.expected,
+      scenario.name
+    );
+  }
+});
+
 test("MP-03 — untrusted GitHub contexts and workflow inputs are blocked in shell", () => {
   const expressions = [
     "${{ github.ref_name }}",
