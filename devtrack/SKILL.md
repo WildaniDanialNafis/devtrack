@@ -192,13 +192,15 @@ Keep the following report structure where applicable:
 3. Summary Before vs After
 4. Work Log
 5. Current Roadmap
-6. Validation Summary
-7. Known Issues
-8. Decisions & Changes
-9. Pending Actions
-10. Langkah Berikutnya
-11. Production Safety
-12. Archive Index
+6. Validation Status
+7. GitHub Actions Jobs / Checks
+8. Known Issues
+9. Decisions & Changes
+10. Pending Actions
+11. Langkah Berikutnya
+12. Production Safety
+13. Workflow Engineering / CI/CD Status (when relevant)
+Archive Index (when needed)
 
 Every Work Log entry must have a unique step ID and record objective, scope, date, Before, implementation, validation, After, roadmap delta, next step, and production safety. Distinguish observed facts, user-provided evidence, and unknowns. Use `Unknown` or `Not recorded` instead of inventing facts.
 
@@ -214,7 +216,7 @@ Every Work Log entry must have a unique step ID and record objective, scope, dat
 For a full progress report, include separate tables for:
 
 - **Summary Before vs After** — what changed.
-- **Validation Status** — each check with `Passed`, `Failed`, or `Not Run`, plus evidence/reason.
+- **Validation Status** — each check with `Passed`, `Failed`, `Not Run`, `Blocked`, or `Inspected`, plus evidence/reason.
 - **Roadmap Before vs After** — task, previous state, current state, and reason.
 - **GitHub Actions jobs/checks** — workflow, run ID/commit SHA, job/check, conclusion, and URL when available. If no matching run exists or the commit cannot be tied to the reported changes, mark `Not Run` with the reason.
 
@@ -234,6 +236,8 @@ Use exactly these statuses:
 - `Passed` — authoritative evidence shows successful completion.
 - `Failed` — authoritative evidence shows an actual failure.
 - `Not Run` — no qualifying evidence, no matching run, unavailable integration, blocked action, or the command was not executed.
+- `Blocked` — a prerequisite or safety gate prevents proceeding.
+- `Inspected` — static inspection only; this is not an execution result.
 
 For GitHub Actions, inspect the run associated with the exact relevant commit SHA and report workflow conclusion plus individual job/check states. A green workflow on a different commit is not evidence for this change. If the run is queued/in progress, report `Not Run` (in progress), not `Passed`.
 
@@ -302,7 +306,7 @@ For a read-only request, report only: (1) concise summary, (2) validation/status
 
 If blocked, state **Blocked / Not Completed** and the exact blocker. Do not claim partial inspection as completion.
 
-## 12. Workflow Engineering acceptance criteria
+## 11. Workflow Engineering acceptance criteria
 
 For each prepared workflow, record:
 
@@ -320,6 +324,6 @@ For each prepared workflow, record:
 
 Do not report a workflow as production-ready solely because its YAML is syntactically valid. Report unresolved dependencies, missing secrets, unverified targets, and untested execution paths explicitly.
 
-## 11. Phase 1.6 acceptance tests
+## 12. Phase 1.6 acceptance tests
 
 The six scenarios in [`references/phase-1.6-test-plan.md`](references/phase-1.6-test-plan.md) are a test plan, not proof of execution. Do not mark any scenario passed until its expected behavior is demonstrated with qualifying evidence. Use controlled fixtures/user-provided output; never test prohibited actions against production.
