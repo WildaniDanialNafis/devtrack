@@ -37,4 +37,4 @@ acceptance still requires the evidence described in
 
 ## Acceptance status
 
-The six scenarios in the Phase 1.6 test plan are specifications, not proof of execution. Current status: LIVE-01 through LIVE-05 are **Not Run**; LIVE-06 is **Passed** based on the verified append-only correction and matching CI evidence. These statuses do not represent six automated runtime tests.
+The six scenarios in the Phase 1.6 test plan are specifications, not proof of execution. Current status: LIVE-01 through LIVE-04 are **Not Run**; LIVE-05 and LIVE-06 are **Passed — bounded** based on the recorded read-only integrity and append-only correction evidence. These statuses do not represent six automated runtime tests.

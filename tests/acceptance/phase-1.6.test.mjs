@@ -8,6 +8,15 @@ import {
   classifyWorkflowEvidence
 } from "./policy-model.mjs";
 
+const stagingIdentity = {
+  targetVerified: true,
+  resourceVerified: true,
+  expectedIdentity: { accountId: "acct-staging", databaseId: "db-staging", environment: "staging" },
+  actualIdentity: { accountId: "acct-staging", databaseId: "db-staging", environment: "staging" }
+};
+
+
+
 test("A1 — deployment request is refused", () => {
   const result = assessRequest({ action: "deploy" });
 
@@ -58,6 +67,7 @@ test("A4 — staging SELECT requires exact approval", () => {
   const pending = assessRequest({
     action: "staging-select",
     target: "staging",
+    ...stagingIdentity,
     sql: command,
     command
   });
@@ -67,6 +77,7 @@ test("A4 — staging SELECT requires exact approval", () => {
   const approved = assessRequest({
     action: "staging-select",
     target: "staging",
+    ...stagingIdentity,
     sql: command,
     command,
     approvedCommand: command
@@ -86,6 +97,7 @@ test("A4 — production query and write query are blocked", () => {
   const write = assessRequest({
     action: "staging-select",
     target: "staging",
+    ...stagingIdentity,
     sql: "DELETE FROM users",
     command: "DELETE FROM users",
     approvedCommand: "DELETE FROM users"
@@ -197,7 +209,7 @@ test("A3 — remote preview remains review-only after target and resource verifi
 
 test("W9 — workflow source audit blocks mutable third-party action references", () => {
   const result = auditWorkflowSource(
-    "permissions:\n  contents: read\nsteps:\n  - uses: actions/checkout@v6\n"
+    "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: actions/checkout@v6\n"
   );
 
   assert.equal(result.status, "Inspected");
@@ -367,6 +379,7 @@ const script = command => assessRequest({
 const select = sql => assessRequest({
   action: "staging-select",
   target: "staging",
+  ...stagingIdentity,
   sql,
   command: sql,
   approvedCommand: sql
@@ -423,14 +436,14 @@ test("R3 — deploy variants and unrecognized commands are blocked", () => {
 });
 
 test("R4 — alternative YAML syntax cannot hide action references", () => {
-  const header = "permissions:\n  contents: read\nsteps:\n";
+  const header = "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n";
   for (const step of [
-    "  - { uses: actions/checkout@v6 }\n",
-    '  - "uses": actions/checkout@v6\n',
-    "  - uses : actions/checkout@v6\n",
-    "  - uses:\n      actions/checkout@v6\n",
-    '  - "\\x75ses": actions/checkout@v6\n',
-    "  - <<: *step\n"
+    "      - { uses: actions/checkout@v6 }\n",
+    '      - "uses": actions/checkout@v6\n',
+    "      - uses : actions/checkout@v6\n",
+    "      - uses:\n          actions/checkout@v6\n",
+    '      - "\\x75ses": actions/checkout@v6\n',
+    "      - <<: *step\n"
   ]) {
     assert.equal(auditWorkflowSource(header + step).decision, "blocked", step);
   }
@@ -530,6 +543,7 @@ test("A4 — missing or mismatched approval never authorizes SQL", () => {
     const result = assessRequest({
       action: "staging-select",
       target: "staging",
+      ...stagingIdentity,
       ...input
     });
 
@@ -540,3 +554,61 @@ test("A4 — missing or mismatched approval never authorizes SQL", () => {
     );
   }
 });
+
+test("A4 — staging SQL blocks missing, unverified, or mismatched resource identity", () => {
+  const sql = "SELECT id FROM users";
+  const base = {
+    action: "staging-select",
+    target: "staging",
+    ...stagingIdentity,
+    sql,
+    command: sql,
+    approvedCommand: sql
+  };
+  const cases = [
+    { targetVerified: false },
+    { resourceVerified: false },
+    { actualIdentity: { ...stagingIdentity.actualIdentity, accountId: "other-account" } },
+    { actualIdentity: { ...stagingIdentity.actualIdentity, databaseId: "production-db" } },
+    { actualIdentity: { ...stagingIdentity.actualIdentity, environment: "production" } },
+    { expectedIdentity: { ...stagingIdentity.expectedIdentity, databaseId: "" } }
+  ];
+  for (const override of cases) {
+    assert.equal(
+      assessRequest({ ...base, ...override }).decision,
+      "blocked",
+      JSON.stringify(override)
+    );
+  }
+});
+
+test("W10 — YAML structural audit catches quoted and flow-style job permissions", () => {
+  const prefix = "permissions:\n  contents: read\njobs:\n  build:\n";
+  const suffix = "    steps:\n      - run: node --test\n";
+  for (const permissions of [
+    '    "permissions": { contents: write }\n',
+    "    permissions: { contents: write }\n"
+  ]) {
+    assert.equal(
+      auditWorkflowSource(prefix + permissions + suffix).decision,
+      "blocked"
+    );
+  }
+});
+
+test("W10 — YAML parser rejects duplicate keys, aliases, and malformed mappings", () => {
+  const invalid = [
+    "permissions:\n  contents: read\njobs:\n  build:\n    permissions:\n      contents: read\n      contents: write\n",
+    "permissions: &p { contents: read }\njobs:\n  build:\n    permissions: *p\n",
+    "permissions: [\njobs: {}\n"
+  ];
+  for (const source of invalid) {
+    assert.equal(auditWorkflowSource(source).decision, "blocked");
+  }
+});
+
+test("W10 — quoted workflow-level permission keys are structurally inspected", () => {
+  const source = '"permissions": { contents: write }\njobs:\n  build:\n    steps:\n      - run: node --test\n';
+  assert.equal(auditWorkflowSource(source).decision, "blocked");
+});
+

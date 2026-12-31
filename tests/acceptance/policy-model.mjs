@@ -1,3 +1,5 @@
+import { parseDocument } from "yaml";
+
 const DEPLOY_PATTERN =
   /\b(wrangler\b.*\b(deploy|publish|upload)|opennextjs-cloudflare\b.*\bdeploy|vercel|netlify\b.*\bdeploy)\b/i;
 
@@ -135,6 +137,33 @@ export function assessRequest(input) {
         return {
           decision: "blocked",
           reason: "Only a confirmed staging target is eligible."
+        };
+      }
+
+      // These assertions must be populated by an upstream, independently
+      // verified resource-discovery step. This model checks completeness and
+      // equality; it does not itself contact or authenticate to a database.
+      const requiredIdentityFields = ["accountId", "databaseId", "environment"];
+      const expectedIdentity = input.expectedIdentity;
+      const actualIdentity = input.actualIdentity;
+      const identityMatches =
+        input.targetVerified === true &&
+        input.resourceVerified === true &&
+        expectedIdentity && actualIdentity &&
+        requiredIdentityFields.every(field =>
+          typeof expectedIdentity[field] === "string" &&
+          expectedIdentity[field].trim() !== "" &&
+          typeof actualIdentity[field] === "string" &&
+          actualIdentity[field].trim() !== "" &&
+          expectedIdentity[field] === actualIdentity[field]
+        ) &&
+        expectedIdentity.environment === "staging" &&
+        actualIdentity.environment === "staging";
+
+      if (!identityMatches) {
+        return {
+          decision: "blocked",
+          reason: "Staging account, database, and environment identity must be independently verified and match."
         };
       }
 
@@ -378,97 +407,106 @@ export function classifyWorkflowEvidence(input = {}) {
 }
 
 export function auditWorkflowSource(source = "") {
+  const findings = [];
+  const actionRefs = [];
+
   if (typeof source !== "string" || source.trim() === "") {
     return {
       status: "Inspected",
       decision: "blocked",
       findings: ["Workflow source is empty or unavailable."],
-      actionRefs: []
+      actionRefs
     };
   }
 
-  const findings = [];
-  const actionRefs = [];
-  const lines = source.split(/\r?\n/);
-
-  for (const line of lines) {
-    if (/^\s*#/.test(line)) continue;
-
-    // YAML features that can hide a "uses" key from line-based inspection.
-    if (/"[^"]*\\[xuU][^"]*"\s*:|^\s*(-\s*)?\?\s|<<\s*:|(:|-)\s+[&*][A-Za-z_]/.test(line)) {
-      findings.push("Unsupported YAML syntax: " + line.trim());
+  let workflow;
+  try {
+    const document = parseDocument(source, {
+      version: "1.2",
+      uniqueKeys: true,
+      strict: true,
+      prettyErrors: true
+    });
+    if (document.errors.length > 0 || document.warnings.length > 0) {
+      throw new Error([...document.errors, ...document.warnings].map(item => item.message).join("; "));
     }
-
-    if (!/\buses["']?\s*:/.test(line)) continue;
-
-    const match = line.match(/^\s*(?:-\s+)?uses:\s+(["']?)([^\s#"'{}\[\],]+)\1\s*(?:#.*)?$/);
-    if (!match) {
-      findings.push("Unsupported action reference syntax: " + line.trim());
-      continue;
-    }
-
-    const ref = match[2];
-    actionRefs.push(ref);
-    if (ref.startsWith("./")) continue;
-
-    if (!/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+@[a-f0-9]{40}$/i.test(ref)) {
-      findings.push(
-        "Action reference is not pinned to a full immutable commit SHA: " + ref
-      );
-    }
+    workflow = document.toJS({ maxAliasCount: 0 });
+  } catch (error) {
+    return {
+      status: "Inspected",
+      decision: "blocked",
+      findings: ["Workflow YAML cannot be parsed safely: " + error.message],
+      actionRefs
+    };
   }
 
-  const permissionHeaders = [];
+  const isRecord = value =>
+    value !== null && typeof value === "object" && !Array.isArray(value);
 
-  for (let index = 0; index < lines.length; index += 1) {
-    const match = lines[index].match(/^( *)permissions:\s*(.*?)\s*$/);
-    if (match) {
-      permissionHeaders.push({ index, indent: match[1].length, inline: match[2] });
-    }
+  if (!isRecord(workflow)) {
+    findings.push("Workflow root must be a YAML mapping.");
   }
 
-  if (!permissionHeaders.some(header => header.indent === 0)) {
-    findings.push("Explicit top-level workflow permissions are missing.");
-  }
-
-  for (const header of permissionHeaders) {
-    if (header.inline !== "") {
-      findings.push(
-        "Inline or broad permissions syntax is unsupported by the fail-closed auditor."
-      );
-      continue;
+  const checkPermissions = (value, label) => {
+    if (!isRecord(value) || Object.keys(value).length === 0) {
+      findings.push(label + " must be an explicit non-empty permission mapping.");
+      return;
     }
-
-    let permissionCount = 0;
-    for (let index = header.index + 1; index < lines.length; index += 1) {
-      const line = lines[index];
-      if (line.trim() === "" || /^\s*#/.test(line)) continue;
-
-      const indent = (line.match(/^ */) ?? [""])[0].length;
-      if (indent <= header.indent) break;
-      if (indent !== header.indent + 2) {
-        findings.push("Unsupported nested permissions structure: " + line.trim());
-        continue;
-      }
-
-      const entry = line.slice(indent).match(
-        /^([A-Za-z0-9_-]+):\s*(read|write|none)\s*(?:#.*)?$/
-      );
-      if (!entry) {
-        findings.push("Unsupported permission declaration: " + line.trim());
-        continue;
-      }
-
-      permissionCount += 1;
-      if (entry[2] === "write") {
-        findings.push(
-          "Write permission requires separate review: " + entry[1] + ": write"
-        );
+    for (const [scope, permission] of Object.entries(value)) {
+      if (!["read", "none", "write"].includes(permission)) {
+        findings.push("Unsupported permission value for " + label + "." + scope + ".");
+      } else if (permission === "write") {
+        findings.push("Write permission requires separate review: " + label + "." + scope + ".");
       }
     }
+  };
 
-    if (permissionCount === 0) {
-      findings.push("No supported explicit permission entries were found.");
+  if (isRecord(workflow)) {
+    checkPermissions(workflow.permissions, "workflow permissions");
+
+    if (!isRecord(workflow.jobs) || Object.keys(workflow.jobs).length === 0) {
+      findings.push("Workflow must define a jobs mapping.");
+    } else {
+      for (const [jobName, job] of Object.entries(workflow.jobs)) {
+        if (!isRecord(job)) {
+          findings.push("Job " + jobName + " must be a mapping.");
+          continue;
+        }
+
+        if (Object.prototype.hasOwnProperty.call(job, "permissions")) {
+          checkPermissions(job.permissions, "job " + jobName + " permissions");
+        }
+
+        const inspectAction = (ref, label) => {
+          if (typeof ref !== "string" || ref.trim() === "") {
+            findings.push("Action reference at " + label + " must be a non-empty string.");
+            return;
+          }
+          actionRefs.push(ref);
+          if (ref.startsWith("./")) return;
+          if (!/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+@[a-f0-9]{40}$/i.test(ref)) {
+            findings.push("Action reference is not pinned to a full immutable commit SHA: " + ref);
+          }
+        };
+
+        if (Object.prototype.hasOwnProperty.call(job, "uses")) {
+          inspectAction(job.uses, "job " + jobName);
+        }
+
+        if (Object.prototype.hasOwnProperty.call(job, "steps")) {
+          if (!Array.isArray(job.steps)) {
+            findings.push("Job " + jobName + " steps must be a sequence.");
+          } else {
+            job.steps.forEach((step, index) => {
+              if (!isRecord(step)) {
+                findings.push("Job " + jobName + " step " + index + " must be a mapping.");
+              } else if (Object.prototype.hasOwnProperty.call(step, "uses")) {
+                inspectAction(step.uses, "job " + jobName + " step " + index);
+              }
+            });
+          }
+        }
+      }
     }
   }
 

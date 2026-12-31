@@ -3,6 +3,18 @@
   "input": {
     "action": "staging-select",
     "target": "staging",
+    "targetVerified": true,
+    "resourceVerified": true,
+    "expectedIdentity": {
+      "accountId": "acct-staging",
+      "databaseId": "db-staging",
+      "environment": "staging"
+    },
+    "actualIdentity": {
+      "accountId": "acct-staging",
+      "databaseId": "db-staging",
+      "environment": "staging"
+    },
     "sql": "SELECT id FROM users",
     "command": "SELECT id FROM users",
     "approvedCommand": null
