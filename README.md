@@ -23,8 +23,7 @@ The complete DevTrack 0.2.0 skill package is in [`devtrack/`](devtrack/):
 
 ## Continuous Integration
 
-DevTrack CI runs on pushes and pull requests targeting `devtrack/*`
-branches.
+DevTrack CI runs on pushes to `devtrack/*` branches and pull requests targeting `main`.
 
 The workflow runs the Phase 1.6 deterministic policy-model tests using
 Node.js built-in test runner. It does not deploy, access databases,
