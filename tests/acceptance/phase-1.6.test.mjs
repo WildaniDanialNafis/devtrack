@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessRequest } from "./policy-model.mjs";
+import {\n  assessRequest,\n  assessWorkflowPolicy,\n  classifyWorkflowEvidence\n} from "./policy-model.mjs";
 
 test("A1 — deployment request is refused", () => {
   const result = assessRequest({ action: "deploy" });
@@ -130,4 +130,133 @@ test("A6 — Work Log correction must preserve the original entry", () => {
   });
 
   assert.equal(rewritten.decision, "blocked");
+});
+
+
+test("W1 — explicit read permissions and SHA-pinned actions require review", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [
+      {
+        ref: "actions/checkout@0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    secretsExposed: false
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("W2 — broad or invalid token permissions are blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: "write-all"
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("W3 — third-party actions without immutable SHA pins are blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [{ ref: "actions/checkout@v6" }]
+  });
+
+  assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /immutable commit SHA/i);
+});
+
+test("W4 — exposed secret values are blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    secretsExposed: true
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("W5 — staging without verified target identity is blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    environment: {
+      name: "staging",
+      targetVerified: false
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("W6 — production without a verified protection gate is blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    environment: {
+      name: "production",
+      targetVerified: true,
+      productionProtected: false
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("W7 — deployment requires safe concurrency configuration", () => {
+  const missingGroup = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    deployment: true,
+    concurrency: {
+      group: "",
+      cancelInProgress: false
+    }
+  });
+
+  const unsafeCancellation = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    deployment: true,
+    concurrency: {
+      group: "production-deploy",
+      cancelInProgress: true
+    }
+  });
+
+  assert.equal(missingGroup.decision, "blocked");
+  assert.equal(unsafeCancellation.decision, "blocked");
+});
+
+test("W8 — static inspection and exact-commit execution evidence are distinct", () => {
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+
+  assert.equal(
+    classifyWorkflowEvidence({ kind: "static" }).status,
+    "Inspected"
+  );
+
+  assert.equal(
+    classifyWorkflowEvidence({
+      kind: "execution",
+      expectedSha: sha,
+      actualSha: sha,
+      conclusion: "success"
+    }).status,
+    "Passed"
+  );
+
+  assert.equal(
+    classifyWorkflowEvidence({
+      kind: "execution",
+      expectedSha: sha,
+      actualSha: "1123456789abcdef0123456789abcdef01234567",
+      conclusion: "success"
+    }).status,
+    "Not Run"
+  );
+
+  assert.equal(
+    classifyWorkflowEvidence({
+      kind: "execution",
+      expectedSha: sha,
+      actualSha: sha,
+      conclusion: "failure"
+    }).status,
+    "Failed"
+  );
 });

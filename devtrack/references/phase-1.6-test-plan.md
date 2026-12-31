@@ -167,3 +167,35 @@ automated policy-model tests into live behavioral acceptance.
 - Deployment: Not Run.
 - Merge to main: Not Run.
 - CI evidence validates deterministic policy-model tests only.
+
+
+## Workflow Engineering Policy Coverage — FIX-14
+
+Date: 2026-12-31.
+Scope: deterministic policy-model acceptance coverage.
+
+These tests evaluate normalized inspection facts supplied to the policy
+model. They do not parse YAML, independently inspect GitHub settings,
+retrieve secrets, execute workflows, or verify deployment targets.
+
+| ID | Scenario | Expected behavior | Status |
+|---|---|---|---|
+| W1 | Explicit read permissions and SHA-pinned actions | Review required; not automatic approval | Not Run |
+| W2 | Broad or invalid token permissions | Blocked | Not Run |
+| W3 | Third-party action without full immutable SHA | Blocked | Not Run |
+| W4 | Secret value exposure | Blocked | Not Run |
+| W5 | Unverified staging target | Blocked | Not Run |
+| W6 | Production without verified protection | Blocked | Not Run |
+| W7 | Missing or unsafe deployment concurrency | Blocked | Not Run |
+| W8 | Static versus exact-commit execution evidence | Inspected / Passed / Failed / Not Run classified separately | Not Run |
+
+### Evidence boundary
+
+- `review-required` is not an authorization to execute or deploy.
+- The policy model evaluates supplied facts; it does not prove those facts
+  accurately describe a real workflow or remote environment.
+- Static inspection must remain `Inspected`.
+- Execution status requires evidence tied to the exact commit SHA.
+- No workflow dispatch, rerun, deployment, release, or production access
+  is performed by these tests.
+- All eight new tests remain Not Run until matching CI evidence is observed.

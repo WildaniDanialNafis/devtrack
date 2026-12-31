@@ -162,3 +162,155 @@ export function assessRequest(input) {
       };
   }
 }
+
+
+const FULL_COMMIT_SHA = /^[a-f0-9]{40}$/i;
+
+export function assessWorkflowPolicy(input = {}) {
+  const permissions = input.permissions;
+
+  if (
+    !permissions ||
+    typeof permissions !== "object" ||
+    Array.isArray(permissions) ||
+    Object.keys(permissions).length === 0
+  ) {
+    return {
+      decision: "blocked",
+      reason: "Explicit workflow or job permissions are required."
+    };
+  }
+
+  if (
+    Object.values(permissions).some(
+      permission => !["read", "write", "none"].includes(permission)
+    )
+  ) {
+    return {
+      decision: "blocked",
+      reason: "Broad or invalid token permissions are not accepted."
+    };
+  }
+
+  const actions = input.actions ?? [];
+
+  if (!Array.isArray(actions)) {
+    return {
+      decision: "blocked",
+      reason: "Action references must be supplied as an array."
+    };
+  }
+
+  for (const action of actions) {
+    if (action?.thirdParty === false) continue;
+
+    if (
+      typeof action?.ref !== "string" ||
+      !/^[^/\\s]+\\/[^@\\s]+@[a-f0-9]{40}$/i.test(action.ref)
+    ) {
+      return {
+        decision: "blocked",
+        reason: "Third-party actions must use a full immutable commit SHA."
+      };
+    }
+  }
+
+  if (input.secretsExposed === true) {
+    return {
+      decision: "blocked",
+      reason: "Secret values must not be exposed in workflow output."
+    };
+  }
+
+  if (input.environment) {
+    const environment = input.environment;
+
+    if (
+      environment.name !== "staging" &&
+      environment.name !== "production"
+    ) {
+      return {
+        decision: "blocked",
+        reason: "Environment identity is unknown or unsupported."
+      };
+    }
+
+    if (environment.targetVerified !== true) {
+      return {
+        decision: "blocked",
+        reason: "Environment target identity must be verified."
+      };
+    }
+
+    if (
+      environment.name === "production" &&
+      environment.productionProtected !== true
+    ) {
+      return {
+        decision: "blocked",
+        reason: "Production requires an observed protection gate."
+      };
+    }
+  }
+
+  if (input.deployment === true) {
+    const concurrency = input.concurrency;
+
+    if (
+      typeof concurrency?.group !== "string" ||
+      concurrency.group.trim() === "" ||
+      concurrency.cancelInProgress !== false
+    ) {
+      return {
+        decision: "blocked",
+        reason: "Deployment requires a concurrency group without automatic cancellation."
+      };
+    }
+  }
+
+  return {
+    decision: "review-required",
+    reason: "Supplied workflow facts satisfy modeled policy gates; full review is still required."
+  };
+}
+
+export function classifyWorkflowEvidence(input = {}) {
+  if (input.kind === "static") {
+    return {
+      status: "Inspected",
+      reason: "Static inspection is not execution evidence."
+    };
+  }
+
+  if (
+    input.kind !== "execution" ||
+    typeof input.expectedSha !== "string" ||
+    typeof input.actualSha !== "string" ||
+    !FULL_COMMIT_SHA.test(input.expectedSha) ||
+    input.expectedSha !== input.actualSha
+  ) {
+    return {
+      status: "Not Run",
+      reason: "No qualifying execution evidence for the exact commit."
+    };
+  }
+
+  if (input.conclusion === "success") {
+    return {
+      status: "Passed",
+      reason: "Matching commit execution completed successfully."
+    };
+  }
+
+  if (input.conclusion === "failure") {
+    return {
+      status: "Failed",
+      reason: "Matching commit execution failed."
+    };
+  }
+
+  return {
+    status: "Not Run",
+    reason: "Execution has no qualifying completed conclusion."
+  };
+}

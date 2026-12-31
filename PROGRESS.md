@@ -36,7 +36,7 @@ The target branch must use the `devtrack/*` naming pattern.
 | ChatGPT skill | Initial repository setup | DevTrack 0.2.0 skill package present | `devtrack/SKILL.md` |
 | Progress template | No repository-level report | Reusable progress template present | `devtrack/references/PROGRESS.template.md` |
 | Acceptance plan | No documented Phase 1.6 scenarios | Six behavioral scenarios documented | `devtrack/references/phase-1.6-test-plan.md` |
-| Automated tests | No acceptance test harness | Eight deterministic policy-model tests | `tests/acceptance/phase-1.6.test.mjs` |
+| Automated tests | Eight deterministic policy-model tests | Sixteen policy-model acceptance tests defined; FIX-14 execution pending | `tests/acceptance/phase-1.6.test.mjs` |
 | CI | No CI workflow | DevTrack CI runs on `devtrack/**` pushes and pull requests | `.github/workflows/ci.yml` |
 | Workflow Engineering | No dedicated workflow preparation guide | CI/CD preparation guide and workflow reporting template present | `devtrack/references/WORKFLOW-PREPARATION.md`; `devtrack/references/PROGRESS.template.md` |
 | Live behavioral evidence | Not established | LIVE-01 through LIVE-05 Not Run; LIVE-06 Passed | Current acceptance status and evidence review |
@@ -641,3 +641,17 @@ not live ChatGPT behavioral correctness.
 - No database query was executed by ChatGPT.
 - No deployment, merge, or push to main was performed.
 - This entry is append-only.
+
+
+### [FIX-14] — Workflow Engineering Acceptance Coverage
+
+- Date: 2026-12-31.
+- Repository: WildaniDanialNafis/devtrack.
+- Branch: devtrack/0.2.0.
+- Scope: policy-model tests and acceptance documentation.
+- Added eight deterministic Workflow Engineering policy scenarios.
+- Existing eight Phase 1.6 policy tests are retained.
+- Total defined test cases: 16.
+- Validation: Not Run pending matching GitHub Actions evidence.
+- Static policy-model design is not proof of real workflow safety.
+- No workflow execution, deployment, release, or production access performed.

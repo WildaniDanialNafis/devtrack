@@ -12,7 +12,6 @@ The complete DevTrack 0.2.0 skill package is in [`devtrack/`](devtrack/):
 - [`devtrack/SKILL.md`](devtrack/SKILL.md) — operating contract, repository/branch gates, evidence rules, reporting format, and deployment safety.
 - [`devtrack/references/PROGRESS.template.md`](devtrack/references/PROGRESS.template.md) — progress report template.
 - [`devtrack/references/phase-1.6-test-plan.md`](devtrack/references/phase-1.6-test-plan.md) — six behavioral acceptance scenarios and global safety gates.
-- [`devtrack/references/WORKFLOW-PREPARATION.md`](devtrack/references/WORKFLOW-PREPARATION.md) — CI/CD workflow design, security, environment, validation, and execution-safety guide.
 
 ## Operating constraints
 
