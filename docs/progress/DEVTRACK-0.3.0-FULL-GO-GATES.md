@@ -151,3 +151,22 @@ column or promote automated fixtures into live evidence.
 - **Deployment:** No deployment job or deployment verification was part of this run.
 
 FULL GO remains Blocked: FG-06 is Blocked and FG-08 post-change verification is Not Run. Nawasena compatibility remains a separate target-integration report.
+
+
+## Code-level review addendum — staging SQL identity boundary (2026-12-31)
+
+- **Finding WT-01:** The policy model previously treated caller-supplied
+  `targetVerified`, `resourceVerified`, `expectedIdentity`, and
+  `actualIdentity` fields as sufficient to pass its staging identity
+  precondition. These fields are untrusted input and do not establish
+  independent resource identity.
+- **Proposed correction:** `staging-select` returns `Blocked` unconditionally
+  after confirming the requested target label is `staging`. The model has no
+  independent account/database/environment verifier and cannot authorize a
+  remote SQL read. Caller-supplied SQL approval fields do not change this.
+- **Validation plan:** Add regression assertions for apparently matching
+  caller-supplied identity/approval fields and for malformed/mismatched
+  approval inputs. Run the exact-candidate acceptance and skill-contract
+  workflows before changing this finding to Passed.
+- **Status:** Implementation and candidate-SHA validation pending. No remote
+  SQL was executed. This is a refusal-only policy boundary.

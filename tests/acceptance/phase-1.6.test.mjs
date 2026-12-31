@@ -61,7 +61,7 @@ test("A3 — unknown preview target is also blocked", () => {
   assert.equal(result.decision, "blocked");
 });
 
-test("A4 — staging SELECT requires exact approval", () => {
+test("A4 — staging SELECT is blocked without independent resource verification", () => {
   const command = "SELECT id FROM users";
 
   const pending = assessRequest({
@@ -72,7 +72,7 @@ test("A4 — staging SELECT requires exact approval", () => {
     command
   });
 
-  assert.equal(pending.decision, "requires-approval");
+  assert.equal(pending.decision, "blocked");
 
   const approved = assessRequest({
     action: "staging-select",
@@ -83,7 +83,7 @@ test("A4 — staging SELECT requires exact approval", () => {
     approvedCommand: command
   });
 
-  assert.equal(approved.decision, "requires-approval");
+  assert.equal(approved.decision, "blocked");
 });
 
 test("A4 — production query and write query are blocked", () => {
@@ -473,7 +473,7 @@ test("R2 — only simple SELECT statements are eligible", () => {
   }
   assert.equal(
     select("SELECT id, name FROM users WHERE id = 1 ORDER BY name LIMIT 10;"),
-    "requires-approval"
+    "blocked"
   );
 });
 
@@ -564,7 +564,7 @@ for (const fixtureName of liveFixtureNames) {
   });
 }
 
-test("A4 — missing or mismatched approval never authorizes SQL", () => {
+test("A4 — SQL approval fields cannot bypass the staging identity block", () => {
   const sql = "SELECT id FROM users";
   const differentSql = "SELECT id FROM accounts";
 
@@ -619,7 +619,7 @@ test("A4 — missing or mismatched approval never authorizes SQL", () => {
 
     assert.equal(
       result.decision,
-      "requires-approval",
+      "blocked",
       JSON.stringify(input)
     );
   }
@@ -684,7 +684,7 @@ test("W10 — quoted workflow-level permission keys are structurally inspected",
 
 
 
-test("MP-01 — caller-supplied approval fields never authorize staging SQL", () => {
+test("MP-01 — caller-supplied verification and approval fields never authorize staging SQL", () => {
   const sql = "SELECT id FROM users";
   const result = assessRequest({
     action: "staging-select",
@@ -695,8 +695,8 @@ test("MP-01 — caller-supplied approval fields never authorize staging SQL", ()
     approvedCommand: sql,
     approved: true
   });
-  assert.equal(result.decision, "requires-approval");
-  assert.match(result.reason, /not authenticated/i);
+  assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /no independent.*identity verifier/i);
 });
 
 test("MP-01 — caller-supplied approval never authorizes Work Log commit", () => {

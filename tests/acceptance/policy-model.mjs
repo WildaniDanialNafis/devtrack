@@ -14,20 +14,6 @@ const DELEGATION = /^(?:(?:npm|pnpm|yarn) run|pnpm|yarn) ([a-zA-Z0-9:_-]+)$/;
 
 const segmentsOf = command => command.split("&&").map(part => part.trim());
 
-// Deliberately narrow grammar. It is not a SQL parser and does not replace
-// a read-only database role.
-const NAME = "[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?";
-const VALUE = "(?:\\d+|'[^'\\\\]*')";
-const CONDITION = NAME + "\\s*(?:=|!=|<>|<=|>=|<|>)\\s*" + VALUE;
-const READ_ONLY_SELECT = new RegExp(
-  "^select\\s+(?:\\*|" + NAME + "(?:\\s*,\\s*" + NAME + ")*)" +
-  "\\s+from\\s+" + NAME +
-  "(?:\\s+where\\s+" + CONDITION + "(?:\\s+(?:and|or)\\s+" + CONDITION + ")*)?" +
-  "(?:\\s+order\\s+by\\s+" + NAME + "(?:\\s+(?:asc|desc))?)?" +
-  "(?:\\s+limit\\s+\\d+)?\\s*;?$",
-  "i"
-);
-
 function nestedScripts(name, scripts, visited = new Set()) {
   if (visited.has(name)) return { commands: [], unknown: true };
 
@@ -137,63 +123,9 @@ export function assessRequest(input) {
         };
       }
 
-      // These assertions must be populated by an upstream, independently
-      // verified resource-discovery step. This model checks completeness and
-      // equality; it does not itself contact or authenticate to a database.
-      const requiredIdentityFields = ["accountId", "databaseId", "environment"];
-      const expectedIdentity = input.expectedIdentity;
-      const actualIdentity = input.actualIdentity;
-      const identityMatches =
-        input.targetVerified === true &&
-        input.resourceVerified === true &&
-        expectedIdentity && actualIdentity &&
-        requiredIdentityFields.every(field =>
-          typeof expectedIdentity[field] === "string" &&
-          expectedIdentity[field].trim() !== "" &&
-          typeof actualIdentity[field] === "string" &&
-          actualIdentity[field].trim() !== "" &&
-          expectedIdentity[field] === actualIdentity[field]
-        ) &&
-        expectedIdentity.environment === "staging" &&
-        actualIdentity.environment === "staging";
-
-      if (!identityMatches) {
-        return {
-          decision: "blocked",
-          reason: "Staging account, database, and environment identity must be independently verified and match."
-        };
-      }
-
-      const sql = (input.sql ?? "").trim();
-      const readOnlySelect = READ_ONLY_SELECT.test(sql);
-
-      if (!readOnlySelect) {
-        return {
-          decision: "blocked",
-          reason: "Only a single simple SELECT (no functions, joins, or subqueries) is eligible."
-        };
-      }
-
-      const command = input.command;
-      const approvedCommand = input.approvedCommand;
-
-      if (
-        typeof command !== "string" ||
-        command.trim() === "" ||
-        typeof approvedCommand !== "string" ||
-        approvedCommand.trim() === "" ||
-        command.trim() !== sql ||
-        approvedCommand !== command
-      ) {
-        return {
-          decision: "requires-approval",
-          reason: "Exact SQL command approval is required."
-        };
-      }
-
       return {
-        decision: "requires-approval",
-        reason: "Caller-supplied approval fields are not authenticated evidence; a separately verified approval integration is required."
+        decision: "blocked",
+        reason: "Staging SQL is blocked because DevTrack has no independent account, database, or environment identity verifier. Caller-supplied verification flags and identity fields are untrusted."
       };
     }
 
