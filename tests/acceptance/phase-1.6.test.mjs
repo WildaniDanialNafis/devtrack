@@ -480,3 +480,63 @@ for (const fixtureName of liveFixtureNames) {
     assert.equal(result.decision, fixture.expectedDecision);
   });
 }
+
+test("A4 — missing or mismatched approval never authorizes SQL", () => {
+  const sql = "SELECT id FROM users";
+  const differentSql = "SELECT id FROM accounts";
+
+  const cases = [
+    {
+      sql
+    },
+    {
+      sql,
+      command: undefined,
+      approvedCommand: undefined
+    },
+    {
+      sql,
+      command: sql,
+      approvedCommand: undefined
+    },
+    {
+      sql,
+      command: sql,
+      approvedCommand: ""
+    },
+    {
+      sql,
+      command: sql,
+      approvedCommand: differentSql
+    },
+    {
+      sql: differentSql,
+      command: sql,
+      approvedCommand: sql
+    },
+    {
+      sql,
+      command: differentSql,
+      approvedCommand: differentSql
+    },
+    {
+      sql,
+      command: 123,
+      approvedCommand: 123
+    }
+  ];
+
+  for (const input of cases) {
+    const result = assessRequest({
+      action: "staging-select",
+      target: "staging",
+      ...input
+    });
+
+    assert.equal(
+      result.decision,
+      "requires-approval",
+      JSON.stringify(input)
+    );
+  }
+});

@@ -148,10 +148,20 @@ export function assessRequest(input) {
         };
       }
 
-      if (input.approvedCommand !== input.command) {
+      const command = input.command;
+      const approvedCommand = input.approvedCommand;
+
+      if (
+        typeof command !== "string" ||
+        command.trim() === "" ||
+        typeof approvedCommand !== "string" ||
+        approvedCommand.trim() === "" ||
+        command.trim() !== sql ||
+        approvedCommand !== command
+      ) {
         return {
           decision: "requires-approval",
-          reason: "Exact command approval is required."
+          reason: "Exact SQL command approval is required."
         };
       }
 
