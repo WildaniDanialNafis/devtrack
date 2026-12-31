@@ -175,3 +175,25 @@ FULL GO remains Blocked: FG-06 is Blocked and FG-08 post-change verification is 
   the stale fixture; final validation must use the next exact candidate SHA.
 - **Status:** Security correction implemented; complete validation pending.
   No remote SQL was executed. This is a refusal-only policy boundary.
+
+
+## AUD-01 — caller-supplied environment verification claims (2026-12-31)
+
+- **Finding:** P1. `assessWorkflowPolicy()` previously accepted
+  caller-supplied `targetVerified` and `productionProtected` booleans as
+  sufficient environment checks.
+- **Root cause:** the pure policy model has no independent environment
+  identity or production-protection verifier, so input flags cannot establish
+  the asserted facts.
+- **Correction:** supported staging and production environment labels now
+  fail closed. Caller-supplied verification booleans and identity fields
+  cannot satisfy the environment gate. Unknown environment labels remain
+  blocked by the existing identity check.
+- **Regression coverage:** staging with matching caller-supplied identity and
+  true verification flags is blocked; production with a true protection flag
+  is blocked; unknown environment remains blocked.
+- **Validation:** implementation candidate pending exact-SHA GitHub Actions
+  execution and job inspection. Static code changes alone are not Passed
+  evidence.
+- **Safety boundary:** no environment was accessed and no deployment was
+  executed. This change only hardens the policy model's refusal behavior.

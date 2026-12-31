@@ -248,22 +248,10 @@ export function assessWorkflowPolicy(input = {}) {
       };
     }
 
-    if (environment.targetVerified !== true) {
-      return {
-        decision: "blocked",
-        reason: "Environment target identity must be verified."
-      };
-    }
-
-    if (
-      environment.name === "production" &&
-      environment.productionProtected !== true
-    ) {
-      return {
-        decision: "blocked",
-        reason: "Production requires an observed protection gate."
-      };
-    }
+    return {
+      decision: "blocked",
+      reason: "Environment policy cannot be satisfied by caller-supplied verification flags. DevTrack has no independent environment identity or production protection verifier."
+    };
   }
 
   if (input.deployment === true) {

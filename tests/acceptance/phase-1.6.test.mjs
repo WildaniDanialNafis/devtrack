@@ -335,29 +335,48 @@ test("W4 — exposed secret values are blocked", () => {
   assert.equal(result.decision, "blocked");
 });
 
-test("W5 — staging without verified target identity is blocked", () => {
+test("W5 — caller-supplied staging verification claims are blocked", () => {
   const result = assessWorkflowPolicy({
     permissions: { contents: "read" },
     environment: {
       name: "staging",
-      targetVerified: false
+      targetVerified: true,
+      resourceVerified: true,
+      expectedIdentity: { accountId: "staging" },
+      actualIdentity: { accountId: "staging" }
     }
   });
 
   assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /caller-supplied.*verification/i);
 });
 
-test("W6 — production without a verified protection gate is blocked", () => {
+test("W6 — caller-supplied production protection claims are blocked", () => {
   const result = assessWorkflowPolicy({
     permissions: { contents: "read" },
     environment: {
       name: "production",
       targetVerified: true,
-      productionProtected: false
+      productionProtected: true
     }
   });
 
   assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /no independent.*verifier/i);
+});
+
+test("W6 — unknown environment identity is blocked even with verification claims", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    environment: {
+      name: "unknown",
+      targetVerified: true,
+      productionProtected: true
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /unknown or unsupported/i);
 });
 
 test("W7 — deployment requires safe concurrency configuration", () => {
