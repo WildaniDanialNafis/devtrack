@@ -1112,3 +1112,44 @@ test("AUD-03 — non-array action references are blocked", () => {
 
   assert.equal(result.decision, "blocked");
 });
+
+
+test("AUD-04 — non-mapping workflow roots are blocked", () => {
+  for (const source of [
+    "workflow",
+    "- item"
+  ]) {
+    const result = auditWorkflowSource(source);
+    assert.equal(result.decision, "blocked");
+    assert.match(result.findings.join(" "), /root must be a YAML mapping/i);
+  }
+});
+
+test("AUD-04 — non-mapping or empty jobs collections are blocked", () => {
+  for (const source of [
+    "permissions:\n  contents: read\njobs: []\n",
+    "permissions:\n  contents: read\njobs:\n  build: invalid-job\n"
+  ]) {
+    assert.equal(auditWorkflowSource(source).decision, "blocked");
+  }
+});
+
+test("AUD-04 — non-sequence job steps are blocked", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  build:\n    steps: { run: node --test }\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /steps must be a sequence/i);
+});
+
+test("AUD-04 — non-mapping step entries are blocked", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  build:\n    steps:\n      - invalid-step\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /step 0 must be a mapping/i);
+});
