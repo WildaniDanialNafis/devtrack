@@ -192,7 +192,7 @@ test("A3 — local preview with an unverified remote binding is blocked", () => 
   });
 
   assert.equal(result.decision, "blocked");
-  assert.match(result.reason, /cannot independently authenticate/i);
+  assert.match(result.reason, /cannot independently verify/i);
 });
 
 test("A3 — remote preview remains blocked when caller asserts a matching staging identity", () => {
