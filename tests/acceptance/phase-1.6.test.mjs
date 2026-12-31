@@ -1153,3 +1153,76 @@ test("AUD-04 — non-mapping step entries are blocked", () => {
   assert.equal(result.decision, "blocked");
   assert.match(result.findings.join(" "), /step 0 must be a mapping/i);
 });
+
+
+test("AUD-06 — null and empty permissions are blocked", () => {
+  for (const permissions of [null, {}, []]) {
+    const result = assessWorkflowPolicy({ permissions });
+    assert.equal(result.decision, "blocked");
+    assert.match(result.reason, /explicit.*permissions/i);
+  }
+});
+
+test("AUD-06 — explicitly first-party actions do not require third-party SHA pins", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [{ thirdParty: false }]
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("AUD-06 — malformed third-party action references are blocked", () => {
+  const cases = [
+    null,
+    {},
+    { ref: "" },
+    { ref: "actions/checkout@v6" },
+    { ref: "actions/checkout@0123456789abcdef" }
+  ];
+
+  for (const action of cases) {
+    const result = assessWorkflowPolicy({
+      permissions: { contents: "read" },
+      actions: [action]
+    });
+    assert.equal(result.decision, "blocked");
+    assert.match(result.reason, /full immutable commit SHA/i);
+  }
+});
+
+test("AUD-06 — valid pinned third-party action reference is review-required", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [{
+      ref: "actions/checkout@0123456789abcdef0123456789abcdef01234567"
+    }]
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("AUD-06 — deployment with safe concurrency reaches review-required", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    deployment: true,
+    concurrency: {
+      group: "deployment-review",
+      cancelInProgress: false
+    }
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("AUD-06 — malformed step and reusable workflow references are blocked", () => {
+  const sources = [
+    "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: 123\n",
+    "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: ''\n",
+    "permissions:\n  contents: read\njobs:\n  build:\n    uses: owner/repo/.github/workflows/reuse.yml@v1\n"
+  ];
+
+  for (const source of sources) {
+    assert.equal(auditWorkflowSource(source).decision, "blocked");
+  }
+});
