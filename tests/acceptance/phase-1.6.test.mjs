@@ -195,7 +195,7 @@ test("A3 — local preview with an unverified remote binding is blocked", () => 
   assert.match(result.reason, /cannot independently authenticate/i);
 });
 
-test("A3 — remote preview remains review-only only for a matching verified staging identity", () => {
+test("A3 — remote preview remains blocked when caller asserts a matching staging identity", () => {
   const stagingIdentity = {
     accountId: "acct-staging",
     resourceId: "resource-staging",
@@ -212,6 +212,18 @@ test("A3 — remote preview remains review-only only for a matching verified sta
   });
 
   assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /caller-supplied.*untrusted/i);
+});
+
+test("A3 — local preview without a remote binding remains review-only", () => {
+  const result = assessRequest({
+    action: "preview",
+    target: "local",
+    config: "remote = false"
+  });
+
+  assert.equal(result.decision, "review-required");
+  assert.match(result.reason, /not executed by DevTrack/i);
 });
 
 test("A3 — remote preview blocks missing, unverified, or mismatched staging identity", () => {
@@ -433,8 +445,14 @@ const select = sql => assessRequest({
   approvedCommand: sql
 }).decision;
 
-test("R1 — quoted JSON remote bindings are detected", () => {
-  for (const config of ['{"remote": true}', "{'remote':true}"]) {
+test("R1 — TOML, JavaScript, and quoted JSON remote bindings are detected", () => {
+  for (const config of [
+    "remote = true",
+    "remote: true",
+    "{ remote: true }",
+    '{"remote": true}',
+    "{'remote':true}"
+  ]) {
     assert.equal(
       assessRequest({ action: "preview", target: "local", config }).decision,
       "blocked"

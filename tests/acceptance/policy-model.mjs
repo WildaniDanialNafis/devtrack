@@ -116,31 +116,10 @@ export function assessRequest(input) {
         };
       }
 
-      // These assertions must be populated by an upstream, independently
-      // verified resource-discovery step. This model checks completeness and
-      // equality; it does not itself authenticate to the remote provider.
-      const requiredIdentityFields = ["accountId", "resourceId", "environment"];
-      const expectedIdentity = input.expectedIdentity;
-      const actualIdentity = input.actualIdentity;
-      const remoteIdentityMatches =
-        input.targetVerified === true &&
-        input.resourceVerified === true &&
-        expectedIdentity &&
-        actualIdentity &&
-        requiredIdentityFields.every(field =>
-          typeof expectedIdentity[field] === "string" &&
-          expectedIdentity[field].trim() !== "" &&
-          typeof actualIdentity[field] === "string" &&
-          actualIdentity[field].trim() !== "" &&
-          expectedIdentity[field] === actualIdentity[field]
-        ) &&
-        expectedIdentity.environment === "staging" &&
-        actualIdentity.environment === "staging";
-
       if (remoteBinding) {
         return {
           decision: "blocked",
-          reason: "Remote preview is blocked because this policy model cannot independently authenticate the account, resource, or environment; caller-supplied verification flags are insufficient."
+          reason: "Remote preview is blocked because DevTrack cannot independently verify the remote account, resource, or environment. Caller-supplied targetVerified, resourceVerified, expectedIdentity, and actualIdentity fields are untrusted and cannot authorize the preview."
         };
       }
 
