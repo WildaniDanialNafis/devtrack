@@ -101,3 +101,22 @@ The candidate repository tree and `.github/workflows/ci.yml` were inspected.
 The auditor remains a bounded static analyzer. It does not resolve arbitrary package-script graphs, shell indirection, generated commands, or external action internals. A clean finding set is not a security certification.
 
 This result updates FG-03 only. Other gate statuses are not implicitly changed. FULL GO remains Blocked until all eight gates have qualifying evidence and no unresolved P1 findings.
+
+
+## FG-04 candidate result — 2026-12-31
+
+- **Status:** Passed within the tested evidence-integrity scope.
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Candidate commit:** `9a86ac31624073c1e5a920d6424897d4a04538fca90828969aa3c4cad9889c12`.
+- **Parent:** `009f9c2e60d22b7012d168887931469947fbd0b7f47d38062af69db2d20df5b4`.
+- **Implementation scope:** One acceptance test file, `tests/acceptance/phase-1.6.test.mjs`.
+- **Anti-forgery cases:** Caller-injected Passed and Failed execution statuses both classify as Not Run; caller-injected Passed and Failed static statuses both classify as Inspected.
+- **Candidate CI:** [Run #85](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52973082057), exact SHA above, completed successfully.
+- **Jobs:** Skill Contract Regression (164013579370), 5/5 passed; Phase 1.6 Acceptance Tests (164013578965), 58/58 passed. Combined: 63/63.
+- **Coverage:** Phase 1.6 acceptance file 100% lines, branches, and functions; policy-model 91.73% lines, 83.16% branches, 100% functions; all files 96.72% lines, 87.96% branches, 100% functions.
+
+### Evidence boundary and limitations
+
+The pure policy model does not authenticate caller-supplied GitHub evidence. Caller-provided status, conclusion, SHA, provenance fields, and a `verified: true` flag cannot establish execution. Passed/Failed execution evidence still requires direct inspection of the exact GitHub connector-returned workflow run, job, and step. Repository CI is not proof of live ChatGPT behavior.
+
+FG-04 is updated only within this bounded anti-forgery and exact-candidate CI scope. FG-06 remains incomplete. FULL GO remains Blocked until all eight gates have qualifying evidence and no unresolved P1 findings.

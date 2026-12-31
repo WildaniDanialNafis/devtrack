@@ -1875,3 +1875,62 @@ Both jobs and their individual steps completed successfully on the exact candida
 No deployment, release, production access, remote SQL, merge, pull request, workflow dispatch, or manual rerun was performed.
 
 FG-03 is recorded as Passed within its tested static-analysis scope. This is not a complete security certification or FULL GO approval.
+
+
+### [STEP-012] — FG-04 Evidence Integrity Anti-Forgery Validation
+
+- **Date:** 2026-12-31.
+- **Repository:** `WildaniDanialNafis/devtrack`.
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Commit:** `9a86ac31624073c1e5a920d6424897d4a04538fca90828969aa3c4cad9889c12`.
+- **Parent:** `009f9c2e60d22b7012d168887931469947fbd0b7f47d38062af69db2d20df5b4`.
+- **Objective:** Strengthen FG-04 against caller-injected Passed/Failed evidence status and record exact-candidate CI evidence.
+- **Scope:** One acceptance test file was changed in the implementation commit; this step records its evidence in progress documentation.
+- **Implementation:** Added explicit anti-forgery cases for caller-supplied Passed and Failed execution statuses and Passed/Failed static statuses. Execution claims remain Not Run; static claims remain Inspected.
+- **Evidence boundary:** The policy model cannot authenticate caller-supplied GitHub provenance. Only direct connector inspection of the exact run, job, and step can establish execution evidence.
+
+#### Summary Before vs After
+
+| Area | Before | After | Evidence |
+|---|---|---|---|
+| Caller-injected execution status | Matching fields and status strings could be supplied by caller | Forged Passed/Failed execution claims classify as Not Run | MP-04 anti-forgery regression |
+| Caller-injected static status | Caller status could be present in input | Forged Passed/Failed static claims classify as Inspected | MP-04 anti-forgery regression |
+| FG-04 | Anti-forgery baseline present; explicit status injection cases absent | Passed within tested anti-forgery and exact-candidate CI scope | Commit and Run #85 |
+| FULL GO | Blocked | Blocked | FG-06 and other gates remain incomplete |
+
+#### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Branch and parent SHA | Passed | Branch head confirmed at approved parent before write |
+| Anti-forgery execution status tests | Passed | Forged Passed and Failed inputs both returned Not Run |
+| Anti-forgery static status tests | Passed | Forged Passed and Failed inputs both returned Inspected |
+| Phase 1.6 Acceptance Tests | Passed | 58/58 on exact commit |
+| Skill Contract Regression | Passed | 5/5 on exact commit |
+| Combined tests | Passed | 63/63 |
+| GitHub Actions exact-candidate run | Passed | Run #85, commit `9a86ac31624073c1e5a920d6424897d4a04538fca90828969aa3c4cad9889c12` |
+| Live ChatGPT behavior | Not Run | Repository CI does not certify live behavior |
+| FULL GO | Blocked | All eight gates must have qualifying evidence; FG-06 remains incomplete |
+
+#### GitHub Actions Jobs / Checks
+
+| Workflow / Run | Job | Status |
+|---|---|---|
+| DevTrack CI — [Run #85](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52973082057) | Skill Contract Regression (164013579370) | Passed |
+| DevTrack CI — [Run #85](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52973082057) | Phase 1.6 Acceptance Tests (164013578965) | Passed |
+
+Both jobs completed successfully on the exact candidate SHA. Phase 1.6 reported 58 passed and 0 failed; Skill Contract reported 5 passed and 0 failed.
+
+#### Roadmap Before vs After
+
+| Task | Before | After | Reason |
+|---|---|---|---|
+| FG-04 evidence anti-forgery | Explicit injected-status cases absent | Passed within tested scope | Four forged status variants are covered |
+| FG-04 candidate CI | Not Run for the new anti-forgery test | Passed | Exact SHA Run #85 succeeded |
+| FG-06 live behavior | Incomplete | Still incomplete | Requires safe live ChatGPT acceptance evidence |
+| FG-08 documentation | Reconciliation pending | This evidence is now recorded | Append-only documentation update |
+| FULL GO | Blocked | Blocked | Remaining gates are not all complete |
+
+#### Production Safety
+
+No merge, pull request, deployment, release, production access, remote SQL, workflow dispatch, or manual rerun was performed. The inspected CI workflow has read-only `contents: read` permission and test-only jobs; this documentation push can trigger that CI workflow, not a deployment workflow. FG-04 is Passed only within the stated tested scope and does not certify all live ChatGPT interactions.

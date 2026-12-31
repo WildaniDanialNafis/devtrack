@@ -80,3 +80,20 @@ This supersedes the earlier statement that FG-03 remained unverified pending can
 The workflow auditor is not a complete GitHub Actions interpreter or sandbox. Arbitrary package-script graphs, shell indirection, generated commands, and external action internals remain outside complete static resolution.
 
 This result does not certify live ChatGPT behavior and does not grant FULL GO. No deployment, production access, merge, release, or remote database operation was performed.
+
+
+## FG-04 evidence integrity validation — 2026-12-31
+
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Implementation commit:** `9a86ac31624073c1e5a920d6424897d4a04538fca90828969aa3c4cad9889c12`.
+- **Parent:** `009f9c2e60d22b7012d168887931469947fbd0b7f47d38062af69db2d20df5b4`.
+- **Changed implementation path:** `tests/acceptance/phase-1.6.test.mjs` only.
+- **Regression coverage:** Forged Passed/Failed execution statuses classify as Not Run; forged Passed/Failed static statuses classify as Inspected.
+- **Exact-candidate GitHub Actions:** [Run #85](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52973082057), completed successfully on the exact implementation commit.
+- **Jobs:** Skill Contract Regression 5/5 and Phase 1.6 Acceptance Tests 58/58; combined 63/63.
+
+### Result and limitation
+
+FG-04 is Passed within the tested anti-forgery and exact-candidate CI scope. Caller-supplied provenance and status fields do not authenticate GitHub execution. The skill must inspect connector-returned workflow run, job, and step records before classifying execution evidence.
+
+This result does not certify live ChatGPT behavior, does not establish every possible evidence path, and does not grant FULL GO. FG-06 and remaining gate work are still required. No deployment, production access, remote SQL, merge, release, workflow dispatch, or manual rerun was performed.
