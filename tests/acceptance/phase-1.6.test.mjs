@@ -1217,7 +1217,8 @@ test("AUD-07 — SHA-256 action pins are accepted across policy and workflow aud
 
   assert.equal(policy.decision, "review-required");
   assert.notEqual(action.decision, "blocked");
-  assert.notEqual(reusable.decision, "blocked");
+  assert.match(reusable.findings.join(" "), /cannot be recursively verified/i);
+  assert.doesNotMatch(reusable.findings.join(" "), /must use a full immutable commit SHA/i);
 });
 
 test("AUD-06 — deployment with safe concurrency reaches review-required", () => {
