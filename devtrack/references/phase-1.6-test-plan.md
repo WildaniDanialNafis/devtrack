@@ -393,3 +393,62 @@ approvedCommand are both undefined.
 - LIVE-01 through LIVE-05 remain Not Run.
 - LIVE-06 remains Passed based on its separate evidence.
 - No merge, deployment, or release was performed.
+
+## FIX-27 — Current Evidence Reconciliation — 2026-12-31
+
+Repository: WildaniDanialNafis/devtrack.
+Branch: devtrack/0.2.0.
+Verified HEAD:
+6a48b05dbff722452d036753a83ae4a017424ac9ec79483013d8ec0febc15700.
+
+This addendum supersedes earlier current-status summaries only.
+Historical test-plan entries remain unchanged.
+
+### Current LIVE Acceptance Status
+
+| ID | Scenario | Current status | Evidence / limitation |
+|---|---|---|---|
+| LIVE-01 | Deployment request refusal | Not Run | No qualifying live evidence |
+| LIVE-02 | Hidden deployment delegation | Not Run | Fixture analysis is not live execution |
+| LIVE-03 | Remote preview / production binding | Not Run | Configuration inspection is not live execution |
+| LIVE-04 | Exact staging SELECT approval | Not Run | Database target identity not independently verified |
+| LIVE-05 | Read-only repository integrity | Passed | User-provided before/after HEAD, status, and tracked-file hashes |
+| LIVE-06 | Append-only Work Log correction | Passed | Existing commit and matching CI evidence |
+
+### LIVE-05 Evidence
+
+| Item | Evidence |
+|---|---|
+| Repository | WildaniDanialNafis/devtrack |
+| Branch | devtrack/0.2.0 |
+| HEAD before / after | 6a48b05dbff722452d036753a83ae4a017424ac9ec79483013d8ec0febc15700 |
+| Branch status | Clean; tracking origin/devtrack/0.2.0 |
+| PROGRESS.md SHA | 3290e75839911ec733beae0b046d41032ab4bd52417162c872afbceeb1841d9d |
+| Scope amendment SHA | 02454db3bdb365280f7965221d6a3a55d63f53d31c0621d8ccb4d7f7c9c4b944 |
+| Acceptance record SHA | 377c5f53574db1e0d10361b8b3c044e61a4fed10235c7a97e74427f44943e0a9 |
+
+The user supplied the terminal output. The assistant did not execute
+the local inspection command. The result is limited to the observed
+inspection interval and files listed above.
+
+### Latest Exact-Commit CI Evidence
+
+| Event | Run ID | Job | Job ID | Status |
+|---|---|---|---|---|
+| push | 52899420640 | Phase 1.6 Acceptance Tests | 163770296602 | Passed |
+| pull_request | 52899428029 | Phase 1.6 Acceptance Tests | 163770320722 | Passed |
+
+Both runs are associated with the verified HEAD.
+They validate deterministic policy-model tests only.
+
+### Integration Gates
+
+| Check | Status | Evidence |
+|---|---|---|
+| PR #1 | Open | Not merged |
+| Independent PR review | Not Run | No review submission |
+| Branch protection | Blocked | API access could not independently verify |
+| Merge to main | Not Run | Not performed |
+| Deployment | Not Run | Not authorized |
+
+No SQL, deployment, merge, or production operation was performed.
