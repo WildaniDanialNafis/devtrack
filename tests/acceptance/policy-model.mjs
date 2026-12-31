@@ -218,10 +218,15 @@ export function assessWorkflowPolicy(input = {}) {
     if (action?.thirdParty === false) continue;
 
     if (
-      typeof action?.ref !== "string" ||
-      !/^[^/\s]+\/[^@\s]+@[a-f0-9]{40}$/i.test(action.ref)
-    ) {
+    const actionMatch = typeof action?.ref === "string"
+      ? action.ref.match(/^[^/\\s]+\\/[^@\\s]+@([a-f0-9]+)$/i)
+      : null;
+    if (!actionMatch || !FULL_COMMIT_SHA.test(actionMatch[1])) {
       return {
+        decision: "blocked",
+        reason: "Third-party actions must use a full immutable commit SHA."
+      };
+    }
         decision: "blocked",
         reason: "Third-party actions must use a full immutable commit SHA."
       };
@@ -446,7 +451,10 @@ export function auditWorkflowSource(source = "") {
           const ref = job.uses;
           actionRefs.push(String(ref));
           findings.push("Reusable workflow at job " + jobName + " cannot be recursively verified by this auditor and requires manual review.");
-          if (typeof ref !== "string" || !/@[a-f0-9]{40}$/i.test(ref)) {
+          const reusableWorkflowMatch = typeof ref === "string"
+            ? ref.match(/@([a-f0-9]+)$/i)
+            : null;
+          if (!reusableWorkflowMatch || !FULL_COMMIT_SHA.test(reusableWorkflowMatch[1])) {
             findings.push("Reusable workflow reference at job " + jobName + " must use a full immutable commit SHA.");
           }
         }
@@ -470,7 +478,14 @@ export function auditWorkflowSource(source = "") {
                   actionRefs.push(ref);
                   if (ref.startsWith("./")) {
                     findings.push("Local action at " + label + " is not recursively inspected and requires manual review.");
-                  } else if (!/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+@[a-f0-9]{40}$/i.test(ref)) {
+                  } else {
+                    const actionMatch = ref.match(
+                      /^[A-Za-z0-9_.-]+(\\/[A-Za-z0-9_.-]+)+@([a-f0-9]+)$/i
+                    );
+                    if (!actionMatch || !FULL_COMMIT_SHA.test(actionMatch[2])) {
+                      findings.push("Action reference is not pinned to a full immutable commit SHA: " + ref);
+                    }
+                  }
                     findings.push("Action reference is not pinned to a full immutable commit SHA: " + ref);
                   }
                 }
@@ -541,9 +556,13 @@ export function auditWorkflowSource(source = "") {
                   if (typeof inputValue !== "string") continue;
 
                   // Narrow documented checkout exception only.
+                  const checkoutMatch = typeof actionRef === "string"
+                    ? actionRef.match(/^actions\\/checkout@([a-f0-9]+)$/i)
+                    : null;
                   const trustedCheckoutRef =
-                    /^actions\/checkout@[a-f0-9]{40}$/i.test(actionRef) &&
+                    Boolean(checkoutMatch && FULL_COMMIT_SHA.test(checkoutMatch[1])) &&
                     inputName === "ref" &&
+                    /^\\$\\{\\{\\s*github\\.ref\\s*\\}\\}$/.test(inputValue);
                     /^\$\{\{\s*github\.ref\s*\}\}$/.test(inputValue);
 
                   const result = classifyExpression(inputValue, actionEnvScopes);

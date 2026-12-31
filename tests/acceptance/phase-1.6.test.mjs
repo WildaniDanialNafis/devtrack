@@ -1202,6 +1202,24 @@ test("AUD-06 — valid pinned third-party action reference is review-required", 
   assert.equal(result.decision, "review-required");
 });
 
+test("AUD-07 — SHA-256 action pins are accepted across policy and workflow audits", () => {
+  const sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+  const policy = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [{ ref: "owner/action@" + sha256 }]
+  });
+  const action = auditWorkflowSource(
+    "permissions:\\n  contents: read\\njobs:\\n  build:\\n    steps:\\n      - uses: owner/action@" + sha256 + "\\n"
+  );
+  const reusable = auditWorkflowSource(
+    "permissions:\\n  contents: read\\njobs:\\n  reuse:\\n    uses: owner/repo/.github/workflows/reuse.yml@" + sha256 + "\\n"
+  );
+
+  assert.equal(policy.decision, "review-required");
+  assert.notEqual(action.decision, "blocked");
+  assert.notEqual(reusable.decision, "blocked");
+});
+
 test("AUD-06 — deployment with safe concurrency reaches review-required", () => {
   const result = assessWorkflowPolicy({
     permissions: { contents: "read" },
