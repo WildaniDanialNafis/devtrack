@@ -160,13 +160,18 @@ FULL GO remains Blocked: FG-06 is Blocked and FG-08 post-change verification is 
   `actualIdentity` fields as sufficient to pass its staging identity
   precondition. These fields are untrusted input and do not establish
   independent resource identity.
-- **Proposed correction:** `staging-select` returns `Blocked` unconditionally
+- **Correction implemented:** `staging-select` returns `Blocked` unconditionally
   after confirming the requested target label is `staging`. The model has no
   independent account/database/environment verifier and cannot authorize a
   remote SQL read. Caller-supplied SQL approval fields do not change this.
-- **Validation plan:** Add regression assertions for apparently matching
-  caller-supplied identity/approval fields and for malformed/mismatched
-  approval inputs. Run the exact-candidate acceptance and skill-contract
-  workflows before changing this finding to Passed.
-- **Status:** Implementation and candidate-SHA validation pending. No remote
-  SQL was executed. This is a refusal-only policy boundary.
+- **Regression coverage:** Matching caller-supplied identity/verification flags,
+  approval fields, and malformed/mismatched approval inputs are all expected
+  to remain Blocked. The LIVE-04 fixture expectation is aligned with this
+  fail-closed contract.
+- **Validation:** Candidate SHA `3f8a93b6f70b7c2cddde4ce0051deb19b45c9cd59de9152286567b3db7ba8768`
+  ran CI Run #88. Skill Contract Regression passed; Phase 1.6 failed 1/58
+  because the LIVE-04 fixture still expected `requires-approval`. The policy
+  behavior itself returned `blocked`, as intended. This follow-up corrects
+  the stale fixture; final validation must use the next exact candidate SHA.
+- **Status:** Security correction implemented; complete validation pending.
+  No remote SQL was executed. This is a refusal-only policy boundary.

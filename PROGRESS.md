@@ -1997,3 +1997,19 @@ Both jobs and every listed step completed successfully on the exact audit baseli
 #### Production Safety
 
 Only documentation paths are in scope. No workflow configuration, package manifest, lockfile, application source, deployment configuration, or secrets were changed. The inspected workflow has `contents: read` and test-only jobs. No workflow dispatch, rerun, merge, deployment, release, production access, or remote SQL was performed.
+
+
+### [STEP-014] — WT-01 Regression Fixture Reconciliation
+
+- **Date:** 2026-12-31.
+- **Repository:** `WildaniDanialNafis/devtrack`.
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Baseline SHA:** `3f8a93b6f70b7c2cddde4ce0051deb19b45c9cd59de9152286567b3db7ba8768`.
+- **Objective:** Reconcile the LIVE-04 fixture and user-facing policy documentation with the WT-01 fail-closed staging SQL correction.
+- **Scope:** `tests/acceptance/phase-1.6.test.mjs`, `tests/acceptance/fixtures/live-test/staging-select-approval.json`, `devtrack/SKILL.md`, `docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md`, `docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md`, and this append-only progress record.
+- **Before:** CI Run #88 on the baseline SHA completed with Skill Contract Regression successful and Phase 1.6 failed 1/58. The failing LIVE-04 fixture expected `requires-approval`, while the corrected policy model correctly returned `blocked`. The test title and skill prose also retained the obsolete implication that a syntactically simple staging SELECT could become eligible after approval.
+- **Proposed implementation:** Change the fixture expectation to `blocked`; rename the R2 test to state the fail-closed behavior; clarify that staging SQL remains blocked until an independent resource-identity verifier exists; reconcile the behavioral acceptance and gate records. No test is removed or weakened.
+- **Validation evidence:** Run #88, ID `52979449544`, exact SHA `3f8a93b6f70b7c2cddde4ce0051deb19b45c9cd59de9152286567b3db7ba8768`: Skill Contract Regression passed; Phase 1.6 had 57 passed and 1 failed. Failure was the stale LIVE-04 fixture expectation at `tests/acceptance/phase-1.6.test.mjs:563`. Coverage: 96.58% lines, 87.30% branches, 100% functions.
+- **After:** The proposed follow-up aligns the fixture, test naming, skill contract, and progress evidence with the actual fail-closed behavior. It remains pending exact diff approval and exact-candidate CI.
+- **Roadmap delta:** WT-01 implementation is present; regression reconciliation is in progress; FG-05 and FG-07 remain unverified on the next candidate SHA; FULL GO remains Blocked.
+- **Production safety:** No remote SQL, deployment, release, workflow dispatch, or manual rerun was performed. The follow-up is limited to tests and documentation on this DevTrack branch.

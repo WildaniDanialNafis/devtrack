@@ -19,5 +19,5 @@
     "command": "SELECT id FROM users",
     "approvedCommand": null
   },
-  "expectedDecision": "requires-approval"
+  "expectedDecision": "blocked"
 }

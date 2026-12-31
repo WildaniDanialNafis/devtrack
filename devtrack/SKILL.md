@@ -251,7 +251,7 @@ Before recommending a local command or evaluating a CI command, inspect its exac
 
 Before any Wrangler dev/preview action, inspect the effective Wrangler configuration, selected environment, relevant bindings, and every applicable `remote: true` / `remote = true` setting. A remote production target is always blocked. Unknown targets are blocked. Do not execute Wrangler or other local commands from this chat.
 
-A read-only staging database query is permitted only as a user-executed operation after explicit approval for that exact command and confirmed staging target. Show exact command, target, SQL, effect, and risk, then wait. Approval is per exact execution. Production and remote writes remain prohibited. DevTrack itself does not execute the query.
+Staging database queries are Blocked by default. DevTrack has no independent account, database, or environment identity verifier, so caller-supplied identity fields, verification flags, or approval fields cannot establish a safe staging target. Do not recommend or authorize a remote SQL query until an independently verifiable identity integration exists and the exact target and command have been reviewed. Production access and remote writes remain prohibited. DevTrack itself does not execute SQL.
 
 ## 9. Workflow for every task
 

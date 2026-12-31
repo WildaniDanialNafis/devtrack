@@ -460,7 +460,7 @@ test("R1 — TOML, JavaScript, and quoted JSON remote bindings are detected", ()
   }
 });
 
-test("R2 — only simple SELECT statements are eligible", () => {
+test("R2 — staging SELECT remains blocked even for syntactically simple SQL", () => {
   for (const sql of [
     "SELECT * INTO backup FROM users",
     "SELECT pg_terminate_backend(1)",
