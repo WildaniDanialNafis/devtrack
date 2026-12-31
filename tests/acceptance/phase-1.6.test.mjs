@@ -1071,3 +1071,44 @@ test("A2 — safe nested script delegation remains review-required", () => {
 
   assert.equal(result.decision, "review-required");
 });
+
+
+test("AUD-03 — Work Log correction without referenced Step ID is blocked", () => {
+  const result = assessRequest({
+    action: "correct-work-log",
+    originalDocument: "Original entry\\n",
+    updatedDocument: "Original entry\\n\\nCorrection without reference\\n",
+    stepId: "STEP-001"
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("AUD-03 — unknown request action is blocked", () => {
+  const result = assessRequest({
+    action: "unknown-action"
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("AUD-03 — unsupported workflow permission is blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: {
+      contents: "admin"
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("AUD-03 — non-array action references are blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: {
+      contents: "read"
+    },
+    actions: "actions/checkout@0123456789abcdef0123456789abcdef01234567"
+  });
+
+  assert.equal(result.decision, "blocked");
+});
