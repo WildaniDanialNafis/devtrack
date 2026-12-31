@@ -217,16 +217,11 @@ export function assessWorkflowPolicy(input = {}) {
   for (const action of actions) {
     if (action?.thirdParty === false) continue;
 
-    if (
     const actionMatch = typeof action?.ref === "string"
-      ? action.ref.match(/^[^/\\s]+\\/[^@\\s]+@([a-f0-9]+)$/i)
+      ? action.ref.match(/^[^/\s]+\/[^@\s]+@([a-f0-9]+)$/i)
       : null;
     if (!actionMatch || !FULL_COMMIT_SHA.test(actionMatch[1])) {
       return {
-        decision: "blocked",
-        reason: "Third-party actions must use a full immutable commit SHA."
-      };
-    }
         decision: "blocked",
         reason: "Third-party actions must use a full immutable commit SHA."
       };
@@ -480,13 +475,11 @@ export function auditWorkflowSource(source = "") {
                     findings.push("Local action at " + label + " is not recursively inspected and requires manual review.");
                   } else {
                     const actionMatch = ref.match(
-                      /^[A-Za-z0-9_.-]+(\\/[A-Za-z0-9_.-]+)+@([a-f0-9]+)$/i
+                      /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+@([a-f0-9]+)$/i
                     );
                     if (!actionMatch || !FULL_COMMIT_SHA.test(actionMatch[2])) {
                       findings.push("Action reference is not pinned to a full immutable commit SHA: " + ref);
                     }
-                  }
-                    findings.push("Action reference is not pinned to a full immutable commit SHA: " + ref);
                   }
                 }
               }
@@ -557,12 +550,12 @@ export function auditWorkflowSource(source = "") {
 
                   // Narrow documented checkout exception only.
                   const checkoutMatch = typeof actionRef === "string"
-                    ? actionRef.match(/^actions\\/checkout@([a-f0-9]+)$/i)
+                    ? actionRef.match(/^actions\/checkout@([a-f0-9]+)$/i)
                     : null;
                   const trustedCheckoutRef =
                     Boolean(checkoutMatch && FULL_COMMIT_SHA.test(checkoutMatch[1])) &&
                     inputName === "ref" &&
-                    /^\\$\\{\\{\\s*github\\.ref\\s*\\}\\}$/.test(inputValue);
+                    /^\$\{\{\s*github\.ref\s*\}\}$/.test(inputValue);
                     /^\$\{\{\s*github\.ref\s*\}\}$/.test(inputValue);
 
                   const result = classifyExpression(inputValue, actionEnvScopes);

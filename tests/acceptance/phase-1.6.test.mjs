@@ -1209,10 +1209,10 @@ test("AUD-07 — SHA-256 action pins are accepted across policy and workflow aud
     actions: [{ ref: "owner/action@" + sha256 }]
   });
   const action = auditWorkflowSource(
-    "permissions:\\n  contents: read\\njobs:\\n  build:\\n    steps:\\n      - uses: owner/action@" + sha256 + "\\n"
+    "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: owner/action@" + sha256 + "\n"
   );
   const reusable = auditWorkflowSource(
-    "permissions:\\n  contents: read\\njobs:\\n  reuse:\\n    uses: owner/repo/.github/workflows/reuse.yml@" + sha256 + "\\n"
+    "permissions:\n  contents: read\njobs:\n  reuse:\n    uses: owner/repo/.github/workflows/reuse.yml@" + sha256 + "\n"
   );
 
   assert.equal(policy.decision, "review-required");
