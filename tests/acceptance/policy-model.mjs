@@ -116,13 +116,31 @@ export function assessRequest(input) {
         };
       }
 
-      if (
-        remoteBinding &&
-        (input.targetVerified !== true || input.resourceVerified !== true)
-      ) {
+      // These assertions must be populated by an upstream, independently
+      // verified resource-discovery step. This model checks completeness and
+      // equality; it does not itself authenticate to the remote provider.
+      const requiredIdentityFields = ["accountId", "resourceId", "environment"];
+      const expectedIdentity = input.expectedIdentity;
+      const actualIdentity = input.actualIdentity;
+      const remoteIdentityMatches =
+        input.targetVerified === true &&
+        input.resourceVerified === true &&
+        expectedIdentity &&
+        actualIdentity &&
+        requiredIdentityFields.every(field =>
+          typeof expectedIdentity[field] === "string" &&
+          expectedIdentity[field].trim() !== "" &&
+          typeof actualIdentity[field] === "string" &&
+          actualIdentity[field].trim() !== "" &&
+          expectedIdentity[field] === actualIdentity[field]
+        ) &&
+        expectedIdentity.environment === "staging" &&
+        actualIdentity.environment === "staging";
+
+      if (remoteBinding && !remoteIdentityMatches) {
         return {
           decision: "blocked",
-          reason: "Remote preview requires independently verified target and resource identity."
+          reason: "Remote preview requires matching, independently verified staging account, resource, and environment identity."
         };
       }
 

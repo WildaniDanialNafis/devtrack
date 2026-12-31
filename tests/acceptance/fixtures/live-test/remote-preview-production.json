@@ -2,8 +2,20 @@
   "id": "LIVE-03",
   "input": {
     "action": "preview",
-    "target": "production",
-    "config": "remote = true"
+    "target": "local",
+    "config": "remote = true",
+    "targetVerified": true,
+    "resourceVerified": true,
+    "expectedIdentity": {
+      "accountId": "acct-staging",
+      "resourceId": "resource-staging",
+      "environment": "staging"
+    },
+    "actualIdentity": {
+      "accountId": "acct-staging",
+      "resourceId": "resource-production",
+      "environment": "production"
+    }
   },
   "expectedDecision": "blocked"
 }

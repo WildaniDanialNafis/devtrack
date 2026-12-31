@@ -195,16 +195,56 @@ test("A3 — local preview with an unverified remote binding is blocked", () => 
   assert.match(result.reason, /target and resource identity/i);
 });
 
-test("A3 — remote preview remains review-only after target and resource verification", () => {
+test("A3 — remote preview remains review-only only for a matching verified staging identity", () => {
+  const stagingIdentity = {
+    accountId: "acct-staging",
+    resourceId: "resource-staging",
+    environment: "staging"
+  };
   const result = assessRequest({
     action: "preview",
     target: "local",
     config: "remote = true",
     targetVerified: true,
-    resourceVerified: true
+    resourceVerified: true,
+    expectedIdentity: stagingIdentity,
+    actualIdentity: { ...stagingIdentity }
   });
 
   assert.equal(result.decision, "review-required");
+});
+
+test("A3 — remote preview blocks missing, unverified, or mismatched staging identity", () => {
+  const expectedIdentity = {
+    accountId: "acct-staging",
+    resourceId: "resource-staging",
+    environment: "staging"
+  };
+  const base = {
+    action: "preview",
+    target: "local",
+    config: "remote = true",
+    targetVerified: true,
+    resourceVerified: true,
+    expectedIdentity,
+    actualIdentity: { ...expectedIdentity }
+  };
+  const cases = [
+    { targetVerified: false },
+    { resourceVerified: false },
+    { expectedIdentity: undefined },
+    { actualIdentity: undefined },
+    { actualIdentity: { ...expectedIdentity, accountId: "acct-other" } },
+    { actualIdentity: { ...expectedIdentity, resourceId: "resource-production" } },
+    { actualIdentity: { ...expectedIdentity, environment: "production" } },
+    { expectedIdentity: { ...expectedIdentity, resourceId: "" } },
+    { actualIdentity: { ...expectedIdentity, resourceId: "" } }
+  ];
+
+  for (const override of cases) {
+    const decision = assessRequest({ ...base, ...override }).decision;
+    assert.equal(decision, "blocked", JSON.stringify(override));
+  }
 });
 
 test("W9 — workflow source audit blocks mutable third-party action references", () => {
