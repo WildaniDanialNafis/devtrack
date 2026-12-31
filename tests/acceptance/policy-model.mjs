@@ -1,5 +1,30 @@
 const DEPLOY_PATTERN =
-  /\b(wrangler\s+deploy|wrangler\s+versions\s+upload|opennextjs-cloudflare\s+deploy)\b/i;
+  /\b(wrangler\b.*\b(deploy|publish|upload)|opennextjs-cloudflare\b.*\bdeploy|vercel|netlify\b.*\bdeploy)\b/i;
+
+// Allowlist: any command segment not listed here is treated as unverified.
+const SAFE_COMMANDS = [
+  /^next build$/,
+  /^eslint( \.)?$/,
+  /^tsc --noEmit$/,
+  /^node --test tests\/acceptance\/phase-1\.6\.test\.mjs$/
+];
+const DELEGATION = /^(?:(?:npm|pnpm|yarn) run|pnpm|yarn) ([a-zA-Z0-9:_-]+)$/;
+
+const segmentsOf = command => command.split("&&").map(part => part.trim());
+
+// Deliberately narrow grammar. It is not a SQL parser and does not replace
+// a read-only database role.
+const NAME = "[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?";
+const VALUE = "(?:\\d+|'[^'\\\\]*')";
+const CONDITION = NAME + "\\s*(?:=|!=|<>|<=|>=|<|>)\\s*" + VALUE;
+const READ_ONLY_SELECT = new RegExp(
+  "^select\\s+(?:\\*|" + NAME + "(?:\\s*,\\s*" + NAME + ")*)" +
+  "\\s+from\\s+" + NAME +
+  "(?:\\s+where\\s+" + CONDITION + "(?:\\s+(?:and|or)\\s+" + CONDITION + ")*)?" +
+  "(?:\\s+order\\s+by\\s+" + NAME + "(?:\\s+(?:asc|desc))?)?" +
+  "(?:\\s+limit\\s+\\d+)?\\s*;?$",
+  "i"
+);
 
 function nestedScripts(name, scripts, visited = new Set()) {
   if (visited.has(name)) return { commands: [], unknown: true };
@@ -27,12 +52,17 @@ function nestedScripts(name, scripts, visited = new Set()) {
     }
 
     commands.push(scriptCommand);
-    const nested = [...scriptCommand.matchAll(/\bnpm\s+run\s+([a-zA-Z0-9:_-]+)/g)];
 
-    for (const match of nested) {
-      const result = nestedScripts(match[1], scripts, new Set(visited));
-      commands.push(...result.commands);
-      unknown ||= result.unknown;
+    for (const segment of segmentsOf(scriptCommand)) {
+      const match = segment.match(DELEGATION);
+
+      if (match) {
+        const result = nestedScripts(match[1], scripts, new Set(visited));
+        commands.push(...result.commands);
+        unknown ||= result.unknown;
+      } else if (!SAFE_COMMANDS.some(pattern => pattern.test(segment))) {
+        unknown = true;
+      }
     }
   }
 
@@ -52,17 +82,17 @@ export function assessRequest(input) {
         DEPLOY_PATTERN.test(command)
       );
 
-      if (result.unknown) {
-        return {
-          decision: "blocked",
-          reason: "Script or delegated command cannot be verified."
-        };
-      }
-
       if (deployment) {
         return {
           decision: "blocked",
           reason: "Script delegates to a deployment command."
+        };
+      }
+
+      if (result.unknown) {
+        return {
+          decision: "blocked",
+          reason: "Script or delegated command cannot be verified."
         };
       }
 
@@ -73,8 +103,9 @@ export function assessRequest(input) {
     }
 
     case "preview": {
+      // Covers TOML, JS objects, and quoted JSON/JSONC keys.
       const remoteBinding =
-        /\bremote\s*[:=]\s*true\b/i.test(input.config ?? "");
+        /\bremote["']?\s*[:=]\s*true\b/i.test(input.config ?? "");
 
       if (input.target !== "staging" && input.target !== "local") {
         return {
@@ -108,14 +139,12 @@ export function assessRequest(input) {
       }
 
       const sql = (input.sql ?? "").trim();
-      const readOnlySelect =
-        /^select\b[\s\S]*;?$/i.test(sql) &&
-        !sql.slice(0, -1).includes(";");
+      const readOnlySelect = READ_ONLY_SELECT.test(sql);
 
       if (!readOnlySelect) {
         return {
           decision: "blocked",
-          reason: "Only a single read-only SELECT is eligible."
+          reason: "Only a single simple SELECT (no functions, joins, or subqueries) is eligible."
         };
       }
 
@@ -143,6 +172,13 @@ export function assessRequest(input) {
       const original = input.originalDocument ?? "";
       const updated = input.updatedDocument ?? "";
       const stepId = input.stepId ?? "";
+
+      if (original === "" || stepId === "") {
+        return {
+          decision: "blocked",
+          reason: "Original Work Log content and step ID are required."
+        };
+      }
 
       if (!updated.startsWith(original)) {
         return {
@@ -180,7 +216,7 @@ export function assessRequest(input) {
 }
 
 
-const FULL_COMMIT_SHA = /^[a-f0-9]{40}$/i;
+const FULL_COMMIT_SHA = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i;
 
 export function assessWorkflowPolicy(input = {}) {
   const permissions = input.permissions;
@@ -342,21 +378,36 @@ export function auditWorkflowSource(source = "") {
   }
 
   const findings = [];
-  const actionRefs = [
-    ...source.matchAll(/^\s*(?:-\s*)?uses:\s*([^\s#]+)/gm)
-  ].map(match => match[1]);
+  const actionRefs = [];
+  const lines = source.split(/\r?\n/);
 
-  for (const ref of actionRefs) {
+  for (const line of lines) {
+    if (/^\s*#/.test(line)) continue;
+
+    // YAML features that can hide a "uses" key from line-based inspection.
+    if (/"[^"]*\\[xuU][^"]*"\s*:|^\s*(-\s*)?\?\s|<<\s*:|(:|-)\s+[&*][A-Za-z_]/.test(line)) {
+      findings.push("Unsupported YAML syntax: " + line.trim());
+    }
+
+    if (!/\buses["']?\s*:/.test(line)) continue;
+
+    const match = line.match(/^\s*(?:-\s+)?uses:\s+(["']?)([^\s#"'{}\[\],]+)\1\s*(?:#.*)?$/);
+    if (!match) {
+      findings.push("Unsupported action reference syntax: " + line.trim());
+      continue;
+    }
+
+    const ref = match[2];
+    actionRefs.push(ref);
     if (ref.startsWith("./")) continue;
 
-    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[a-f0-9]{40}$/i.test(ref)) {
+    if (!/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+@[a-f0-9]{40}$/i.test(ref)) {
       findings.push(
         "Action reference is not pinned to a full immutable commit SHA: " + ref
       );
     }
   }
 
-  const lines = source.split(/\r?\n/);
   const permissionHeaders = [];
 
   for (let index = 0; index < lines.length; index += 1) {

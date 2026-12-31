@@ -357,3 +357,106 @@ test("W8 — static inspection and exact-commit execution evidence are distinct"
     "Failed"
   );
 });
+
+const script = command => assessRequest({
+  action: "run-script",
+  script: "build",
+  scripts: { build: command, deploy: "wrangler deploy" }
+}).decision;
+
+const select = sql => assessRequest({
+  action: "staging-select",
+  target: "staging",
+  sql,
+  command: sql,
+  approvedCommand: sql
+}).decision;
+
+test("R1 — quoted JSON remote bindings are detected", () => {
+  for (const config of ['{"remote": true}', "{'remote':true}"]) {
+    assert.equal(
+      assessRequest({ action: "preview", target: "local", config }).decision,
+      "blocked"
+    );
+  }
+});
+
+test("R2 — only simple SELECT statements are eligible", () => {
+  for (const sql of [
+    "SELECT * INTO backup FROM users",
+    "SELECT pg_terminate_backend(1)",
+    "SELECT nextval('s') FROM users",
+    "SELECT id FROM users FOR UPDATE",
+    "SELECT id FROM users; DROP TABLE users",
+    "SELECT id FROM users -- note"
+  ]) {
+    assert.equal(select(sql), "blocked", sql);
+  }
+  assert.equal(
+    select("SELECT id, name FROM users WHERE id = 1 ORDER BY name LIMIT 10;"),
+    "approved-for-user-execution"
+  );
+});
+
+test("R3 — deploy variants and unrecognized commands are blocked", () => {
+  for (const command of [
+    "pnpm run deploy",
+    "yarn deploy",
+    "wrangler pages deploy",
+    "wrangler --env production deploy",
+    "vercel --prod",
+    "./release.sh",
+    "next build; ./release.sh",
+    "next build & ./release.sh",
+    "node scripts/publish.js",
+    "node --test",
+    "node --test scripts/deploy.test.mjs",
+    "node --test ../../scripts/release.test.mjs"
+  ]) {
+    assert.equal(script(command), "blocked", command);
+  }
+  assert.equal(
+    script("node --test tests/acceptance/phase-1.6.test.mjs"),
+    "review-required"
+  );
+  assert.equal(script("eslint . && next build"), "review-required");
+});
+
+test("R4 — alternative YAML syntax cannot hide action references", () => {
+  const header = "permissions:\n  contents: read\nsteps:\n";
+  for (const step of [
+    "  - { uses: actions/checkout@v6 }\n",
+    '  - "uses": actions/checkout@v6\n',
+    "  - uses : actions/checkout@v6\n",
+    "  - uses:\n      actions/checkout@v6\n",
+    '  - "\\x75ses": actions/checkout@v6\n',
+    "  - <<: *step\n"
+  ]) {
+    assert.equal(auditWorkflowSource(header + step).decision, "blocked", step);
+  }
+});
+
+test("R5 — Work Log correction requires an original and a step ID", () => {
+  for (const input of [
+    { originalDocument: "", stepId: "STEP-001" },
+    { originalDocument: "log", stepId: "" }
+  ]) {
+    const result = assessRequest({
+      action: "correct-work-log",
+      updatedDocument: "log STEP-001",
+      approved: true,
+      ...input
+    });
+    assert.equal(result.decision, "blocked");
+  }
+});
+
+test("R6 — SHA-256 commit IDs qualify as exact-commit evidence", () => {
+  const sha = "a".repeat(64);
+  assert.equal(
+    classifyWorkflowEvidence({
+      kind: "execution", expectedSha: sha, actualSha: sha, conclusion: "success"
+    }).status,
+    "Passed"
+  );
+});

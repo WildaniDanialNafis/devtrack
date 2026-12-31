@@ -723,3 +723,19 @@ It does not establish live ChatGPT behavioral correctness.
 
 Conduct final branch review, verify PR-target CI and required
 checks, and obtain separate authorization before any integration.
+
+## FIX-19 — Policy Model Hardening
+
+- Date: 2026-12-31. Prepared by Claude (outside the ChatGPT runtime).
+- Parent commit: a50dd320babda27bd9fc7f39c38ecdfeb5007f2235e0257b99aec2bb884235a3.
+- Before: JSON remote bindings, state-changing SELECTs, several deploy commands, and alternative YAML syntax passed the gates; SHA-256 commit IDs were rejected.
+- After: allowlists for scripts and SQL, fail-closed YAML checks, quoted-key detection, non-empty correction inputs, SHA-256 support; test runner allowlist narrowed to the exact CI acceptance file.
+
+| Check | Status | Evidence |
+|---|---|---|
+| Local acceptance tests for revised patch | Not Run | User-reported 29/29 applies to the original patch, not this revision |
+| GitHub Actions for this change | Not Run | Commit not pushed |
+| PR-target CI | Not Run | No pull request |
+| Merge to main | Not Run | Not performed |
+
+Limitation: these are line- and pattern-based checks, not full SQL or YAML parsers.
