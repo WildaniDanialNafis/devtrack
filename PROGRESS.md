@@ -1539,3 +1539,131 @@ policy-model tests only, not live ChatGPT behavioral correctness.
 - Changed paths: PROGRESS.md and docs/progress/phase-1.6-acceptance.md only.
 - Outcome: Append-only evidence reconciliation. No source, tests, workflows,
   PR description, merge, or deployment changed.
+
+
+### [STEP-009] — Post-Merge CI and Documentation Reconciliation (Append-Only)
+
+- **Objective:** Record the completed PR #1 merge and prepare CI to run on pushes to main.
+- **Date:** 2026-12-31.
+- **Repository:** WildaniDanialNafis/devtrack.
+- **Branch:** devtrack/post-merge-0.2.0.
+- **Parent SHA:** 19771634c56291f3a8f8a64c3474bc9d6ef83604f335dc7623dedf883fbccab6.
+- **Before:** PR #1 was merged to main, but no Actions run was associated with the merge commit. The CI workflow push filter covered devtrack/** only.
+- **Implementation:** Add main to the existing push branch filter in .github/workflows/ci.yml. Preserve the existing pull_request trigger, read-only contents permission, concurrency, pinned actions, Node.js version, install command, and acceptance-test command. This entry records the merge outcome and CI trigger correction without rewriting earlier historical entries.
+- **Merge evidence:** PR #1 is closed and merged. Merge commit 19771634c56291f3a8f8a64c3474bc9d6ef83604f335dc7623dedf883fbccab6 is the main HEAD observed during post-merge inspection; GitHub reports its signature verified.
+- **Validation:** The pre-merge push and pull_request checks passed on the PR head. No post-merge check run was present for the merge commit at inspection. The new workflow trigger has not yet executed on this branch; its CI status remains Not Run until a matching Actions run exists.
+- **After:** A branch-scoped CI trigger correction and append-only documentation updates are prepared on devtrack/post-merge-0.2.0. No main ref update, PR creation, merge, workflow dispatch, rerun, or deployment is performed by this step.
+- **Summary Before vs After:** main push trigger absent -> main push trigger included in the proposed workflow; merge record absent -> merge evidence appended.
+
+#### Validation / Status
+
+| Check | Status | Evidence / limitation |
+|---|---|---|
+| PR #1 merge | Passed | GitHub PR state merged; merge commit SHA recorded above |
+| Main HEAD at inspection | Passed | Exact SHA matched merge commit |
+| Merge signature | Passed | GitHub verification reported valid |
+| Pre-merge PR CI | Passed | Exact PR-head push and pull_request runs passed |
+| CI on merge commit | Not Run | No matching check run found |
+| Updated workflow execution | Not Run | No run for this branch change yet |
+| LIVE-01 through LIVE-03 | Not Run | No new qualifying live evidence |
+| LIVE-04 | Passed — bounded | Exact approved staging SELECT only |
+| LIVE-05 | Passed — bounded | Read-only integrity inspection interval only |
+| LIVE-06 | Passed — bounded, historical | Historical bounded evidence; not newly exercised here |
+| Production deployment | Not Run | Not authorized or performed |
+| FULL GO | Blocked | Remaining live and integration acceptance gates unresolved |
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| Merge PR #1 | Pending in historical records | Passed; merged to main |
+| CI push trigger for main | Absent | Added to proposed workflow on this branch; execution pending |
+| Post-merge CI | Not Run | Not Run until matching Actions run |
+| LIVE-01 through LIVE-03 | Not Run | Not Run |
+| LIVE-04 / LIVE-05 | Passed — bounded | Unchanged |
+| Production deployment | Not Run | Not Run |
+| FULL GO | Blocked | Blocked |
+
+#### GitHub Actions Jobs / Checks
+
+| Workflow | Commit | Job / Check | Status | Reason |
+|---|---|---|---|---|
+| DevTrack CI | PR head before merge | Phase 1.6 Acceptance Tests | Passed | Matching pre-merge push and PR runs succeeded |
+| DevTrack CI | Merge commit 19771634c56291f3a8f8a64c3474bc9d6ef83604f335dc7623dedf883fbccab6 | Phase 1.6 Acceptance Tests | Not Run | No matching run observed |
+| DevTrack CI | devtrack/post-merge-0.2.0 change commit | Phase 1.6 Acceptance Tests | Not Run | Branch update has not yet produced a matching Actions result |
+
+#### Production Safety
+
+- Workflow changed only within .github/workflows/ci.yml.
+- No deployment job, environment, secret, write permission, or production binding added.
+- Existing workflow still runs npm ci --ignore-scripts --no-audit --no-fund and node --test tests/acceptance/phase-1.6.test.mjs.
+- No workflow was dispatched or rerun; no deployment, release, production access, or database operation was performed.
+- This record does not authorize PR creation, merge, or deployment.
+
+#### Next Step
+
+- **Task:** Review the exact branch diff and matching CI result.
+- **Command:** No local command.
+- **Passing Criteria:** Only the three approved paths differ from the parent; workflow run is tied to the resulting commit and all required jobs succeed.
+- **Dependencies:** Commit verification and GitHub Actions execution.
+- **Risk:** Workflow execution is limited to deterministic acceptance tests; it does not validate live ChatGPT behavior.
+
+### [STEP-010] — Independent Branch Review and CI Evidence Reconciliation
+
+- **Date:** 2026-12-31.
+- **Branch:** devtrack/post-merge-0.2.0.
+- **Reviewed commit:** d54412de5de6d1ffccd6171b44a7b2f92137db1b4267066a60927abdc2f67eeb.
+- **Review outcome:** Three-file scope confirmed; workflow configuration is valid; no deployment workflow was introduced.
+- **CI evidence:** GitHub Actions run 52926385696 completed successfully on the reviewed commit. Phase 1.6 Acceptance Tests passed.
+- **Documentation correction:** Earlier STEP-009 statements that branch CI was Not Run describe the state at that time. The later matching Actions run supersedes that status for the reviewed branch commit.
+- **Main merge-commit CI remains Not Run:** The successful branch run does not prove a push to main has triggered.
+- **Independent human review:** Not Run.
+- **LIVE-01 through LIVE-03:** Not Run.
+- **LIVE-04 and LIVE-05:** Passed — bounded.
+- **LIVE-06:** Passed — bounded, historical.
+- **Production deployment:** Not Run. **FULL GO:** Blocked.
+
+#### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| Branch CI | Not Run in STEP-009 snapshot | Passed on reviewed commit |
+| Main merge-commit CI | Not Run | Not Run |
+| Human review | Not Run | Not Run |
+| Documentation status | CI evidence stale | Reconciled by this addendum |
+
+#### Validation / Status
+
+| Check | Status | Evidence / limitation |
+|---|---|---|
+| Exact branch and parent | Passed | Reviewed branch commit and parent verified |
+| Three-file scope | Passed | README and two progress documents in this documentation patch; prior workflow patch remains unchanged |
+| Workflow trigger configuration | Passed | main and devtrack/** push filters; pull_request targets main |
+| Branch acceptance CI | Passed | Run 52926385696, exact reviewed commit |
+| Main merge-commit CI | Not Run | No matching run observed |
+| Independent human review | Not Run | Requires reviewer action |
+| LIVE-01 through LIVE-03 | Not Run | No qualifying live evidence |
+| LIVE-04 / LIVE-05 | Passed — bounded | Existing bounded evidence |
+| LIVE-06 | Passed — bounded, historical | Historical evidence only |
+| Production deployment | Not Run | Not authorized or performed |
+| FULL GO | Blocked | Remaining live and integration gates unresolved |
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| Branch CI | Not Run | Passed |
+| Documentation reconciliation | Pending | Recorded in STEP-010 |
+| Main push-trigger execution | Not Run | Not Run |
+| Independent human review | Not Run | Not Run |
+| PR / merge | Not Run | Not Run |
+| Production deployment | Not Run | Not Run |
+
+#### GitHub Actions Jobs / Checks
+
+| Run | Job / Check | Status |
+|---|---|---|
+| 52926385696 | Phase 1.6 Acceptance Tests | Passed |
+| Merge commit 19771634c56291f3a8f8a64c3474bc9d6ef83604f335dc7623dedf883fbccab6 | Phase 1.6 Acceptance Tests | Not Run |
+
+This CI validates deterministic policy-model tests only, not live ChatGPT behavior. No PR, merge, deployment, release, workflow dispatch, or rerun is authorized by this record.
