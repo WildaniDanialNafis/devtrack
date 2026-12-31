@@ -851,3 +851,77 @@ test("MP-03 — only the exact pinned checkout ref input receives its narrow exc
   assert.equal(auditWorkflowSource(safeSource).findings.length, 0);
   assert.equal(auditWorkflowSource(unsafeSource).decision, "blocked");
 });
+
+
+test("FG-03 — chained environment aliases propagate untrusted and secret taint to shell", () => {
+  const cases = [
+    'env:\n  RAW: "${{ github.event.issue.title }}"\n  ALIAS: "${{ env.RAW }}"\n  FINAL: "${{ env.ALIAS }}"\njobs:\n  check:\n    steps:\n      - run: echo "$FINAL"\n',
+    'env:\n  RAW: "${{ secrets.DEPLOY_TOKEN }}"\n  ALIAS: "${{ env.RAW }}"\njobs:\n  check:\n    steps:\n      - run: echo "${ALIAS}"\n'
+  ];
+
+  for (const body of cases) {
+    const result = auditWorkflowSource("permissions:\n  contents: read\n" + body);
+    assert.equal(result.decision, "blocked");
+    assert.match(result.findings.join(" "), /environment value/i);
+  }
+});
+
+test("FG-03 — secret and untrusted aliases exposed to action environment are blocked", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    'env:\n  RAW: "${{ secrets.API_TOKEN }}"\n' +
+    "  ALIAS: \"${{ env.RAW }}\"\n" +
+    "jobs:\n  check:\n    steps:\n" +
+    "      - uses: owner/action@0123456789abcdef0123456789abcdef01234567\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /action environment/i);
+});
+
+test("FG-03 — indirect environment aliases passed to action inputs are blocked", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    'env:\n  RAW: "${{ github.event.issue.title }}"\n' +
+    "  ALIAS: \"${{ env.RAW }}\"\n" +
+    "jobs:\n  check:\n    steps:\n" +
+    "      - uses: owner/action@0123456789abcdef0123456789abcdef01234567\n" +
+    "        with:\n          command: \"${{ env.ALIAS }}\"\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /action input/i);
+});
+
+test("FG-03 — delegated deployment commands are blocked", () => {
+  const commands = [
+    "npm run deploy",
+    "pnpm run release",
+    "yarn publish",
+    "make deploy",
+    "just release",
+    "task deploy",
+    "bash ./scripts/deploy.sh",
+    "sh ./scripts/release.sh"
+  ];
+
+  for (const command of commands) {
+    const source =
+      "permissions:\n  contents: read\njobs:\n  check:\n    steps:\n" +
+      "      - run: " + command + "\n";
+    assert.equal(auditWorkflowSource(source).decision, "blocked", command);
+    assert.match(auditWorkflowSource(source).findings.join(" "), /deployment|release/i);
+  }
+});
+
+test("FG-03 — referenced environment alias cycles fail closed", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "env:\n  FIRST: \"${{ env.SECOND }}\"\n" +
+    "  SECOND: \"${{ env.FIRST }}\"\n" +
+    "jobs:\n  check:\n    steps:\n      - run: echo \"$FIRST\"\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /cycle/i);
+});

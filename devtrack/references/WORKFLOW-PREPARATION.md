@@ -420,3 +420,25 @@ does not apply to other inputs, actions, or GitHub expressions.
 Static pattern checks cannot prove complete data-flow safety. Indirect
 expansion, aliases through scripts, generated commands, composite actions,
 and external action internals remain limitations.
+
+
+## 16. Recursive environment alias and delegated-command review
+
+Trace workflow, job, and step environment values using GitHub Actions
+precedence (step, then job, then workflow). Resolve `${{ env.NAME }}`
+references recursively when evaluating shell variables, action environments,
+and action inputs. A referenced alias cycle is a blocking finding.
+
+Treat secret- or untrusted-derived values passed to an action environment
+as exposed to that action. Treat indirect aliases passed through `with`
+inputs as requiring a trust-boundary review.
+
+Inspect delegated deployment and release commands, including package
+scripts, task runners, and shell scripts. Examples include `npm run deploy`,
+`pnpm run release`, `make deploy`, `task deploy`, and explicit deployment
+shell scripts.
+
+These are conservative static checks. They do not resolve arbitrary package
+scripts, shell functions, generated commands, external action internals,
+or every possible expression/data-flow path. Unknown behavior remains
+subject to manual review; absence of a finding is not a security certification.

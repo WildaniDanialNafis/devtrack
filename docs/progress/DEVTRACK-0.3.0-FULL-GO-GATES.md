@@ -62,3 +62,12 @@ conclusions through GitHub.
 This addendum defines acceptance requirements; it does not mark any gate
 Passed. Live evidence and candidate-SHA Actions results remain separately
 required.
+
+
+## FG-03 addendum — recursive aliases and delegated commands (2026-12-31)
+
+The threat fixture set additionally covers recursive workflow/job/step
+environment aliases, referenced alias cycles, action environment exposure,
+indirect aliases in action inputs, and delegated deployment/release commands.
+These checks remain bounded static analysis and require candidate-SHA
+regression and CI evidence before FG-03 can be marked Passed.

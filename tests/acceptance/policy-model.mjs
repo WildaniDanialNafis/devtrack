@@ -410,13 +410,67 @@ export function auditWorkflowSource(source = "") {
   const isRecord = value =>
     value !== null && typeof value === "object" && !Array.isArray(value);
   const deploymentCommand =
-    /\b(wrangler\b[^\n]*(?:deploy|publish|upload)|opennextjs-cloudflare\b[^\n]*deploy|vercel\b[^\n]*(?:--prod|deploy)|netlify\b[^\n]*deploy|terraform\b[^\n]*(?:apply|destroy)|pulumi\b[^\n]*(?:up|destroy))\b/i;
+    /\b(wrangler\b[^\n]*(?:deploy|publish|upload)|opennextjs-cloudflare\b[^\n]*deploy|vercel\b[^\n]*(?:--prod|deploy)|netlify\b[^\n]*deploy|terraform\b[^\n]*(?:apply|destroy)|pulumi\b[^\n]*(?:up|destroy)|(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:deploy|release|publish)(?:\s|$)|(?:make|just|task)\s+(?:deploy|release|publish)(?:\s|$)|(?:bash|sh)\s+[^\n]*(?:deploy|release)\.sh\b)/i;
   const untrustedExpression =
     /\$\{\{\s*(?:github\.(?:event|head_ref|ref|ref_name)\b|inputs\.[A-Za-z_][A-Za-z0-9_]*\b)/i;
+  const secretExpression = /\$\{\{\s*secrets\.[A-Za-z_][A-Za-z0-9_]*\b/i;
+  const findEnvAliases = value =>
+    [...value.matchAll(/\$\{\{\s*env\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)];
 
   const referencesShellVariable = (command, name) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp("\\$(?:\\{" + escaped + "\\}|" + escaped + "(?![A-Za-z0-9_]))").test(command);
+  };
+
+  // Resolve the effective variable by GitHub Actions precedence:
+  // step > job > workflow. This is intentionally a bounded static resolver.
+  const effectiveEnv = (name, scopes) => {
+    for (const scope of scopes) {
+      if (isRecord(scope) && Object.prototype.hasOwnProperty.call(scope, name)) {
+        return scope[name];
+      }
+    }
+    return undefined;
+  };
+
+  const classifyEnvName = (name, scopes, visited = new Set()) => {
+    if (visited.has(name)) {
+      return { tainted: true, cycle: true };
+    }
+
+    const value = effectiveEnv(name, scopes);
+    if (typeof value !== "string") {
+      return { tainted: false, cycle: false };
+    }
+
+    if (untrustedExpression.test(value) || secretExpression.test(value)) {
+      return { tainted: true, cycle: false };
+    }
+
+    const nextVisited = new Set(visited);
+    nextVisited.add(name);
+    const aliases = findEnvAliases(value);
+
+    for (const alias of aliases) {
+      const result = classifyEnvName(alias[1], scopes, nextVisited);
+      if (result.tainted) return result;
+    }
+
+    return { tainted: false, cycle: false };
+  };
+
+  const classifyExpression = (value, scopes) => {
+    if (typeof value !== "string") return { tainted: false, cycle: false };
+    if (untrustedExpression.test(value) || secretExpression.test(value)) {
+      return { tainted: true, cycle: false };
+    }
+
+    for (const alias of findEnvAliases(value)) {
+      const result = classifyEnvName(alias[1], scopes);
+      if (result.tainted) return result;
+    }
+
+    return { tainted: false, cycle: false };
   };
 
   if (!isRecord(workflow)) {
@@ -511,27 +565,25 @@ export function auditWorkflowSource(source = "") {
                   findings.push("Secret context must not be interpolated directly into shell at " + label + ".");
                 }
 
-                const envScopes = [
-                  ["workflow", workflow.env],
-                  ["job", job.env],
-                  ["step", step.env]
-                ];
+                const envScopes = [step.env, job.env, workflow.env];
 
-                for (const [scope, values] of envScopes) {
-                  if (!isRecord(values)) continue;
-                  for (const [name, value] of Object.entries(values)) {
-                    if (
-                      typeof value === "string" &&
-                      (untrustedExpression.test(value) ||
-                       /\$\{\{\s*secrets\./i.test(value)) &&
-                      referencesShellVariable(command, name)
-                    ) {
-                      findings.push(
-                        "Untrusted or secret value from " + scope +
-                        " environment variable " + name +
-                        " reaches shell at " + label + "."
-                      );
-                    }
+                const envNames = new Set();
+                for (const values of envScopes) {
+                  if (isRecord(values)) {
+                    Object.keys(values).forEach(name => envNames.add(name));
+                  }
+                }
+
+                for (const name of envNames) {
+                  if (!referencesShellVariable(command, name)) continue;
+                  const result = classifyEnvName(name, envScopes);
+                  if (result.tainted) {
+                    findings.push(
+                      (result.cycle ? "Environment alias cycle" :
+                        "Untrusted or secret environment value") +
+                      " reaches shell through variable " + name +
+                      " at " + label + "."
+                    );
                   }
                 }
 
@@ -540,26 +592,46 @@ export function auditWorkflowSource(source = "") {
                 }
               }
 
+              const actionRef = typeof step.uses === "string" ? step.uses : "";
+              const actionEnvScopes = [step.env, job.env, workflow.env];
+
+              if (typeof step.uses === "string") {
+                const actionEnvNames = new Set();
+                for (const values of actionEnvScopes) {
+                  if (isRecord(values)) {
+                    Object.keys(values).forEach(name => actionEnvNames.add(name));
+                  }
+                }
+
+                for (const name of actionEnvNames) {
+                  const result = classifyEnvName(name, actionEnvScopes);
+                  if (result.tainted) {
+                    findings.push(
+                      (result.cycle ? "Environment alias cycle" :
+                        "Untrusted or secret environment value") +
+                      " is exposed to action environment variable " +
+                      name + " at " + label + "."
+                    );
+                  }
+                }
+              }
+
               if (isRecord(step.with)) {
-                const actionRef = typeof step.uses === "string" ? step.uses : "";
                 for (const [inputName, inputValue] of Object.entries(step.with)) {
                   if (typeof inputValue !== "string") continue;
 
-                  // actions/checkout uses github.ref as its documented ref selector.
-                  // This narrow exception does not apply to other contexts or inputs.
+                  // Narrow documented checkout exception only.
                   const trustedCheckoutRef =
                     /^actions\/checkout@[a-f0-9]{40}$/i.test(actionRef) &&
                     inputName === "ref" &&
                     /^\$\{\{\s*github\.ref\s*\}\}$/.test(inputValue);
 
-                  if (
-                    !trustedCheckoutRef &&
-                    (untrustedExpression.test(inputValue) ||
-                     /\$\{\{\s*secrets\./i.test(inputValue))
-                  ) {
+                  const result = classifyExpression(inputValue, actionEnvScopes);
+                  if (!trustedCheckoutRef && result.tainted) {
                     findings.push(
-                      "Untrusted context or secret passed to action input " +
-                      inputName + " at " + label +
+                      (result.cycle ? "Environment alias cycle" :
+                        "Untrusted context or secret") +
+                      " passed to action input " + inputName + " at " + label +
                       "; receiving action requires manual trust-boundary review."
                     );
                   }

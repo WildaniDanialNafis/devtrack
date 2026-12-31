@@ -42,3 +42,14 @@ engine. Shell indirection, dynamically generated scripts, composite action
 internals, and external action implementation behavior remain limitations.
 The actual test and coverage results must be recorded from the candidate
 worktree; baseline results are not patch validation.
+
+
+## FG-03 follow-up — recursive alias coverage (2026-12-31)
+
+The proposed follow-up expands the static workflow auditor and acceptance
+fixtures for chained environment aliases, alias cycles, action environment
+exposure, indirect action-input aliases, and delegated deployment/release
+commands. It does not execute scripts, resolve arbitrary package-script
+graphs, or inspect external action implementations. FG-03 remains
+unverified until the candidate worktree passes its complete tests and
+candidate-SHA GitHub Actions checks, followed by manual threat-fixture review.
