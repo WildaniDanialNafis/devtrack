@@ -556,7 +556,6 @@ export function auditWorkflowSource(source = "") {
                     Boolean(checkoutMatch && FULL_COMMIT_SHA.test(checkoutMatch[1])) &&
                     inputName === "ref" &&
                     /^\$\{\{\s*github\.ref\s*\}\}$/.test(inputValue);
-                    /^\$\{\{\s*github\.ref\s*\}\}$/.test(inputValue);
 
                   const result = classifyExpression(inputValue, actionEnvScopes);
                   if (!trustedCheckoutRef && result.tainted) {
