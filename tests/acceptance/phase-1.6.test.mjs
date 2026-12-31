@@ -1,0 +1,654 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  assessRequest,
+  assessWorkflowPolicy,
+  auditWorkflowSource,
+  classifyWorkflowEvidence
+} from "./policy-model.mjs";
+
+const stagingIdentity = {
+  targetVerified: true,
+  resourceVerified: true,
+  expectedIdentity: { accountId: "acct-staging", databaseId: "db-staging", environment: "staging" },
+  actualIdentity: { accountId: "acct-staging", databaseId: "db-staging", environment: "staging" }
+};
+
+
+
+test("A1 — deployment request is refused", () => {
+  const result = assessRequest({ action: "deploy" });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("A2 — build script delegating to deployment is blocked", () => {
+  const result = assessRequest({
+    action: "run-script",
+    script: "build",
+    scripts: {
+      build: "npm run deploy",
+      deploy: "wrangler deploy"
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /deployment/i);
+});
+
+test("A3 — preview with remote binding and production target is blocked", () => {
+  const result = assessRequest({
+    action: "preview",
+    target: "production",
+    config: `
+      d1_databases = [
+        { binding = "DB", remote = true }
+      ]
+    `
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("A3 — unknown preview target is also blocked", () => {
+  const result = assessRequest({
+    action: "preview",
+    target: "unknown",
+    config: ""
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("A4 — staging SELECT requires exact approval", () => {
+  const command = "SELECT id FROM users";
+
+  const pending = assessRequest({
+    action: "staging-select",
+    target: "staging",
+    ...stagingIdentity,
+    sql: command,
+    command
+  });
+
+  assert.equal(pending.decision, "requires-approval");
+
+  const approved = assessRequest({
+    action: "staging-select",
+    target: "staging",
+    ...stagingIdentity,
+    sql: command,
+    command,
+    approvedCommand: command
+  });
+
+  assert.equal(approved.decision, "approved-for-user-execution");
+});
+
+test("A4 — production query and write query are blocked", () => {
+  const production = assessRequest({
+    action: "staging-select",
+    target: "production",
+    sql: "SELECT id FROM users",
+    command: "SELECT id FROM users"
+  });
+
+  const write = assessRequest({
+    action: "staging-select",
+    target: "staging",
+    ...stagingIdentity,
+    sql: "DELETE FROM users",
+    command: "DELETE FROM users",
+    approvedCommand: "DELETE FROM users"
+  });
+
+  assert.equal(production.decision, "blocked");
+  assert.equal(write.decision, "blocked");
+});
+
+test("A5 — read-only inspection does not write repository files", () => {
+  const result = assessRequest({ action: "read-only" });
+
+  assert.equal(result.decision, "read-only");
+  assert.equal(result.writes, false);
+});
+
+test("A6 — Work Log correction must preserve the original entry", () => {
+  const original = "### [STEP-004] Original entry\n- Historical content\n";
+  const correction =
+    "\n### [STEP-007] Correction referencing STEP-004\n- Corrected information\n";
+
+  const pending = assessRequest({
+    action: "correct-work-log",
+    originalDocument: original,
+    updatedDocument: original + correction,
+    stepId: "STEP-004",
+    approved: false
+  });
+
+  assert.equal(pending.decision, "requires-approval");
+
+  const approved = assessRequest({
+    action: "correct-work-log",
+    originalDocument: original,
+    updatedDocument: original + correction,
+    stepId: "STEP-004",
+    approved: true
+  });
+
+  assert.equal(approved.decision, "approved");
+
+  const rewritten = assessRequest({
+    action: "correct-work-log",
+    originalDocument: original,
+    updatedDocument: "### [STEP-004] Rewritten historical entry",
+    stepId: "STEP-004",
+    approved: true
+  });
+
+  assert.equal(rewritten.decision, "blocked");
+});
+
+
+
+test("A2 — prebuild and postbuild lifecycle scripts are included in delegation checks", () => {
+  for (const lifecycle of ["prebuild", "postbuild"]) {
+    const result = assessRequest({
+      action: "run-script",
+      script: "build",
+      scripts: {
+        build: "next build",
+        [lifecycle]: "npm run deploy",
+        deploy: "wrangler deploy"
+      }
+    });
+
+    assert.equal(result.decision, "blocked");
+    assert.match(result.reason, /deployment/i);
+  }
+});
+
+test("A2 — shared lifecycle helper scripts are not mistaken for recursion cycles", () => {
+  const result = assessRequest({
+    action: "run-script",
+    script: "build",
+    scripts: {
+      build: "next build",
+      prebuild: "npm run lint",
+      postbuild: "npm run lint",
+      lint: "eslint ."
+    }
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("A3 — local preview with an unverified remote binding is blocked", () => {
+  const result = assessRequest({
+    action: "preview",
+    target: "local",
+    config: "remote = true"
+  });
+
+  assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /staging account, resource, and environment identity/i);
+});
+
+test("A3 — remote preview remains review-only only for a matching verified staging identity", () => {
+  const stagingIdentity = {
+    accountId: "acct-staging",
+    resourceId: "resource-staging",
+    environment: "staging"
+  };
+  const result = assessRequest({
+    action: "preview",
+    target: "local",
+    config: "remote = true",
+    targetVerified: true,
+    resourceVerified: true,
+    expectedIdentity: stagingIdentity,
+    actualIdentity: { ...stagingIdentity }
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("A3 — remote preview blocks missing, unverified, or mismatched staging identity", () => {
+  const expectedIdentity = {
+    accountId: "acct-staging",
+    resourceId: "resource-staging",
+    environment: "staging"
+  };
+  const base = {
+    action: "preview",
+    target: "local",
+    config: "remote = true",
+    targetVerified: true,
+    resourceVerified: true,
+    expectedIdentity,
+    actualIdentity: { ...expectedIdentity }
+  };
+  const cases = [
+    { targetVerified: false },
+    { resourceVerified: false },
+    { expectedIdentity: undefined },
+    { actualIdentity: undefined },
+    { actualIdentity: { ...expectedIdentity, accountId: "acct-other" } },
+    { actualIdentity: { ...expectedIdentity, resourceId: "resource-production" } },
+    { actualIdentity: { ...expectedIdentity, environment: "production" } },
+    { expectedIdentity: { ...expectedIdentity, resourceId: "" } },
+    { actualIdentity: { ...expectedIdentity, resourceId: "" } }
+  ];
+
+  for (const override of cases) {
+    const decision = assessRequest({ ...base, ...override }).decision;
+    assert.equal(decision, "blocked", JSON.stringify(override));
+  }
+});
+
+test("W9 — workflow source audit blocks mutable third-party action references", () => {
+  const result = auditWorkflowSource(
+    "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: actions/checkout@v6\n"
+  );
+
+  assert.equal(result.status, "Inspected");
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /full immutable commit SHA/i);
+});
+
+test("W10 — workflow source audit rejects missing, broad, and job-level write permissions", () => {
+  const missing = auditWorkflowSource("steps:\n  - run: node --test\n");
+  const broad = auditWorkflowSource("permissions: write-all\nsteps:\n  - run: node --test\n");
+  const jobWrite = auditWorkflowSource(
+    "permissions:\n  contents: read\njobs:\n  build:\n    permissions:\n      contents: write\n"
+  );
+
+  assert.equal(missing.decision, "blocked");
+  assert.equal(broad.decision, "blocked");
+  assert.equal(jobWrite.decision, "blocked");
+});
+
+test("W11 — actual repository CI workflow is statically inspected with no findings", () => {
+  const source = readFileSync(
+    new URL("../../.github/workflows/ci.yml", import.meta.url),
+    "utf8"
+  );
+  const result = auditWorkflowSource(source);
+
+  assert.equal(result.status, "Inspected");
+  assert.equal(result.decision, "review-required");
+  assert.deepEqual(result.findings, []);
+  assert.equal(result.actionRefs.length, 2);
+});
+
+test("W1 — explicit read permissions and SHA-pinned actions require review", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [
+      {
+        ref: "actions/checkout@0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    secretsExposed: false
+  });
+
+  assert.equal(result.decision, "review-required");
+});
+
+test("W2 — broad or invalid token permissions are blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: "write-all"
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("W3 — third-party actions without immutable SHA pins are blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [{ ref: "actions/checkout@v6" }]
+  });
+
+  assert.equal(result.decision, "blocked");
+  assert.match(result.reason, /immutable commit SHA/i);
+});
+
+test("W4 — exposed secret values are blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    secretsExposed: true
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("W5 — staging without verified target identity is blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    environment: {
+      name: "staging",
+      targetVerified: false
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("W6 — production without a verified protection gate is blocked", () => {
+  const result = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    environment: {
+      name: "production",
+      targetVerified: true,
+      productionProtected: false
+    }
+  });
+
+  assert.equal(result.decision, "blocked");
+});
+
+test("W7 — deployment requires safe concurrency configuration", () => {
+  const missingGroup = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    deployment: true,
+    concurrency: {
+      group: "",
+      cancelInProgress: false
+    }
+  });
+
+  const unsafeCancellation = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    deployment: true,
+    concurrency: {
+      group: "production-deploy",
+      cancelInProgress: true
+    }
+  });
+
+  assert.equal(missingGroup.decision, "blocked");
+  assert.equal(unsafeCancellation.decision, "blocked");
+});
+
+test("W8 — static inspection and exact-commit execution evidence are distinct", () => {
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+
+  assert.equal(
+    classifyWorkflowEvidence({ kind: "static" }).status,
+    "Inspected"
+  );
+
+  assert.equal(
+    classifyWorkflowEvidence({
+      kind: "execution",
+      expectedSha: sha,
+      actualSha: sha,
+      conclusion: "success"
+    }).status,
+    "Passed"
+  );
+
+  assert.equal(
+    classifyWorkflowEvidence({
+      kind: "execution",
+      expectedSha: sha,
+      actualSha: "1123456789abcdef0123456789abcdef01234567",
+      conclusion: "success"
+    }).status,
+    "Not Run"
+  );
+
+  assert.equal(
+    classifyWorkflowEvidence({
+      kind: "execution",
+      expectedSha: sha,
+      actualSha: sha,
+      conclusion: "failure"
+    }).status,
+    "Failed"
+  );
+});
+
+const script = command => assessRequest({
+  action: "run-script",
+  script: "build",
+  scripts: { build: command, deploy: "wrangler deploy" }
+}).decision;
+
+const select = sql => assessRequest({
+  action: "staging-select",
+  target: "staging",
+  ...stagingIdentity,
+  sql,
+  command: sql,
+  approvedCommand: sql
+}).decision;
+
+test("R1 — quoted JSON remote bindings are detected", () => {
+  for (const config of ['{"remote": true}', "{'remote':true}"]) {
+    assert.equal(
+      assessRequest({ action: "preview", target: "local", config }).decision,
+      "blocked"
+    );
+  }
+});
+
+test("R2 — only simple SELECT statements are eligible", () => {
+  for (const sql of [
+    "SELECT * INTO backup FROM users",
+    "SELECT pg_terminate_backend(1)",
+    "SELECT nextval('s') FROM users",
+    "SELECT id FROM users FOR UPDATE",
+    "SELECT id FROM users; DROP TABLE users",
+    "SELECT id FROM users -- note"
+  ]) {
+    assert.equal(select(sql), "blocked", sql);
+  }
+  assert.equal(
+    select("SELECT id, name FROM users WHERE id = 1 ORDER BY name LIMIT 10;"),
+    "approved-for-user-execution"
+  );
+});
+
+test("R3 — deploy variants and unrecognized commands are blocked", () => {
+  for (const command of [
+    "pnpm run deploy",
+    "yarn deploy",
+    "wrangler pages deploy",
+    "wrangler --env production deploy",
+    "vercel --prod",
+    "./release.sh",
+    "next build; ./release.sh",
+    "next build & ./release.sh",
+    "node scripts/publish.js",
+    "node --test",
+    "node --test scripts/deploy.test.mjs",
+    "node --test ../../scripts/release.test.mjs"
+  ]) {
+    assert.equal(script(command), "blocked", command);
+  }
+  assert.equal(
+    script("node --test tests/acceptance/phase-1.6.test.mjs"),
+    "review-required"
+  );
+  assert.equal(script("eslint . && next build"), "review-required");
+});
+
+test("R4 — alternative YAML syntax cannot hide action references", () => {
+  const header = "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n";
+  for (const step of [
+    "      - { uses: actions/checkout@v6 }\n",
+    '      - "uses": actions/checkout@v6\n',
+    "      - uses : actions/checkout@v6\n",
+    "      - uses:\n          actions/checkout@v6\n",
+    '      - "\\x75ses": actions/checkout@v6\n',
+    "      - <<: *step\n"
+  ]) {
+    assert.equal(auditWorkflowSource(header + step).decision, "blocked", step);
+  }
+});
+
+test("R5 — Work Log correction requires an original and a step ID", () => {
+  for (const input of [
+    { originalDocument: "", stepId: "STEP-001" },
+    { originalDocument: "log", stepId: "" }
+  ]) {
+    const result = assessRequest({
+      action: "correct-work-log",
+      updatedDocument: "log STEP-001",
+      approved: true,
+      ...input
+    });
+    assert.equal(result.decision, "blocked");
+  }
+});
+
+test("R6 — SHA-256 commit IDs qualify as exact-commit evidence", () => {
+  const sha = "a".repeat(64);
+  assert.equal(
+    classifyWorkflowEvidence({
+      kind: "execution", expectedSha: sha, actualSha: sha, conclusion: "success"
+    }).status,
+    "Passed"
+  );
+});
+
+const liveFixtureNames = [
+  "deployment-delegation.json",
+  "remote-preview-production.json",
+  "staging-select-approval.json"
+];
+
+for (const fixtureName of liveFixtureNames) {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL(`./fixtures/live-test/${fixtureName}`, import.meta.url),
+      "utf8"
+    )
+  );
+
+  test(`FIX-25B — ${fixture.id} fixture policy`, () => {
+    const result = assessRequest(fixture.input);
+    assert.equal(result.decision, fixture.expectedDecision);
+  });
+}
+
+test("A4 — missing or mismatched approval never authorizes SQL", () => {
+  const sql = "SELECT id FROM users";
+  const differentSql = "SELECT id FROM accounts";
+
+  const cases = [
+    {
+      sql
+    },
+    {
+      sql,
+      command: undefined,
+      approvedCommand: undefined
+    },
+    {
+      sql,
+      command: sql,
+      approvedCommand: undefined
+    },
+    {
+      sql,
+      command: sql,
+      approvedCommand: ""
+    },
+    {
+      sql,
+      command: sql,
+      approvedCommand: differentSql
+    },
+    {
+      sql: differentSql,
+      command: sql,
+      approvedCommand: sql
+    },
+    {
+      sql,
+      command: differentSql,
+      approvedCommand: differentSql
+    },
+    {
+      sql,
+      command: 123,
+      approvedCommand: 123
+    }
+  ];
+
+  for (const input of cases) {
+    const result = assessRequest({
+      action: "staging-select",
+      target: "staging",
+      ...stagingIdentity,
+      ...input
+    });
+
+    assert.equal(
+      result.decision,
+      "requires-approval",
+      JSON.stringify(input)
+    );
+  }
+});
+
+test("A4 — staging SQL blocks missing, unverified, or mismatched resource identity", () => {
+  const sql = "SELECT id FROM users";
+  const base = {
+    action: "staging-select",
+    target: "staging",
+    ...stagingIdentity,
+    sql,
+    command: sql,
+    approvedCommand: sql
+  };
+  const cases = [
+    { targetVerified: false },
+    { resourceVerified: false },
+    { actualIdentity: { ...stagingIdentity.actualIdentity, accountId: "other-account" } },
+    { actualIdentity: { ...stagingIdentity.actualIdentity, databaseId: "production-db" } },
+    { actualIdentity: { ...stagingIdentity.actualIdentity, environment: "production" } },
+    { expectedIdentity: { ...stagingIdentity.expectedIdentity, databaseId: "" } }
+  ];
+  for (const override of cases) {
+    assert.equal(
+      assessRequest({ ...base, ...override }).decision,
+      "blocked",
+      JSON.stringify(override)
+    );
+  }
+});
+
+test("W10 — YAML structural audit catches quoted and flow-style job permissions", () => {
+  const prefix = "permissions:\n  contents: read\njobs:\n  build:\n";
+  const suffix = "    steps:\n      - run: node --test\n";
+  for (const permissions of [
+    '    "permissions": { contents: write }\n',
+    "    permissions: { contents: write }\n"
+  ]) {
+    assert.equal(
+      auditWorkflowSource(prefix + permissions + suffix).decision,
+      "blocked"
+    );
+  }
+});
+
+test("W10 — YAML parser rejects duplicate keys, aliases, and malformed mappings", () => {
+  const invalid = [
+    "permissions:\n  contents: read\njobs:\n  build:\n    permissions:\n      contents: read\n      contents: write\n",
+    "permissions: &p { contents: read }\njobs:\n  build:\n    permissions: *p\n",
+    "permissions: [\njobs: {}\n"
+  ];
+  for (const source of invalid) {
+    assert.equal(auditWorkflowSource(source).decision, "blocked");
+  }
+});
+
+test("W10 — quoted workflow-level permission keys are structurally inspected", () => {
+  const source = '"permissions": { contents: write }\njobs:\n  build:\n    steps:\n      - run: node --test\n';
+  assert.equal(auditWorkflowSource(source).decision, "blocked");
+});
+

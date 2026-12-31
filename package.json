@@ -1,0 +1,12 @@
+{
+  "name": "devtrack-policy-tests",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/acceptance/phase-1.6.test.mjs"
+  },
+  "devDependencies": {
+    "yaml": "2.9.1"
+  }
+}
