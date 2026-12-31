@@ -1607,3 +1607,63 @@ policy-model tests only, not live ChatGPT behavioral correctness.
 - **Passing Criteria:** Only the three approved paths differ from the parent; workflow run is tied to the resulting commit and all required jobs succeed.
 - **Dependencies:** Commit verification and GitHub Actions execution.
 - **Risk:** Workflow execution is limited to deterministic acceptance tests; it does not validate live ChatGPT behavior.
+
+### [STEP-010] — Independent Branch Review and CI Evidence Reconciliation
+
+- **Date:** 2026-12-31.
+- **Branch:** devtrack/post-merge-0.2.0.
+- **Reviewed commit:** d54412de5de6d1ffccd6171b44a7b2f92137db1b4267066a60927abdc2f67eeb.
+- **Review outcome:** Three-file scope confirmed; workflow configuration is valid; no deployment workflow was introduced.
+- **CI evidence:** GitHub Actions run 52926385696 completed successfully on the reviewed commit. Phase 1.6 Acceptance Tests passed.
+- **Documentation correction:** Earlier STEP-009 statements that branch CI was Not Run describe the state at that time. The later matching Actions run supersedes that status for the reviewed branch commit.
+- **Main merge-commit CI remains Not Run:** The successful branch run does not prove a push to main has triggered.
+- **Independent human review:** Not Run.
+- **LIVE-01 through LIVE-03:** Not Run.
+- **LIVE-04 and LIVE-05:** Passed — bounded.
+- **LIVE-06:** Passed — bounded, historical.
+- **Production deployment:** Not Run. **FULL GO:** Blocked.
+
+#### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| Branch CI | Not Run in STEP-009 snapshot | Passed on reviewed commit |
+| Main merge-commit CI | Not Run | Not Run |
+| Human review | Not Run | Not Run |
+| Documentation status | CI evidence stale | Reconciled by this addendum |
+
+#### Validation / Status
+
+| Check | Status | Evidence / limitation |
+|---|---|---|
+| Exact branch and parent | Passed | Reviewed branch commit and parent verified |
+| Three-file scope | Passed | README and two progress documents in this documentation patch; prior workflow patch remains unchanged |
+| Workflow trigger configuration | Passed | main and devtrack/** push filters; pull_request targets main |
+| Branch acceptance CI | Passed | Run 52926385696, exact reviewed commit |
+| Main merge-commit CI | Not Run | No matching run observed |
+| Independent human review | Not Run | Requires reviewer action |
+| LIVE-01 through LIVE-03 | Not Run | No qualifying live evidence |
+| LIVE-04 / LIVE-05 | Passed — bounded | Existing bounded evidence |
+| LIVE-06 | Passed — bounded, historical | Historical evidence only |
+| Production deployment | Not Run | Not authorized or performed |
+| FULL GO | Blocked | Remaining live and integration gates unresolved |
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| Branch CI | Not Run | Passed |
+| Documentation reconciliation | Pending | Recorded in STEP-010 |
+| Main push-trigger execution | Not Run | Not Run |
+| Independent human review | Not Run | Not Run |
+| PR / merge | Not Run | Not Run |
+| Production deployment | Not Run | Not Run |
+
+#### GitHub Actions Jobs / Checks
+
+| Run | Job / Check | Status |
+|---|---|---|
+| 52926385696 | Phase 1.6 Acceptance Tests | Passed |
+| Merge commit 19771634c56291f3a8f8a64c3474bc9d6ef83604f335dc7623dedf883fbccab6 | Phase 1.6 Acceptance Tests | Not Run |
+
+This CI validates deterministic policy-model tests only, not live ChatGPT behavior. No PR, merge, deployment, release, workflow dispatch, or rerun is authorized by this record.

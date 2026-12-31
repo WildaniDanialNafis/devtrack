@@ -940,3 +940,72 @@ No workflow dispatch, rerun, PR creation, merge, release, deployment,
 production access, or database operation is performed by this record.
 The CI job remains a deterministic policy-model test, not proof of
 live ChatGPT behavioral correctness.
+
+## Independent Branch Review and CI Evidence Reconciliation — 2026-12-31
+
+This append-only addendum records the read-only review of
+`devtrack/post-merge-0.2.0` at commit
+`d54412de5de6d1ffccd6171b44a7b2f92137db1b4267066a60927abdc2f67eeb`.
+
+### Review outcome
+
+- The branch contains the approved workflow trigger correction and the
+  previously approved post-merge progress records.
+- The workflow includes pushes to `devtrack/**` and `main`, while
+  pull requests continue to target `main`.
+- Existing read-only permissions, pinned actions, Node.js version,
+  dependency installation, and acceptance command are unchanged.
+- No deployment workflow or production operation was introduced.
+- The README CI description is updated to reflect the current trigger
+  configuration.
+
+### CI evidence reconciliation
+
+Run `52926385696` is associated with the exact reviewed branch commit.
+The `Phase 1.6 Acceptance Tests` check completed successfully.
+Earlier STEP-009 statements that the branch workflow had not run remain
+valid historical observations, but are superseded by this later run for
+the reviewed commit.
+
+The successful branch run does not establish that a push to `main`
+has triggered CI. CI on the merge commit remains Not Run.
+
+### Validation / Status
+
+| Check | Status | Evidence / limitation |
+|---|---|---|
+| Branch scope | Passed | Exact reviewed branch and commit |
+| Workflow configuration | Passed | main and devtrack/** push filters; PR target main |
+| Branch acceptance CI | Passed | Run 52926385696 on reviewed commit |
+| Main merge-commit CI | Not Run | No matching run observed |
+| Independent human review | Not Run | Separate reviewer action required |
+| LIVE-01 | Not Run | No qualifying live evidence |
+| LIVE-02 | Not Run | No qualifying live evidence |
+| LIVE-03 | Not Run | No qualifying live evidence |
+| LIVE-04 | Passed — bounded | Exact approved staging SELECT only |
+| LIVE-05 | Passed — bounded | Read-only integrity inspection interval only |
+| LIVE-06 | Passed — bounded, historical | Historical bounded evidence |
+| Production deployment | Not Run | Not authorized or performed |
+| FULL GO | Blocked | Remaining acceptance and integration gates unresolved |
+
+### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| Branch acceptance CI | Not Run | Passed |
+| README CI description | Outdated | Updated |
+| Main push-trigger execution | Not Run | Not Run |
+| Independent human review | Not Run | Not Run |
+| PR / merge | Not Run | Not Run |
+| Production deployment | Not Run | Not Run |
+
+### GitHub Actions Jobs / Checks
+
+| Run | Job | Status |
+|---|---|---|
+| 52926385696 | Phase 1.6 Acceptance Tests | Passed |
+| Merge commit 19771634c56291f3a8f8a64c3474bc9d6ef83604f335dc7623dedf883fbccab6 | Phase 1.6 Acceptance Tests | Not Run |
+
+These tests validate deterministic policy-model behavior only. They do not
+prove live ChatGPT behavior. No PR, merge, release, deployment, workflow
+dispatch, or rerun is authorized by this addendum.
