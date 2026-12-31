@@ -265,3 +265,55 @@ Conclusion: success.
 - LIVE-06 remains Passed based on its separate evidence.
 - PR-target CI and merge validation remain Not Run.
 - No deployment or production operation was performed.
+
+## Current PR Integration Evidence — 2026-12-31
+
+This addendum records the actual PR-target CI evidence.
+Earlier historical status entries remain unchanged.
+
+Repository: `WildaniDanialNafis/devtrack`.
+PR: #1
+URL: https://github.com/WildaniDanialNafis/devtrack/pull/1
+Source branch: `devtrack/0.2.0`.
+Target branch: `main`.
+PR head:
+`7a7bbc054facb803305e503313d07b81156e40af2ee2b07ccb7199cfd15e7ed8`
+
+### GitHub Actions
+
+| Field | Result |
+|---|---|
+| Workflow | DevTrack CI |
+| Event | pull_request |
+| Run ID | 52890248012 |
+| Job | Phase 1.6 Acceptance Tests |
+| Job ID | 163740261536 |
+| Workflow conclusion | success |
+| Job conclusion | success |
+| Acceptance test step | Passed |
+
+Run:
+https://github.com/WildaniDanialNafis/devtrack/actions/runs/52890248012
+
+### Current Validation / Status
+
+| Check | Status | Evidence / Reason |
+|---|---|---|
+| PR #1 creation | Passed | PR exists and is open |
+| PR-target CI | Passed | Run 52890248012 on exact PR head |
+| Acceptance test job | Passed | Job 163740261536 |
+| Mergeability | Passed | GitHub reported clean |
+| Independent review | Not Run | No independent review evidence |
+| Branch protection | Blocked | GitHub API access returned HTTP 403 |
+| LIVE-01 through LIVE-05 | Not Run | No qualifying live evidence |
+| LIVE-06 | Passed | Existing append-only evidence |
+| Merge to main | Not Run | Separate approval required |
+| Deployment | Not Run | Outside authorized scope |
+
+### Evidence boundary
+
+The successful PR CI run validates the deterministic acceptance
+suite on the exact PR head. It does not prove live ChatGPT
+behavior or independently establish branch protection.
+
+The PR remains open. No merge or deployment is recorded here.
