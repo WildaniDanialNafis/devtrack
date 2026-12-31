@@ -390,7 +390,7 @@ export function classifyWorkflowEvidence(input = {}) {
   // operator may establish Passed or Failed.
   return {
     status: "Not Run",
-    reason: "Caller-supplied evidence cannot authenticate GitHub execution; inspect the exact run, job, and step through the connected GitHub integration."
+    reason: "Caller-supplied evidence cannot authenticate GitHub execution; inspect the workflow path, run ID, job name, and step name through the connected GitHub integration."
   };
 }
 

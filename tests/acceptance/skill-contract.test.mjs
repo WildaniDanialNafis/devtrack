@@ -8,7 +8,7 @@ const template = readFileSync(new URL("../../devtrack/references/PROGRESS.templa
 
 test("skill contract declares ChatGPT skills-only runtime", () => {
   assert.match(skill, /ChatGPT chat/i);
-  assert.match(skill, /no self-hosted runtime/i);
+  assert.match(skill, /no\s+self-hosted\s+runtime/i);
   assert.match(skill, /remote execution agent/i);
 });
 

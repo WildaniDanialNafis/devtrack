@@ -512,7 +512,7 @@ test("R5 — Work Log correction requires an original and a step ID", () => {
   }
 });
 
-test("R6 — SHA-256 commit IDs qualify as exact-commit evidence", () => {
+test("R6 — SHA-256 commit IDs alone do not qualify as execution evidence", () => {
   const sha = "a".repeat(64);
   assert.equal(
     classifyWorkflowEvidence({
@@ -522,7 +522,7 @@ test("R6 — SHA-256 commit IDs qualify as exact-commit evidence", () => {
       jobName: "Phase 1.6 Acceptance Tests",
       stepName: "Run acceptance tests"
     }).status,
-    "Passed"
+    "Not Run"
   );
 });
 
