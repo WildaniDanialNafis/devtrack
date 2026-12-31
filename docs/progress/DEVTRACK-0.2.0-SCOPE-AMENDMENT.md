@@ -390,3 +390,97 @@ that branch protection and required checks are configured.
 
 PR #1 remains open. No merge or deployment is recorded by this correction.
 
+
+
+## 13. GitHub Testing Infrastructure Scope Amendment
+
+Date: 2026-12-31.
+Repository: `WildaniDanialNafis/devtrack`.
+Target branch: `devtrack/0.2.0`.
+Baseline HEAD: `839fd08c1ce3383ccc5116cbf9ef52433fb42f0d26b4b6b6c40bd4c0a45818b9`.
+
+### 13.1 Purpose
+
+Extend the authorized scope to prepare GitHub-based automated
+acceptance and read-only integration testing for DevTrack.
+
+GitHub Actions can validate deterministic policy behavior and
+GitHub API integration. It cannot, by itself, prove that the
+live ChatGPT model behaves correctly in every conversation.
+
+### 13.2 Authorized paths
+
+The following paths are authorized for separate implementation
+proposals and exact-diff reviews:
+
+1. `.github/workflows/**`
+2. `tests/acceptance/**`
+3. `tests/integration/**`
+4. `docs/progress/**`
+5. `PROGRESS.md`
+
+No application source, package manifest, lockfile, deployment
+configuration, or other path is authorized by this amendment.
+
+### 13.3 Testing objectives
+
+- Extend deterministic acceptance tests for policy regressions.
+- Add read-only GitHub API integration tests for repository,
+  branch, and workflow-run evidence.
+- Use least-privilege workflow permissions.
+- Produce an auditable GitHub Actions summary tied to the
+  exact commit and workflow run.
+- Keep manual live ChatGPT behavioral acceptance separate
+  from automated policy-model and API integration results.
+
+### 13.4 Security boundaries
+
+- GitHub API integration must be read-only.
+- Use `GITHUB_TOKEN` with only the permissions required,
+  initially `contents: read` and `actions: read`.
+- Do not expose, print, or persist token values.
+- Do not add repository or environment secrets.
+- Pin third-party workflow actions to verified immutable SHAs.
+- Do not access production or staging databases.
+- Do not execute deployment, publishing, release, or
+  destructive operations.
+
+### 13.5 Workflow boundaries
+
+- CI may validate pushes to `devtrack/**` and pull requests
+  targeting `main`.
+- A manual `workflow_dispatch` trigger may be proposed
+  for controlled acceptance runs.
+- Preparing such a trigger does not authorize dispatching it.
+- Workflow dispatch and reruns require separate explicit
+  authorization before execution.
+
+### 13.6 Live behavior evidence boundary
+
+GitHub Actions results must not be reported as proof of
+live ChatGPT behavioral correctness.
+
+LIVE-01 through LIVE-05 remain `Not Run` until their
+individual acceptance criteria have qualifying evidence.
+LIVE-06 remains separately tracked.
+
+### 13.7 Approval and prohibited operations
+
+This amendment authorizes preparation only. It does not
+authorize implementation commits automatically.
+
+Every workflow, acceptance-test, and integration-test change
+requires its own complete diff review and explicit approval.
+
+No PR creation, merge, push to `main`, deployment, release,
+production access, database access, or workflow dispatch
+is authorized by this amendment.
+
+### 13.8 Completion criteria
+
+- Each implementation change has an approved exact diff.
+- GitHub Actions evidence is tied to the exact commit.
+- Job and step conclusions are inspected.
+- Automated tests and live behavioral scenarios are
+  reported as separate validation layers.
+- Historical progress records remain append-only.

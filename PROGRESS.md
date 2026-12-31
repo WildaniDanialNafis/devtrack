@@ -1033,3 +1033,78 @@ bounded live read-only inspection recorded above.
 - LIVE-05 Passed applies to this bounded inspection only.
 - This result is not a permanent guarantee for future read-only tasks.
 - No local tests, build, merge, or deployment was performed.
+
+
+## FIX-24 — GitHub Testing Infrastructure Scope Amendment
+
+Date: 2026-12-31.
+Repository: WildaniDanialNafis/devtrack.
+Branch: devtrack/0.2.0.
+Verified HEAD: 839fd08c1ce3383ccc5116cbf9ef52433fb42f0d26b4b6b6c40bd4c0a45818b9.
+Parent: 911ee6a9ee74b0560dace26dc68c78333dd2d8e4ee547d1b25ab6f1eeeda48bd.
+
+### Purpose
+
+Record the user's approval to expand the implementation scope
+for GitHub-based acceptance and read-only integration testing.
+
+### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| Acceptance test scope | Existing deterministic policy tests | Additional acceptance-test paths authorized for separate review |
+| Integration test scope | No authorized integration-test path | Read-only GitHub API integration tests may be proposed |
+| GitHub Actions | Existing DevTrack CI | Additional workflow changes may be proposed separately |
+| Live ChatGPT testing | Separate manual evidence | Remains separate from automated GitHub Actions results |
+
+### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Repository identity | Passed | GitHub repository metadata |
+| Target branch | Passed | `devtrack/0.2.0` |
+| Current branch HEAD | Passed | `839fd08c1ce3383ccc5116cbf9ef52433fb42f0d26b4b6b6c40bd4c0a45818b9` |
+| Parent relationship | Passed | Compare endpoint: 911ee6a9 → 839fd08c, one commit |
+| Existing CI workflow | Inspected | `.github/workflows/ci.yml` |
+| Matching push CI | Passed | Run 52893517458 |
+| Acceptance job | Passed | Job 163751038204 |
+| Acceptance test step | Passed | Run 52893517458 |
+| LIVE-01 through LIVE-05 | Not Run | No qualifying live behavioral evidence |
+| LIVE-06 | Passed | Existing append-only evidence |
+| Scope amendment commit | Not Run | Awaiting exact-diff approval |
+| New testing infrastructure | Not Run | Requires separate implementation diffs |
+| Deployment / merge | Not Run | Not authorized |
+
+### GitHub Actions Evidence
+
+| Workflow | Event | Run ID | Job | Job ID | Status |
+|---|---|---|---|---|---|
+| DevTrack CI | push | 52893517458 | Phase 1.6 Acceptance Tests | 163751038204 | Passed |
+
+The workflow, job, and acceptance-test execution step completed
+successfully on the inspected HEAD. This validates the existing
+deterministic acceptance suite only.
+
+### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| Acceptance testing | Existing policy-model tests | Expanded scope authorized; implementation pending |
+| GitHub API integration | Not authorized | Read-only integration tests may be proposed |
+| GitHub Actions | Existing CI | Additional workflow changes may be proposed |
+| Live ChatGPT acceptance | Not Run | Remains Not Run pending qualifying evidence |
+
+### Baseline Correction
+
+Some earlier progress snapshots contain a different current HEAD.
+The verified branch/PR head for this proposal is
+839fd08c1ce3383ccc5116cbf9ef52433fb42f0d26b4b6b6c40bd4c0a45818b9.
+Earlier entries remain unchanged as historical snapshots.
+
+### Outcome
+
+This is a documentation proposal only.
+No repository write, test execution, workflow dispatch,
+PR creation, merge, or deployment was performed.
+Each implementation change still requires separate
+exact-diff approval.
