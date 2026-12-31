@@ -408,7 +408,11 @@ test("W8 — static inspection and exact-commit execution evidence are distinct"
       kind: "execution",
       expectedSha: sha,
       actualSha: sha,
-      conclusion: "failure"
+      conclusion: "failure",
+      workflowPath: ".github/workflows/ci.yml",
+      runId: "12347",
+      jobName: "Phase 1.6 Acceptance Tests",
+      stepName: "Run acceptance tests"
     }).status,
     "Failed"
   );

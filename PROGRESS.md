@@ -1731,3 +1731,14 @@ This CI validates deterministic policy-model tests only, not live ChatGPT behavi
 - **Coverage output:** 91.86% lines, 82.49% branches, 100.00% functions across the test files and policy model in this run. This is an observed report, not a coverage threshold.
 - **Correction plan:** update the four stale expectations/fixtures and add explicit MP-01/MP-02/MP-04 regression tests. These corrections are proposed separately and are not yet committed.
 - **Status:** CI failure is preserved as historical evidence; no attempt is made to relabel it as Passed. The corrective tree requires its own review and approval.
+
+
+## DEVTRACK 0.3.0 MAJOR HARDENING — SECOND CI CORRECTION RECORD
+
+- **Commit tested:** `dda89fae4811745434c6afefc96ed5259604d3dd64a7e58fb8bbbd5ce5788875`
+- **Workflow run:** [52943052348](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52943052348)
+- **Result:** Failed; 44 passed, 1 failed, 0 skipped out of 45 tests.
+- **Remaining failure:** W8 failure-evidence fixture omitted workflow path, run ID, job name, and step name. The classifier correctly returned `Not Run`; the test expected `Failed`.
+- **Coverage observed:** 95.01% lines, 87.77% branches, 100.00% functions.
+- **Proposed correction:** add required provenance to the W8 negative-conclusion fixture so the test isolates the conclusion classification.
+- **Status:** This correction is proposed separately and has not been committed or validated.
