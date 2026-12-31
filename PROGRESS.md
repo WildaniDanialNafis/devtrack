@@ -501,3 +501,79 @@ They do not establish live ChatGPT behavioral acceptance.
 - This entry is the authoritative current status after FIX-03.
 - No local tests, build, deployment, or database query was executed.
 - No merge, pull request, or push to main was performed.
+
+### [FIX-05] — CI Documentation Consistency Audit
+
+- Date: 2026-12-31.
+- Repository: WildaniDanialNafis/devtrack.
+- Branch: devtrack/0.2.0.
+- Parent commit: 612d0911feb13199fc3aefc2216edc6be122ed7a18f904cbd5aa669795ac03a8.
+- Scope: documentation-only; PROGRESS.md and
+  docs/progress/phase-1.6-acceptance.md.
+
+#### Finding
+
+The README describes DevTrack CI as running on pushes and pull
+requests targeting devtrack/* branches. The actual workflow
+.github/workflows/ci.yml configures:
+
+- push: branches devtrack/**
+- pull_request: branches main
+
+Therefore, the README description does not match the actual
+pull_request trigger. The workflow configuration is the source
+of truth for the observed trigger behavior.
+
+#### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| CI trigger documentation | README describes PRs targeting devtrack/* | Mismatch with workflow is explicitly recorded |
+| Workflow configuration | Existing workflow | Inspected; unchanged |
+| Repository source | No application or workflow changes | Documentation-only audit |
+
+#### Validation / Status
+
+| Check | Status | Evidence / Reason |
+|---|---|---|
+| Workflow trigger inspection | Inspected | .github/workflows/ci.yml |
+| README consistency inspection | Inspected | README.md |
+| FIX-04 matching CI | Passed | Run 52879364208; job 163704020554 |
+| Actual PR targeting main | Not Run | No qualifying PR run observed |
+| PR targeting devtrack/* | Not Run | Not configured by current workflow |
+| Workflow modification | Not Run | No workflow changes made |
+| Deployment | Not Run | Not performed |
+| Merge to main | Not Run | Not performed |
+
+#### Roadmap Before vs After
+
+| Task | Before | After | Next action |
+|---|---|---|---|
+| CI documentation audit | Not recorded | Mismatch documented | Decide separately whether README should be corrected |
+| PR trigger verification | Not Run | Not Run | Requires an authorized PR targeting main |
+| Workflow change | Not planned | Not performed | Requires separate scope and approval |
+
+#### GitHub Actions Evidence
+
+| Field | Result |
+|---|---|
+| Workflow | DevTrack CI |
+| Event | push |
+| Commit | 612d0911feb13199fc3aefc2216edc6be122ed7a18f904cbd5aa669795ac03a8 |
+| Run ID | 52879364208 |
+| Job | Phase 1.6 Acceptance Tests |
+| Job ID | 163704020554 |
+| Conclusion | success |
+
+Run URL:
+https://github.com/WildaniDanialNafis/devtrack/actions/runs/52879364208
+
+#### Outcome and Safety
+
+- This audit records a documentation mismatch; it does not change
+  the workflow's behavior.
+- README.md and .github/workflows/ci.yml remain unchanged.
+- No local tests or builds were run by the assistant.
+- No pull request, merge, deployment, database access, or push
+  to main was performed.
+- This entry is append-only and preserves historical records.
