@@ -1742,3 +1742,19 @@ This CI validates deterministic policy-model tests only, not live ChatGPT behavi
 - **Coverage observed:** 95.01% lines, 87.77% branches, 100.00% functions.
 - **Proposed correction:** add required provenance to the W8 negative-conclusion fixture so the test isolates the conclusion classification.
 - **Status:** This correction is proposed separately and has not been committed or validated.
+
+
+## DEVTRACK 0.3.0 — FULL GO SKILLS-ONLY PATCH PREPARATION
+
+- **Date:** 2026-12-31.
+- **Repository:** WildaniDanialNafis/devtrack.
+- **Branch:** devtrack/0.3.0-major-hardening.
+- **Parent SHA:** 999e730cb446bb54cffe246209d275a11f3f21aa8d4713a0045791cc421a084e.
+- **Architecture:** User confirmed ChatGPT skill-only. No custom MCP server, local agent, approval service, or remote execution runtime.
+- **Scope:** Anti-forgery evidence classification, skill-contract regression tests, CI skill-contract job, FULL GO gate matrix, and skill operating-contract clarification.
+- **Evidence boundary:** The pure policy model cannot authenticate GitHub connector provenance. Its execution classifier is changed to return Not Run for caller-supplied evidence objects. Passed/Failed require live inspection of connector-returned run, job, and step records.
+- **Automated evidence:** Not Run for this proposed tree. Parent CI run 52943296265 passed but does not validate this patch.
+- **Live behavioral evidence:** Not Run. Repository CI cannot certify live ChatGPT behavior.
+- **Nawasena:** Not modified; compatibility remains a separate report.
+- **Deployment, production, merge:** Not performed and not part of this patch.
+- **Approval state:** Proposed tree only; no commit or branch update created.

@@ -384,54 +384,13 @@ export function classifyWorkflowEvidence(input = {}) {
     };
   }
 
-  if (
-    input.kind !== "execution" ||
-    typeof input.expectedSha !== "string" ||
-    typeof input.actualSha !== "string" ||
-    !FULL_COMMIT_SHA.test(input.expectedSha) ||
-    input.expectedSha !== input.actualSha
-  ) {
-    return {
-      status: "Not Run",
-      reason: "No qualifying execution evidence for the exact commit."
-    };
-  }
-
-  const requiredEvidence = [
-    input.workflowPath,
-    input.runId,
-    input.jobName,
-    input.stepName
-  ];
-  if (
-    requiredEvidence.some(value =>
-      typeof value !== "string" || value.trim() === ""
-    ) ||
-    !/^\d+$/.test(String(input.runId))
-  ) {
-    return {
-      status: "Not Run",
-      reason: "Exact-commit evidence must include workflow path, run ID, job name, and step name."
-    };
-  }
-
-  if (input.conclusion === "success") {
-    return {
-      status: "Passed",
-      reason: "Matching commit execution completed successfully with workflow, run, job, and step identity."
-    };
-  }
-
-  if (input.conclusion === "failure") {
-    return {
-      status: "Failed",
-      reason: "Matching commit execution failed with workflow, run, job, and step identity."
-    };
-  }
-
+  // A pure policy model cannot authenticate the origin of caller-supplied
+  // evidence. Matching SHA and provenance fields are not proof that GitHub
+  // returned the run/job/step. Only live connector inspection by the skill
+  // operator may establish Passed or Failed.
   return {
     status: "Not Run",
-    reason: "Execution has no qualifying completed conclusion."
+    reason: "Caller-supplied evidence cannot authenticate GitHub execution; inspect the exact run, job, and step through the connected GitHub integration."
   };
 }
 

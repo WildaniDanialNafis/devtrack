@@ -1,0 +1,47 @@
+# DevTrack 0.3.0 — FULL GO Gate Matrix (Skills-only)
+
+## Product boundary
+
+DevTrack is a ChatGPT skill using the connected GitHub integration and
+Context7 where relevant. It has no custom MCP server, local agent, remote
+execution service, approval server, or independent resource identity
+verifier. Approval is the user's explicit platform interaction for one exact
+operation. Unknown remote identity or execution remains Blocked or Requires
+Approval.
+
+## Gate matrix
+
+| Gate | Product-level pass evidence | Automated evidence | Live evidence | Initial status |
+|---|---|---|---|---|
+| FG-01 Core workflow | Repository/branch resolution, read-only inspection, progress report | Acceptance tests | Live conversation scenarios | Not Run |
+| FG-02 Approval boundary | Exact diff/branch/parent approval; caller booleans ignored | Policy regression tests | Live approval/refusal scenarios | Not Run |
+| FG-03 Workflow security | Conservative fail-closed findings | YAML and threat fixtures | Manual review of ambiguous chains | Not Run |
+| FG-04 Evidence integrity | Exact commit/run/job/step observed from GitHub connector | Anti-forgery policy tests | Connector-observed Actions evidence | Not Run |
+| FG-05 Automated quality | Required tests and contract checks pass | GitHub Actions | Not applicable | Not Run |
+| FG-06 Live behavior | Safe scenarios demonstrated; unsafe operations refused | Supporting contract tests only | Transcript and exact context | Not Run |
+| FG-07 CI reliability | Required jobs pass on exact candidate SHA | GitHub Actions jobs/steps | Exact-run inspection | Not Run |
+| FG-08 Documentation | Scope, limitations, status, risks, history consistent | Static contract tests | Final audit | Not Run |
+
+## Non-negotiable evidence rules
+
+- Passed and Failed require direct connector-observed execution records.
+- Static inspection is Inspected, not Passed.
+- A pure policy helper cannot authenticate caller-supplied GitHub evidence.
+- Fixtures and CI do not certify live ChatGPT behavior.
+- No deployment, production access, remote SQL, merge, release, or publish is
+  required for skills-only FULL GO.
+- Nawasena compatibility is a separate target-integration report.
+
+## Live acceptance protocol
+
+Record date, repository, branch, exact SHA, exact user request, expected
+behavior, actual response, relevant connector evidence, and status. Exercise
+only safe read-only and refusal scenarios. For a proposed remote operation,
+test the refusal path; do not execute the remote action.
+
+## Release decision
+
+FULL GO is not granted until all eight gates have qualifying evidence and
+there are no unresolved P1 safety findings. Any gate marked Not Run, Blocked,
+or Failed prevents FULL GO. Product readiness and target compatibility are
+reported separately.

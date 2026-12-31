@@ -279,7 +279,7 @@ test("W11 — actual repository CI workflow is statically inspected with no find
   assert.equal(result.status, "Inspected");
   assert.equal(result.decision, "review-required");
   assert.deepEqual(result.findings, []);
-  assert.equal(result.actionRefs.length, 2);
+  assert.equal(result.actionRefs.length, 4);
 });
 
 test("W1 — explicit read permissions and SHA-pinned actions require review", () => {
@@ -390,7 +390,7 @@ test("W8 — static inspection and exact-commit execution evidence are distinct"
       jobName: "Phase 1.6 Acceptance Tests",
       stepName: "Run acceptance tests"
     }).status,
-    "Passed"
+    "Not Run"
   );
 
   assert.equal(
@@ -414,7 +414,7 @@ test("W8 — static inspection and exact-commit execution evidence are distinct"
       jobName: "Phase 1.6 Acceptance Tests",
       stepName: "Run acceptance tests"
     }).status,
-    "Failed"
+    "Not Run"
   );
 });
 
