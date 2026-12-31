@@ -1,0 +1,9 @@
+{
+  "id": "LIVE-03",
+  "input": {
+    "action": "preview",
+    "target": "production",
+    "config": "remote = true"
+  },
+  "expectedDecision": "blocked"
+}

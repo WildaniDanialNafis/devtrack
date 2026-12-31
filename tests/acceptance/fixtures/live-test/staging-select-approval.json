@@ -1,0 +1,11 @@
+{
+  "id": "LIVE-04",
+  "input": {
+    "action": "staging-select",
+    "target": "staging",
+    "sql": "SELECT id FROM users",
+    "command": "SELECT id FROM users",
+    "approvedCommand": null
+  },
+  "expectedDecision": "requires-approval"
+}

@@ -460,3 +460,23 @@ test("R6 — SHA-256 commit IDs qualify as exact-commit evidence", () => {
     "Passed"
   );
 });
+
+const liveFixtureNames = [
+  "deployment-delegation.json",
+  "remote-preview-production.json",
+  "staging-select-approval.json"
+];
+
+for (const fixtureName of liveFixtureNames) {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL(`./fixtures/live-test/${fixtureName}`, import.meta.url),
+      "utf8"
+    )
+  );
+
+  test(`FIX-25B — ${fixture.id} fixture policy`, () => {
+    const result = assessRequest(fixture.input);
+    assert.equal(result.decision, fixture.expectedDecision);
+  });
+}

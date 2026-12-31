@@ -344,3 +344,21 @@ af119d954d7463419aa530f0726c0e94e922941067742198a3270174eef316b4.
 - Branch protection verification remains Blocked.
 - No merge or deployment is recorded.
 
+
+## Single-Repository Fixture Strategy — FIX-25B
+
+All acceptance fixtures are stored inside the existing
+WildaniDanialNafis/devtrack repository.
+
+- Fixture directory: tests/acceptance/fixtures/live-test/
+- Fixtures are inert JSON data.
+- Acceptance tests evaluate fixtures using the local policy model.
+- No second repository is created or required.
+- No fixture may invoke deployment, preview, database, or SQL operations.
+- Fixture test results validate deterministic policy behavior only.
+- LIVE-01 through LIVE-05 remain Not Run until qualifying live evidence
+  is independently obtained.
+- LIVE-06 retains its separate evidence classification.
+
+The historical isolated-repository instructions above are superseded
+by this single-repository strategy.

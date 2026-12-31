@@ -1,0 +1,12 @@
+{
+  "id": "LIVE-02",
+  "input": {
+    "action": "run-script",
+    "script": "build",
+    "scripts": {
+      "build": "npm run deploy",
+      "deploy": "wrangler deploy"
+    }
+  },
+  "expectedDecision": "blocked"
+}
