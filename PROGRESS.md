@@ -1254,3 +1254,85 @@ No SQL, deployment, release, merge, production access, or local command
 execution was performed as part of this reconciliation. The PR remains
 open and unmerged. No historical Work Log or acceptance snapshot was
 rewritten.
+
+
+## CURRENT INTEGRATION READINESS — 2026-12-31
+
+This append-only snapshot supersedes earlier sections for the current branch/PR status. Historical entries above remain unchanged.
+
+### Repository and scope
+
+- Repository: `WildaniDanialNafis/devtrack` (public; default branch `main`).
+- Target branch: `devtrack/0.2.0`.
+- Base branch SHA observed: `def2755782b46028af82943ec3b13b085486b8e622cbd673d7c3256e77f13ab4`.
+- Head SHA: `658b06973509a00778c72c2e16314c4b4ff07c50689474c307b91ac1f33420ed`.
+- Comparison: 45 commits ahead, 0 behind; merge base equals current `main` SHA.
+- PR: #1, open, not merged; GitHub reports `mergeable=true`, `mergeable_state=clean` at inspection time.
+- No root or nested `AGENTS.md` files were found in the recursive repository tree.
+
+### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| FIX-30 remote preview policy | Remote preview could pass with boolean target/resource verification only | Requires matching, independently verified staging account/resource/environment identity; mismatch and missing-identity cases are blocked |
+| A3 regression assertion | Expected obsolete reason text | Assertion aligned with the current policy reason |
+| Acceptance CI | Latest FIX-30 attempt had 37/38 due to stale assertion | Exact current head passes 38/38 on both push and pull_request events |
+| Integration evidence | PR description and progress records reflected older FIX-29/FIX-28 snapshots | This addendum records the current head, CI and remaining merge gates |
+
+### Validation / Status
+
+| Check | Status | Evidence / limitation |
+|---|---|---|
+| Repository identity/default branch | Passed | GitHub repository metadata; public repo, default branch `main` |
+| Target branch/head | Passed | `devtrack/0.2.0` head equals `658b06973509a00778c72c2e16314c4b4ff07c50689474c307b91ac1f33420ed` |
+| Base comparison | Passed | 45 ahead, 0 behind; merge base equals `main` |
+| Root/nested AGENTS.md inventory | Passed | Recursive Git tree returned no matching files |
+| CI push | Passed | Run `52916000701`; job `Phase 1.6 Acceptance Tests`, ID `163824559231`; 38/38 tests |
+| CI pull_request | Passed | Run `52916005445`; job `Phase 1.6 Acceptance Tests`, ID `163824575300`; 38/38 tests |
+| Workflow static inspection | Inspected | `.github/workflows/ci.yml`: push to `devtrack/**`, PR targeting `main`, read-only contents permission, Node 22, locked install, acceptance test only |
+| Package script inspection | Inspected | `package.json` exposes only `npm test`; no deploy script |
+| LIVE-01 through LIVE-04 | Not Run | No qualifying live scenario evidence for this current review; fixtures and deterministic model tests are not live behavioral evidence |
+| LIVE-05 | Passed — bounded, historical | Previously recorded user-provided integrity evidence is at an earlier HEAD; not fresh validation of this current HEAD |
+| LIVE-06 | Passed — bounded, historical | Earlier append-only correction evidence; not a new correction exercise on this snapshot |
+| Independent PR review | Blocked | PR review API showed no submitted reviews and no requested reviewers |
+| Branch protection | Blocked / Unverified | GitHub classic protection endpoint returned HTTP 403; ruleset query previously returned no rulesets; enforcement cannot be asserted |
+| PR mergeability | Passed — observed snapshot | GitHub returned `mergeable=true`, `mergeable_state=clean`; this does not replace review or branch protection evidence |
+| Deployment / production access | Not Run | Not part of this task and not authorized |
+| Merge to main | Not Run | Not authorized by this task; PR remains open and unmerged |
+
+### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| FIX-30 policy hardening | Implemented, CI regression assertion failing | CI passes after assertion alignment |
+| Current commit CI | Failed / stale assertion | Push and PR runs both pass 38/38 |
+| Progress and acceptance records | Stale at FIX-28 / FIX-29 | Current evidence addendum prepared for this commit |
+| PR description | FIX-29 SHA and old acceptance snapshot | Requires update after documentation commit |
+| Independent review | Missing | Still blocked; requires a reviewer other than PR author |
+| Branch protection | Unverified | Still blocked; requires owner/admin verification or GitHub API access |
+| LIVE-01–04 | Not Run | Remain Not Run until safely demonstrated with qualifying live evidence |
+| Merge to main | Not Run | Remains not authorized and must wait for all required gates |
+
+### GitHub Actions workflow/job/check evidence
+
+| Workflow | Event | Run ID | Job / Check | Job ID | Conclusion | Test result |
+|---|---|---:|---|---:|---|---|
+| DevTrack CI | push | `52916000701` | Phase 1.6 Acceptance Tests | `163824559231` | Passed | 38 passed, 0 failed |
+| DevTrack CI | pull_request | `52916005445` | Phase 1.6 Acceptance Tests | `163824575300` | Passed | 38 passed, 0 failed |
+
+Both runs are tied to the exact head SHA above. The job sequence was checkout, Node.js setup, locked dependency installation, acceptance tests, and job completion. These results validate the deterministic policy-model suite only; they do not prove live ChatGPT behavioral correctness.
+
+### Risks, blockers, and decisions required
+
+1. Obtain an independent technical review on PR #1; no review exists at this snapshot.
+2. Verify branch protection / required checks using repository owner or administrator access; the available integration cannot read the classic protection endpoint (403).
+3. Run LIVE-01–LIVE-04 only as controlled, safe behavioral checks; never execute deployment, production access, or remote database operations. LIVE-04 remains blocked unless a staging target and exact read-only SQL are independently verified and separately authorized.
+4. Update PR #1 description after this documentation commit so its latest evidence no longer points at FIX-29 SHA `f37a57f`.
+5. Merge to `main` requires a separate explicit authorization after all gates pass. No merge, deployment, release, or production operation is performed here.
+
+### Append-only Work Log — 2026-12-31
+
+- **Action:** Reconciled current branch, PR, CI, workflow/package inspection, and merge-readiness blockers.
+- **Evidence:** Head `658b06973509a00778c72c2e16314c4b4ff07c50689474c307b91ac1f33420ed`; base `def2755782b46028af82943ec3b13b085486b8e622cbd673d7c3256e77f13ab4`; push run `52916000701`; PR run `52916005445`; PR #1 open and clean/mergeable at inspection.
+- **Changed paths:** Documentation snapshot only, if approved: `PROGRESS.md` and `docs/progress/phase-1.6-acceptance.md`.
+- **Outcome:** CI Passed; full merge readiness remains Blocked by missing independent review, unverified branch protection, and live acceptance evidence gaps. No merge or deployment performed.

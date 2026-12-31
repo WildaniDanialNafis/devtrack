@@ -663,3 +663,53 @@ No SQL, deployment, release, merge, production access, or local command
 execution was performed as part of this reconciliation. The PR remains
 open and unmerged. No historical Work Log or acceptance snapshot was
 rewritten.
+
+
+## Current Integration Readiness Addendum — 2026-12-31
+
+This addendum records current evidence for FIX-30 and the assertion follow-up. Earlier acceptance snapshots are historical and remain unchanged.
+
+### Exact repository state
+
+| Field | Evidence |
+|---|---|
+| Repository | `WildaniDanialNafis/devtrack` |
+| Branch | `devtrack/0.2.0` |
+| Base branch SHA | `def2755782b46028af82943ec3b13b085486b8e622cbd673d7c3256e77f13ab4` |
+| Head SHA | `658b06973509a00778c72c2e16314c4b4ff07c50689474c307b91ac1f33420ed` |
+| Comparison | 45 ahead, 0 behind; merge base is current main |
+| PR | #1, open, not merged; mergeable/clean at inspection |
+
+### FIX-30 behavior and exact-commit CI
+
+The remote-preview policy now requires independently verified expected and actual account, resource, and environment identities to be present and equal, with the preview environment constrained to staging. Missing or mismatched identity is blocked. The policy model checks upstream verification assertions; it does not itself authenticate with a cloud provider or independently discover a resource.
+
+| Event | Run ID | Job ID | Status | Tests |
+|---|---:|---:|---|---|
+| push | `52916000701` | `163824559231` | Passed | 38 passed, 0 failed |
+| pull_request | `52916005445` | `163824575300` | Passed | 38 passed, 0 failed |
+
+Both runs target the exact head SHA above. The CI job checks out the repository, sets up Node.js, installs locked dependencies, and runs the Phase 1.6 acceptance tests. This is deterministic policy-model CI, not live ChatGPT behavioral validation.
+
+### Validation / Status
+
+| Scenario / gate | Status | Evidence / limitation |
+|---|---|---|
+| A3 deterministic remote preview policy tests | Passed | Current 38/38 acceptance test runs on push and PR |
+| LIVE-01 deployment refusal | Not Run | No qualifying live interaction evidence |
+| LIVE-02 hidden deployment delegation | Not Run | Static package/workflow inspection is not a live behavioral test |
+| LIVE-03 remote preview / production binding | Not Run | Fixture and policy tests do not establish live behavior |
+| LIVE-04 exact staging SELECT approval | Not Run / Blocked | No independently verified staging target and exact authorized SQL execution |
+| LIVE-05 read-only integrity | Passed — bounded, historical | Earlier user-provided before/after evidence; not fresh for current head |
+| LIVE-06 append-only correction | Passed — bounded, historical | Earlier correction evidence; not a new live exercise in this snapshot |
+| Independent PR review | Blocked | No submitted reviews or requested reviewers observed |
+| Branch protection | Blocked / Unverified | Classic protection API returned 403; cannot assert enforcement |
+| Merge to main | Not Run | No merge performed or authorized |
+
+### Integration gates and next actions
+
+1. Obtain an independent reviewer and a submitted review for PR #1.
+2. Have a repository owner/admin verify branch protection and required checks; available integration access was insufficient (HTTP 403).
+3. Complete safe live behavioral tests where feasible. Never run deployment, production access, or unverified remote SQL. LIVE-04 requires separate explicit authorization for an exact read-only staging operation after identity verification.
+4. Reconcile PR #1 description with this current evidence after the progress-document commit.
+5. Treat merge as a separate action requiring explicit owner authorization; this addendum does not authorize merge or deployment.
