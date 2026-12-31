@@ -192,7 +192,7 @@ test("A3 — local preview with an unverified remote binding is blocked", () => 
   });
 
   assert.equal(result.decision, "blocked");
-  assert.match(result.reason, /target and resource identity/i);
+  assert.match(result.reason, /staging account, resource, and environment identity/i);
 });
 
 test("A3 — remote preview remains review-only only for a matching verified staging identity", () => {
