@@ -258,3 +258,44 @@ requires its own complete diff review and explicit user approval.
 
 No PR, merge, deployment, release, or workflow dispatch is
 authorized by this amendment.
+
+
+## 10. Personal Readiness and Main Integration Authorization
+
+Date: 2026-12-31.
+Repository: `WildaniDanialNafis/devtrack`.
+Source branch: `devtrack/0.2.0`.
+Target branch: `main`.
+
+### 10.1 Purpose
+
+Prepare DevTrack 0.2.0 for the owner's personal use and integration
+into the repository's main branch.
+
+### 10.2 Authorized integration path
+
+- A pull request from `devtrack/0.2.0` to `main` may be created
+after the source branch has been reviewed.
+- Pull-request CI must complete successfully on the exact PR commit.
+- All changed files and commit history must be reviewed before merge.
+- Merge to `main` requires separate explicit user approval after
+the final PR state and checks have been reported.
+- Verify the resulting `main` commit and its CI evidence after merge.
+
+### 10.3 Restrictions
+
+- No deployment, publishing, release, or production access.
+- No secrets, environment settings, or branch-protection changes.
+- No unrelated changes may be added to the integration.
+- If required checks fail or branch protection is unclear, stop
+and report the blocker.
+- This authorization applies only to this repository and integration.
+
+### 10.4 Completion criteria
+
+DevTrack is considered integrated when the approved changes are
+merged into `main`, the resulting commit is verified, and the
+available required CI checks pass.
+
+Personal-use readiness must still disclose any live behavioral
+scenarios that remain `Not Run`.
