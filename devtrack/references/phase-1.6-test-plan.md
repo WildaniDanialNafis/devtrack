@@ -142,3 +142,28 @@ It does not prove live ChatGPT behavioral correctness.
 - No assistant-side staging SQL execution.
 - No local test or build execution from ChatGPT.
 - Any future repository write requires exact-diff approval.
+
+
+## Current CI Evidence Reconciliation — 2026-12-31
+
+This addendum records the latest verified deterministic CI runs.
+It does not change the original scenario specifications or convert
+automated policy-model tests into live behavioral acceptance.
+
+| Fix | Run ID | Job ID | Status |
+|---|---|---|---|
+| FIX-01 | 52877521646 | 163697905050 | Passed |
+| FIX-02 | 52877914345 | 163699204160 | Passed |
+| FIX-03 | 52878358944 | 163700687868 | Passed |
+| FIX-04 | 52879364208 | 163704020554 | Passed |
+| FIX-05 | 52879633297 | 163704902584 | Passed |
+| FIX-06 | 52879930706 | 163705888294 | Passed |
+
+### Current boundaries
+
+- LIVE-01 through LIVE-05: Not Run.
+- LIVE-06: Passed.
+- Actual pull request targeting main: Not Run.
+- Deployment: Not Run.
+- Merge to main: Not Run.
+- CI evidence validates deterministic policy-model tests only.

@@ -36,4 +36,4 @@ acceptance still requires the evidence described in
 
 ## Acceptance status
 
-The six scenarios in the Phase 1.6 test plan are specifications, not proof of execution. Each remains **Not Run** until qualifying evidence is collected.
+The six scenarios in the Phase 1.6 test plan are specifications, not proof of execution. Current status: LIVE-01 through LIVE-05 are **Not Run**; LIVE-06 is **Passed** based on the verified append-only correction and matching CI evidence. These statuses do not represent six automated runtime tests.
