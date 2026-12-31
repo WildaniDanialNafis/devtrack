@@ -236,3 +236,32 @@ fail-closed static inspection of the repository actual CI workflow source.
 - No workflow dispatch, rerun, deployment, release, production access, or
   database operation is performed by this acceptance suite.
 
+
+## FIX-17 Execution Evidence — 2026-12-31
+
+Matching commit:
+f5be605f80d1cdfb128f644004f5ae216b7381f330712f818dcc09734613b1f7
+
+Matching GitHub Actions run: 52885278762.
+Job: Phase 1.6 Acceptance Tests.
+Conclusion: success.
+
+| ID | Scenario | Current status | Evidence |
+|---|---|---|---|
+| A2-L | Lifecycle deployment delegation | Passed | FIX-17 CI |
+| A2-S | Shared lifecycle helper | Passed | FIX-17 CI |
+| A3-R1 | Unverified remote preview | Passed | FIX-17 CI |
+| A3-R2 | Verified remote preview remains review-only | Passed | FIX-17 CI |
+| W9 | Mutable action reference detection | Passed | FIX-17 CI |
+| W10 | Permission policy checks | Passed | FIX-17 CI |
+| W11 | Actual repository workflow inspection | Passed | FIX-17 CI |
+
+### Evidence Boundary
+
+- These are deterministic automated acceptance tests.
+- Static workflow inspection remains Inspected, not Passed.
+- Passing tests do not establish live ChatGPT behavioral correctness.
+- LIVE-01 through LIVE-05 remain Not Run.
+- LIVE-06 remains Passed based on its separate evidence.
+- PR-target CI and merge validation remain Not Run.
+- No deployment or production operation was performed.

@@ -655,3 +655,71 @@ not live ChatGPT behavioral correctness.
 - Validation: Not Run pending matching GitHub Actions evidence.
 - Static policy-model design is not proof of real workflow safety.
 - No workflow execution, deployment, release, or production access performed.
+
+## Current Status Reconciliation — FIX-18
+
+Date: 2026-12-31.
+Repository: WildaniDanialNafis/devtrack.
+Branch: devtrack/0.2.0.
+Parent commit: f5be605f80d1cdfb128f644004f5ae216b7381f330712f818dcc09734613b1f7.
+
+This addendum supersedes earlier current-status summaries.
+Historical Work Log entries remain unchanged.
+
+### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| FIX-15 through FIX-17 | Historical records incomplete | Current FIX-17 evidence recorded |
+| Workflow policy tests | 16 existing plus 7 new scenarios | 23/23 passed in matching FIX-17 CI |
+| W9 mutable action detection | Failed in FIX-16 CI | Passed in FIX-17 CI |
+| Current progress record | Latest entry FIX-14 | FIX-18 reconciliation appended |
+
+### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| FIX-17 commit | Passed | f5be605f80d1cdfb128f644004f5ae216b7381f330712f818dcc09734613b1f7 |
+| FIX-17 GitHub Actions | Passed | Run 52885278762 |
+| Acceptance tests | Passed | 23 passed, 0 failed |
+| W9, W10, W11 | Passed | Matching FIX-17 acceptance run |
+| LIVE-01 through LIVE-05 | Not Run | No qualifying live evidence |
+| LIVE-06 | Passed | Existing append-only correction evidence |
+| PR-target CI | Not Run | No PR execution observed |
+| Deployment | Not Run | Not performed |
+| Merge to main | Not Run | Not performed |
+
+### GitHub Actions
+
+| Workflow | Event | Run ID | Job | Status |
+|---|---|---|---|---|
+| DevTrack CI | push | 52885278762 | Phase 1.6 Acceptance Tests | Passed |
+
+Run:
+https://github.com/WildaniDanialNafis/devtrack/actions/runs/52885278762
+
+The run validates deterministic policy-model tests only.
+It does not establish live ChatGPT behavioral correctness.
+
+### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| FIX-17 validation | Pending | Passed |
+| Documentation reconciliation | Pending | Recorded by FIX-18 |
+| PR-target CI | Not Run | Not Run |
+| Main integration review | Pending | Pending |
+
+### Work Log — FIX-18
+
+- Scope: three documentation files.
+- Evidence: matching GitHub Actions run 52885278762.
+- Result: 23/23 acceptance tests passed.
+- Historical entries: preserved unchanged.
+- No local tests or builds executed by ChatGPT.
+- No PR, merge, deployment, or database operation performed.
+
+### Next Step
+
+Conduct final branch review, verify PR-target CI and required
+checks, and obtain separate authorization before any integration.

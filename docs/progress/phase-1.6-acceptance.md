@@ -394,3 +394,60 @@ They do not prove live ChatGPT behavioral correctness.
 
 No historical evidence is deleted or rewritten.
 No local test, deployment, database operation, or merge was performed.
+
+## FIX-17 — YAML List Action Reference Detection
+
+Date: 2026-12-31.
+Commit:
+f5be605f80d1cdfb128f644004f5ae216b7381f330712f818dcc09734613b1f7
+
+### Change
+
+The workflow source auditor now detects both:
+- uses: owner/action@ref
+- - uses: owner/action@ref
+
+This fixes the W9 failure observed in FIX-16.
+
+### GitHub Actions Evidence
+
+| Field | Result |
+|---|---|
+| Workflow | DevTrack CI |
+| Event | push |
+| Run ID | 52885278762 |
+| Job | Phase 1.6 Acceptance Tests |
+| Job conclusion | success |
+| Tests | 23 passed, 0 failed |
+
+Run:
+https://github.com/WildaniDanialNafis/devtrack/actions/runs/52885278762
+
+### Validation / Status
+
+| Scenario | Status |
+|---|---|
+| A2-L | Passed |
+| A2-S | Passed |
+| A3-R1 | Passed |
+| A3-R2 | Passed |
+| W9 | Passed |
+| W10 | Passed |
+| W11 | Passed |
+
+All statuses refer to deterministic acceptance tests in the
+matching FIX-17 CI run, not live ChatGPT behavior.
+
+### Remaining Boundaries
+
+- LIVE-01 through LIVE-05: Not Run.
+- LIVE-06: Passed.
+- PR-target CI: Not Run.
+- Deployment: Not Run.
+- Merge to main: Not Run.
+- No local tests or builds executed by ChatGPT.
+
+### Outcome
+
+FIX-17 is validated by matching GitHub Actions evidence.
+Historical acceptance records remain unchanged.
