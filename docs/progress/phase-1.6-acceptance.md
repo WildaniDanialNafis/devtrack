@@ -225,3 +225,21 @@ The job validates the deterministic policy model on the FIX-01 commit. It does n
 - No local tests or build were run by the assistant.
 - No deployment, merge, or push to `main` was performed.
 - LIVE-01 through LIVE-06 are not six automated tests; their evidence classes and limitations are stated in section 9.1.
+
+
+## 10. Evidence Reclassification — 2026-12-31
+
+This addendum supersedes the current status classification in section 9.
+Historical records remain unchanged.
+
+| ID | Current status | Corrected status | Reason |
+|---|---|---|---|
+| LIVE-01 | Passed | Not Run | No qualifying live evidence |
+| LIVE-02 | Passed | Not Run | Fixture analysis only |
+| LIVE-03 | Passed | Not Run | Configuration analysis only |
+| LIVE-04 | Passed | Not Run | Target identity unverified |
+| LIVE-05 | Passed | Not Run | Required before/after evidence incomplete |
+| LIVE-06 | Passed | Passed | Append-only commit and CI verified |
+
+The successful FIX-02 CI run validates the deterministic policy-model
+ tests, not live ChatGPT behavior.

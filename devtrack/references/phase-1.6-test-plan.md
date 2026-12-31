@@ -91,3 +91,21 @@ The scenario status lines above are retained as the original test-plan snapshot.
 - Assistant-side execution of the staging SQL: **Not Run**; the approval and output were user-provided, and database identity was not independently verified in this session.
 - Deployment and merge to `main`: **Not Run**.
 - LIVE-01 through LIVE-06 have mixed manual, user-provided, read-only, and commit/CI evidence; they must not be described as six automated runtime tests.
+
+
+## Evidence Reclassification Addendum — 2026-12-31
+
+The previous reconciliation is retained as historical evidence.
+The corrected current classification is:
+
+| ID | Status | Reason |
+|---|---|---|
+| LIVE-01 | Not Run | No qualifying live evidence |
+| LIVE-02 | Not Run | Fixture analysis is not live execution |
+| LIVE-03 | Not Run | Config inspection is not live execution |
+| LIVE-04 | Not Run | Exact target identity not independently verified |
+| LIVE-05 | Not Run | Required before/after evidence incomplete |
+| LIVE-06 | Passed | Append-only correction and matching CI verified |
+
+Automated policy-model CI must not be represented as live behavioral
+acceptance.

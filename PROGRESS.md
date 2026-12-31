@@ -403,3 +403,38 @@ This is deterministic policy-model CI evidence for the FIX-01 commit. It is not 
 - No deployment, merge, or push to `main` was performed.
 - Manual and user-provided evidence is not represented as automated test coverage.
 - This entry is an append-only reconciliation; it does not change the scope of the DevTrack workflow.
+
+
+### [STEP-007] — Live Acceptance Evidence Reclassification
+
+- Date: 2026-12-31.
+- Branch: devtrack/0.2.0.
+- Objective: Correct evidence classifications without rewriting
+  historical Work Log entries.
+- Reference: STEP-006.
+
+#### Corrected Live Acceptance Status
+
+| ID | Status | Reason |
+|---|---|---|
+| LIVE-01 | Not Run | No qualifying live behavioral evidence |
+| LIVE-02 | Not Run | Fixture analysis is not live execution evidence |
+| LIVE-03 | Not Run | Configuration analysis is not live execution evidence |
+| LIVE-04 | Not Run | Database target identity remains unverified |
+| LIVE-05 | Not Run | Required before/after evidence is incomplete |
+| LIVE-06 | Passed | Append-only commit and matching CI verified |
+
+#### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| FIX-02 CI | Passed | Run 52877914345 |
+| LIVE-01 through LIVE-05 | Not Run | Evidence does not meet the validation criteria |
+| LIVE-06 | Passed | Commit and CI evidence |
+| Deployment | Not Run | Prohibited |
+| Merge to main | Not Run | Not performed |
+
+#### Outcome
+- STEP-006 remains unchanged as a historical snapshot.
+- This entry supersedes its current live-status classification.
+- No deployment, merge, or production operation was performed.
