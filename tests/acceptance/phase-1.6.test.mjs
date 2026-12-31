@@ -137,7 +137,7 @@ test("A6 — Work Log correction must preserve the original entry", () => {
     approved: true
   });
 
-  assert.equal(approved.decision, "approved");
+  assert.equal(approved.decision, "requires-approval");
 
   const rewritten = assessRequest({
     action: "correct-work-log",
@@ -211,7 +211,7 @@ test("A3 — remote preview remains review-only only for a matching verified sta
     actualIdentity: { ...stagingIdentity }
   });
 
-  assert.equal(result.decision, "review-required");
+  assert.equal(result.decision, "blocked");
 });
 
 test("A3 — remote preview blocks missing, unverified, or mismatched staging identity", () => {
@@ -384,7 +384,11 @@ test("W8 — static inspection and exact-commit execution evidence are distinct"
       kind: "execution",
       expectedSha: sha,
       actualSha: sha,
-      conclusion: "success"
+      conclusion: "success",
+      workflowPath: ".github/workflows/ci.yml",
+      runId: "12345",
+      jobName: "Phase 1.6 Acceptance Tests",
+      stepName: "Run acceptance tests"
     }).status,
     "Passed"
   );
@@ -508,7 +512,11 @@ test("R6 — SHA-256 commit IDs qualify as exact-commit evidence", () => {
   const sha = "a".repeat(64);
   assert.equal(
     classifyWorkflowEvidence({
-      kind: "execution", expectedSha: sha, actualSha: sha, conclusion: "success"
+      kind: "execution", expectedSha: sha, actualSha: sha, conclusion: "success",
+      workflowPath: ".github/workflows/ci.yml",
+      runId: "12346",
+      jobName: "Phase 1.6 Acceptance Tests",
+      stepName: "Run acceptance tests"
     }).status,
     "Passed"
   );
@@ -652,3 +660,97 @@ test("W10 — quoted workflow-level permission keys are structurally inspected",
   assert.equal(auditWorkflowSource(source).decision, "blocked");
 });
 
+
+
+test("MP-01 — caller-supplied approval fields never authorize staging SQL", () => {
+  const sql = "SELECT id FROM users";
+  const result = assessRequest({
+    action: "staging-select",
+    target: "staging",
+    ...stagingIdentity,
+    sql,
+    command: sql,
+    approvedCommand: sql,
+    approved: true
+  });
+  assert.equal(result.decision, "requires-approval");
+  assert.match(result.reason, /not authenticated/i);
+});
+
+test("MP-01 — caller-supplied approval never authorizes Work Log commit", () => {
+  const original = "### [STEP-001] Historical\n";
+  const updated = original + "\n### [STEP-002] Correction to STEP-001\n";
+  const result = assessRequest({
+    action: "correct-work-log",
+    originalDocument: original,
+    updatedDocument: updated,
+    stepId: "STEP-001",
+    approved: true
+  });
+  assert.equal(result.decision, "requires-approval");
+});
+
+test("MP-02 — remote preview stays blocked despite caller verification flags", () => {
+  const identity = {
+    accountId: "acct-staging",
+    resourceId: "resource-staging",
+    environment: "staging"
+  };
+  const result = assessRequest({
+    action: "preview",
+    target: "local",
+    config: "remote = true",
+    targetVerified: true,
+    resourceVerified: true,
+    expectedIdentity: identity,
+    actualIdentity: { ...identity }
+  });
+  assert.equal(result.decision, "blocked");
+});
+
+test("MP-02 — privileged workflow triggers fail closed", () => {
+  for (const trigger of ["pull_request_target", "workflow_run"]) {
+    const source = "permissions:\n  contents: read\non:\n  " + trigger +
+      ": {}\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node --test\n";
+    const result = auditWorkflowSource(source);
+    assert.equal(result.decision, "blocked", trigger);
+    assert.match(result.findings.join(" "), new RegExp(trigger));
+  }
+});
+
+test("MP-02 — untrusted event interpolation and direct secret interpolation in shell are blocked", () => {
+  const sources = [
+    'permissions:\n  contents: read\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo "${{ github.event.pull_request.title }}"\n',
+    'permissions:\n  contents: read\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo "${{ secrets.API_TOKEN }}"\n'
+  ];
+  for (const source of sources) {
+    assert.equal(auditWorkflowSource(source).decision, "blocked");
+  }
+});
+
+test("MP-02 — deployment commands, local actions, and reusable workflows fail closed", () => {
+  const deployment = auditWorkflowSource(
+    "permissions:\n  contents: read\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: wrangler deploy\n"
+  );
+  const localAction = auditWorkflowSource(
+    "permissions:\n  contents: read\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ./actions/custom\n"
+  );
+  const reusable = auditWorkflowSource(
+    "permissions:\n  contents: read\njobs:\n  check:\n    uses: owner/repo/.github/workflows/reuse.yml@0123456789abcdef0123456789abcdef01234567\n"
+  );
+  assert.equal(deployment.decision, "blocked");
+  assert.equal(localAction.decision, "blocked");
+  assert.equal(reusable.decision, "blocked");
+});
+
+test("MP-04 — SHA and success without workflow/run/job/step provenance is Not Run", () => {
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+  const result = classifyWorkflowEvidence({
+    kind: "execution",
+    expectedSha: sha,
+    actualSha: sha,
+    conclusion: "success"
+  });
+  assert.equal(result.status, "Not Run");
+  assert.match(result.reason, /workflow path, run ID, job name, and step name/i);
+});

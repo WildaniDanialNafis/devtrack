@@ -1720,3 +1720,14 @@ This CI validates deterministic policy-model tests only, not live ChatGPT behavi
 - Evidence: branch head `2c58d3f7a5e19b3a3985115ecf224430bee10b116bae5efa21d6f69e06a47674`; baseline workflow and source files inspected through GitHub; Node.js 22 and YAML 2.9.1 behavior checked through Context7.
 - Changed paths proposed: `tests/acceptance/policy-model.mjs`, `tests/acceptance/phase-1.6.test.mjs`, `.github/workflows/ci.yml`, `PROGRESS.md`, `docs/progress/DEVTRACK-0.3.0-MAJOR-HARDENING.md`, `docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md`.
 - Outcome: Proposed content prepared for review only. No commit, branch ref update, PR, workflow execution, merge, deployment, or production operation.
+
+
+## DEVTRACK 0.3.0 MAJOR HARDENING — CI FAILURE AND CORRECTION RECORD
+
+- **Commit tested:** `affd322a9fb06eb072401b6befdda3d3e288fc2ed342b60651f31efc87abd2de`
+- **Workflow run:** [52942540275](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52942540275)
+- **Result:** Failed; 34 passed, 4 failed, 0 skipped out of 38 tests.
+- **Failures observed:** A6 still expected the old `approved` state; remote-preview fixture expected `review-required` instead of the new blocked state; W8 and R6 evidence fixtures omitted workflow/run/job/step provenance.
+- **Coverage output:** 91.86% lines, 82.49% branches, 100.00% functions across the test files and policy model in this run. This is an observed report, not a coverage threshold.
+- **Correction plan:** update the four stale expectations/fixtures and add explicit MP-01/MP-02/MP-04 regression tests. These corrections are proposed separately and are not yet committed.
+- **Status:** CI failure is preserved as historical evidence; no attempt is made to relabel it as Passed. The corrective tree requires its own review and approval.
