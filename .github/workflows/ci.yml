@@ -6,7 +6,7 @@ on:
       - "devtrack/**"
   pull_request:
     branches:
-      - "devtrack/**"
+      - "main"
 
 permissions:
   contents: read
