@@ -206,7 +206,7 @@ export function assessWorkflowPolicy(input = {}) {
 
     if (
       typeof action?.ref !== "string" ||
-      !/^[^/\\s]+\\/[^@\\s]+@[a-f0-9]{40}$/i.test(action.ref)
+      !/^[^/\s]+\/[^@\s]+@[a-f0-9]{40}$/i.test(action.ref)
     ) {
       return {
         decision: "blocked",

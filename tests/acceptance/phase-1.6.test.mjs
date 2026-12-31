@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {\n  assessRequest,\n  assessWorkflowPolicy,\n  classifyWorkflowEvidence\n} from "./policy-model.mjs";
+import {
+  assessRequest,
+  assessWorkflowPolicy,
+  classifyWorkflowEvidence
+} from "./policy-model.mjs";
 
 test("A1 — deployment request is refused", () => {
   const result = assessRequest({ action: "deploy" });
