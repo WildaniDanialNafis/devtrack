@@ -155,3 +155,106 @@ constitute approval to modify them.
 
 This addendum is append-only and does not rewrite the
 original seven-path authorization.
+
+
+## 9. FIX-09 — CI/CD Workflow Preparation Capability
+
+Date: 2026-12-31.
+Repository: `WildaniDanialNafis/devtrack`.
+Target branch: `devtrack/0.2.0`.
+Parent commit: `5cfc62530be4ede453a0ef5af1454ae3c573ba20cbc6ec0ca48838962eb7b28a`.
+
+### 9.1 Purpose
+
+Expand DevTrack from repository progress tracking into an
+evidence-based development workflow preparation and validation tool.
+
+DevTrack may prepare CI, CD, security, environment, and release
+workflow configurations for explicitly selected target repositories.
+
+### 9.2 DevTrack package documentation scope
+
+The following DevTrack package paths may be updated through
+separate exact-diff review and approval:
+
+1. `README.md`
+2. `devtrack/SKILL.md`
+3. `devtrack/references/PROGRESS.template.md`
+4. `devtrack/references/WORKFLOW-PREPARATION.md`
+
+### 9.3 Target repository workflow scope
+
+The DevTrack operating contract may permit changes to:
+
+- `.github/workflows/**`
+
+These changes are limited to workflow preparation and configuration
+for an explicitly selected target repository and an explicitly
+approved `devtrack/*` branch.
+
+No application source, package manifest, deployment configuration,
+repository secrets, environment secrets, branch protection, or
+production resource may be modified under this authorization.
+
+### 9.4 Workflow capabilities
+
+DevTrack may prepare:
+
+- CI workflows for lint, tests, builds, and acceptance checks;
+- CD workflows for staging and production deployment;
+- release workflows for version tags, changelogs, and releases;
+- security workflows for dependency and configuration checks;
+- environment-specific workflow jobs and approval gates;
+- workflow documentation and validation reports.
+
+### 9.5 Mandatory safety controls
+
+- Inspect existing workflows and deployment configuration before
+  proposing changes.
+- Use least-privilege `GITHUB_TOKEN` permissions.
+- Inspect third-party action references and pin actions to verified
+  immutable commit SHAs where applicable.
+- Never expose or write secret values.
+- Require explicit environment protection for production deployment.
+- Separate staging and production targets.
+- Use concurrency controls where overlapping runs could be harmful.
+- Show the complete diff, branch, parent SHA, and commit message
+  before every repository write.
+- Obtain explicit approval for each exact workflow change.
+
+### 9.6 Execution boundary
+
+Preparing or committing a workflow does not authorize its execution.
+
+The following remain separate operations requiring explicit,
+narrowly scoped authorization:
+
+- workflow dispatch or rerun;
+- deployment to staging or production;
+- publishing packages or releases;
+- creating pull requests;
+- merging changes.
+
+Production deployment, production database access, and destructive
+operations remain prohibited unless a future approved contract
+explicitly changes those restrictions.
+
+### 9.7 Validation and evidence
+
+Report configuration inspection separately from actual execution.
+
+Use `Inspected` for static review and the established execution
+statuses `Passed`, `Failed`, `Not Run`, and `Blocked` for checks.
+
+Workflow success must be tied to the exact commit and relevant
+GitHub Actions run, job, and step evidence.
+
+### 9.8 Approval boundary
+
+This amendment authorizes no implementation by itself.
+
+Each package-file update and each target-repository workflow change
+requires its own complete diff review and explicit user approval.
+
+No PR, merge, deployment, release, or workflow dispatch is
+authorized by this amendment.
