@@ -317,3 +317,30 @@ suite on the exact PR head. It does not prove live ChatGPT
 behavior or independently establish branch protection.
 
 The PR remains open. No merge or deployment is recorded here.
+
+## Latest Exact-Commit CI Evidence — 2026-12-31
+
+This append-only addendum supersedes earlier CI run references
+for the current branch HEAD. Historical evidence remains unchanged.
+
+Repository: WildaniDanialNafis/devtrack.
+Branch: devtrack/0.2.0.
+Commit:
+af119d954d7463419aa530f0726c0e94e922941067742198a3270174eef316b4.
+
+| Event | Run ID | Job | Job ID | Status |
+|---|---|---|---|---|
+| push | 52890682087 | Phase 1.6 Acceptance Tests | 163741644158 | Passed |
+| pull_request | 52890689360 | Phase 1.6 Acceptance Tests | 163741670300 | Passed |
+
+### Evidence boundary
+
+- Both runs are tied to the exact commit listed above.
+- The deterministic acceptance job passed in both runs.
+- This does not prove live ChatGPT behavioral correctness.
+- LIVE-01 through LIVE-05 remain Not Run.
+- LIVE-06 remains Passed.
+- Independent PR review remains Not Run.
+- Branch protection verification remains Blocked.
+- No merge or deployment is recorded.
+

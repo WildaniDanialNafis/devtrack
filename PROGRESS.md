@@ -871,3 +871,61 @@ https://github.com/WildaniDanialNafis/devtrack/actions/runs/52890248012
 - LIVE-06 remains Passed.
 - No merge, deployment, release, or production operation was performed.
 - Historical progress entries remain unchanged.
+
+## FIX-21 — Latest PR and Push CI Evidence Reconciliation
+
+Date: 2026-12-31.
+Repository: WildaniDanialNafis/devtrack.
+Branch: devtrack/0.2.0.
+Commit: af119d954d7463419aa530f0726c0e94e922941067742198a3270174eef316b4.
+Parent: 7a7bbc054facb803305e503313d07b81156e40af2ee2b07ccb7199cfd15e7ed8.
+
+### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| Push CI evidence | Earlier run recorded | Latest exact-commit run Passed |
+| PR-target CI evidence | Earlier run recorded | Latest exact-commit run Passed |
+| Live behavioral acceptance | LIVE-01 through LIVE-05 Not Run | Remain Not Run |
+| LIVE-06 | Passed | Passed |
+
+### Validation / Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Current branch HEAD | Passed | af119d954d7463419aa530f0726c0e94e922941067742198a3270174eef316b4 |
+| Push CI | Passed | Run 52890682087 |
+| Push CI acceptance job | Passed | Job 163741644158 |
+| PR-target CI | Passed | Run 52890689360 |
+| PR acceptance job | Passed | Job 163741670300 |
+| Independent PR review | Not Run | No independent review submission |
+| Branch protection verification | Blocked | GitHub API returned HTTP 403 |
+| LIVE-01 through LIVE-05 | Not Run | No qualifying live evidence |
+| LIVE-06 | Passed | Existing append-only evidence |
+| Merge to main | Not Run | No merge performed |
+| Deployment | Not Run | Not authorized |
+
+### GitHub Actions Evidence
+
+| Workflow | Event | Run ID | Job | Job ID | Status |
+|---|---|---|---|---|---|
+| DevTrack CI | push | 52890682087 | Phase 1.6 Acceptance Tests | 163741644158 | Passed |
+| DevTrack CI | pull_request | 52890689360 | Phase 1.6 Acceptance Tests | 163741670300 | Passed |
+
+### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| Exact-commit push CI | Earlier evidence | Latest run Passed |
+| Exact-commit PR CI | Earlier evidence | Latest run Passed |
+| Independent review | Not Run | Not Run |
+| Branch protection verification | Blocked | Blocked |
+| Merge to main | Not Run | Not Run |
+
+### Outcome and Limitations
+
+- Earlier FIX-20 evidence remains unchanged as a historical snapshot.
+- Both latest CI runs succeeded on the current branch HEAD.
+- CI validates the deterministic acceptance suite, not live ChatGPT behavior.
+- No local tests, merge, deployment, or production operation was performed.
+
