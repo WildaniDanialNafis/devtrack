@@ -362,3 +362,34 @@ WildaniDanialNafis/devtrack repository.
 
 The historical isolated-repository instructions above are superseded
 by this single-repository strategy.
+
+## FIX-26 — Exact SQL Approval Binding — 2026-12-31
+
+Scope: close the staging SELECT approval gap in the deterministic
+policy model.
+
+The approval gate now requires:
+- command is a non-empty string;
+- approvedCommand is a non-empty string;
+- command.trim() exactly matches the validated SQL;
+- approvedCommand exactly matches command.
+
+Regression coverage rejects missing, empty, mismatched, and
+non-string approval values, including cases where command and
+approvedCommand are both undefined.
+
+| Check | Evidence | Status |
+|---|---|---|
+| Policy guard updated | Commit 9d90d20 | Passed |
+| A4 regression cases added | Commit 9d90d20 | Passed |
+| PR acceptance job | Run 52899173751, job 163769497850 | Passed |
+| Push acceptance job | Run 52899168955, job 163769481567 | Passed |
+
+### Evidence boundary
+
+- CI validates deterministic policy-model behavior only.
+- No local tests were run from ChatGPT.
+- No SQL was executed against staging or production.
+- LIVE-01 through LIVE-05 remain Not Run.
+- LIVE-06 remains Passed based on its separate evidence.
+- No merge, deployment, or release was performed.
