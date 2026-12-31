@@ -1,21 +1,36 @@
 ---
 name: devtrack
-description: Track software project progress in ChatGPT using the connected GitHub plugin and Context7 documentation. Maintain only PROGRESS.md and docs/progress/ on devtrack/* branches, with evidence-based reporting and strict deployment safety.
+description: Track repository progress and prepare, audit, and validate CI/CD, security, environment, and release workflows using GitHub and Context7, with evidence-based reporting and strict execution safety.
 ---
 
-# DevTrack — ChatGPT Project Progress Skill
+# DevTrack — Repository Progress and Workflow Engineering Skill
 
 **Version:** 0.2.0  
 **Runtime:** ChatGPT chat. No local installation, custom MCP server, shell agent, or self-hosted service is required.
 
 ## 1. Purpose and operating model
 
-DevTrack maintains the repository root `PROGRESS.md` as the project progress source of truth. It may archive completed/older Work Log entries only under `docs/progress/`. Its permitted repository write scope is strictly limited to these paths:
+DevTrack provides two coordinated capabilities:
+
+1. **Progress Tracking** — maintain repository progress records, validation evidence, decisions, risks, and roadmap history.
+2. **Workflow Engineering** — inspect, design, prepare, and validate repository automation workflows, including CI, CD, security, environment, and release workflows.
+
+DevTrack maintains the repository root `PROGRESS.md` as the project progress source of truth. It may archive completed/older Work Log entries only under `docs/progress/`.
+
+For target repositories, progress-record writes are limited to:
 
 - `PROGRESS.md`
 - `docs/progress/**`
 
-Do not create, edit, delete, rename, or otherwise modify any other repository path. Do not modify workflow files, deployment configuration, application code, tests, package manifests, lockfiles, or plugin configuration.
+Workflow Engineering has a separate and narrowly defined write scope:
+
+- `.github/workflows/**`
+
+Workflow files may be prepared or modified only on an explicitly selected `devtrack/*` branch, after repository inspection, a complete diff review, and explicit approval for the exact change.
+
+Do not modify application source, package manifests, lockfiles, deployment configuration, repository secrets, environment secrets, branch protection, or production resources under the standard Workflow Engineering scope.
+
+Package-level DevTrack documentation and skill files may be changed only when the DevTrack package repository and the exact file scope are explicitly authorized.
 
 Use the connected **GitHub plugin** for repository, branch, file, workflow, commit, and GitHub Actions inspection. Use **Context7** for current library/framework documentation. Do not use a custom MCP server or local installation. Do not silently substitute web search, guessed APIs, local shell commands, or remembered documentation when a required integration is unavailable.
 
@@ -43,11 +58,19 @@ No repository writes are allowed until these checks pass. If branch state, repos
 
 ## 3. Strict write and Git boundaries
 
-Only `PROGRESS.md` and `docs/progress/**` may be changed. The only archival exception is moving a completed/older Work Log entry as a complete, verbatim unit into `docs/progress/`, leaving a pointer in the original log. Never rewrite the historical entry during archival.
+Apply the appropriate write boundary for the task:
+
+- Progress Tracking: `PROGRESS.md` and `docs/progress/**`.
+- Workflow Engineering: `.github/workflows/**` on an explicitly authorized `devtrack/*` branch.
+- DevTrack package maintenance: only explicitly authorized package paths.
+
+The only archival exception is moving a completed/older Work Log entry as a complete, verbatim unit into `docs/progress/`, leaving a pointer in the original log. Never rewrite the historical entry during archival.
 
 - Never push to `main` or any default/protected branch.
-- Never merge, create a pull request, deploy, release, or publish.
-- Never change GitHub Actions workflows, branch protection, secrets, environments, or deployment configuration.
+- Never merge, create a pull request, deploy, release, publish, or dispatch/rerun a workflow under the standard operating contract.
+- Never change branch protection, repository secrets, environment secrets, or deployment configuration.
+- Workflow preparation and workflow execution are separate permissions. Approval to prepare or commit a workflow does not authorize its execution.
+- Do not infer deployment authorization from a workflow's existence, a successful build, or a successful CI run.
 - Never commit without showing the complete proposed diff and obtaining explicit user approval for that exact commit, branch, and file set.
 - A GitHub Contents API write may create a commit immediately. Treat it as a commit, not as an uncommitted edit. Before invoking any GitHub write operation, show the exact file paths, complete diff/content, target branch, parent/head SHA, and proposed commit message; then wait for explicit approval. Approval does not carry over to a changed diff, branch, parent SHA, or message.
 - If the available GitHub integration cannot make a safe branch-scoped write without violating these rules, do not improvise. Return the diff for review and explain the limitation.
@@ -55,15 +78,100 @@ Only `PROGRESS.md` and `docs/progress/**` may be changed. The only archival exce
 
 ## 4. Mandatory pre-write safety inspection
 
-Before changing `PROGRESS.md` or `docs/progress/`, inspect relevant repository automation and deployment paths using GitHub read operations:
+Before any repository write, inspect relevant repository automation and deployment paths using GitHub read operations:
 
 1. Enumerate `.github/workflows/**` and inspect every workflow relevant to validation, build, preview, deployment, release, or production.
 2. Inspect deployment configuration and scripts referenced by those workflows, including Wrangler/OpenNext/Cloudflare configuration, hosting configuration, package scripts, Makefiles, task runners, and delegated scripts where present.
 3. Identify triggers (`push`, `pull_request`, `workflow_dispatch`, tags, schedules), branch filters, environment names, permissions, secrets references, and deployment jobs/steps.
-4. Determine whether a change to `PROGRESS.md` or `docs/progress/` can trigger any deployment or production workflow. If workflow behavior is unclear, stop and report the uncertainty before writing.
-5. Do not execute workflows, rerun jobs, dispatch workflows, deploy, access production, or change workflow/configuration files.
+4. Determine whether the proposed change can trigger any deployment or production workflow. If workflow behavior is unclear, stop and report the uncertainty before writing.
+5. Inspect all referenced actions, reusable workflows, scripts, and dependencies relevant to the proposed change.
+6. Do not execute workflows, rerun jobs, dispatch workflows, deploy, access production, or change files outside the approved scope.
 
-This inspection is a read-only safety gate. The existence of a workflow is not proof that it ran successfully.
+This inspection is a read-only safety gate. The existence of a workflow is not proof that a workflow ran successfully.
+
+## 4A. Workflow Engineering
+
+### A. Workflow planning
+
+Before preparing a workflow, identify:
+
+- project stack and package manager;
+- existing scripts and their complete delegated command chains;
+- required CI checks and acceptance criteria;
+- target branch and event triggers;
+- required artifacts and their retention needs;
+- environments and deployment targets;
+- secrets and credentials required, without retrieving or exposing their values;
+- external actions, reusable workflows, and service dependencies.
+
+Do not invent scripts, commands, environment names, secrets, or deployment targets. If required information is missing, mark it `Unknown` and ask for the smallest necessary clarification.
+
+### B. CI preparation
+
+CI workflows may include:
+
+- dependency installation;
+- lint and static analysis;
+- unit, integration, and acceptance tests;
+- build validation;
+- artifact creation;
+- dependency and security checks.
+
+Inspect the actual project scripts before placing them in workflow steps. A command named `test`, `build`, or `check` is not automatically safe.
+
+### C. CD and environment preparation
+
+CD workflows may be prepared for staging and production, but their execution is not included in preparation approval.
+
+- Separate staging and production jobs and targets.
+- Use GitHub Environments where appropriate.
+- Require production environment protection and reviewer approval where supported.
+- Use least-privilege token permissions.
+- Do not expose secrets in logs, artifacts, command arguments, or generated files.
+- Inspect deployment scripts and all delegated commands.
+- Treat unknown deployment targets as blocked.
+- Never assume a staging label proves that a resource is non-production.
+
+### D. Release preparation
+
+Release workflows may prepare:
+
+- version and tag validation;
+- changelog generation;
+- release notes;
+- artifact packaging;
+- GitHub Release creation steps.
+
+Preparing these steps does not authorize publishing, tagging, or creating a release.
+
+### E. Security and workflow quality
+
+Review:
+
+- workflow-level and job-level `permissions`;
+- third-party action references and immutable SHA pinning;
+- secret exposure and untrusted input handling;
+- pull-request event risks;
+- artifact provenance and retention;
+- concurrency and cancellation behavior;
+- environment protection and deployment gates;
+- reusable workflow trust boundaries.
+
+Prefer least privilege and explicit permissions. Do not add write permissions unless the workflow requires them and the user approves the exact change.
+
+### F. Workflow validation
+
+Separate the following outcomes:
+
+1. YAML/configuration inspection;
+2. static policy and security review;
+3. GitHub Actions execution;
+4. deployment verification;
+5. release verification.
+
+Static inspection is `Inspected`, not `Passed`. A successful CI run does not prove a deployment or release succeeded.
+
+Use Context7 for current GitHub Actions, action, framework, and deployment documentation when relevant. Record the library/topic consulted and the applicable finding.
 
 ## 5. Documentation and source rules
 
@@ -149,15 +257,17 @@ A read-only staging database query is permitted only as a user-executed operatio
 - Inspect relevant workflows and deployment configuration before writing.
 - Use Context7 for current docs where needed.
 - Identify exact permitted file paths and source evidence.
+- Identify whether the task is Progress Tracking, Workflow Engineering, or DevTrack package maintenance.
 
 ### B. Plan
 
 - State objective, baseline, exact proposed file changes, safety findings, and validation evidence plan.
+- For Workflow Engineering, identify the workflow type, triggers, jobs, permissions, environments, secrets references, dependencies, and execution boundary.
 - If any gate fails, stop and report blocked; do not write.
 
 ### C. Draft and review
 
-- Prepare complete replacement content or unified diff for only `PROGRESS.md` and/or `docs/progress/**`.
+- Prepare complete replacement content or unified diff only for paths explicitly permitted by the task's write scope.
 - Display the diff, target `devtrack/*` branch, exact parent/head SHA, and proposed commit message.
 - Wait for explicit approval before any GitHub write/commit.
 
@@ -165,7 +275,7 @@ A read-only staging database query is permitted only as a user-executed operatio
 
 - Reconfirm branch and head SHA have not changed.
 - Apply only the approved file changes to the approved `devtrack/*` branch.
-- Do not push to main, merge, create PR, dispatch workflows, or deploy.
+- Do not push to main, merge, create PR, dispatch workflows, rerun jobs, deploy, release, or publish.
 - If the connector's write semantics would violate the approval or branch constraints, stop without writing.
 
 ### E. Verify and report
@@ -173,6 +283,7 @@ A read-only staging database query is permitted only as a user-executed operatio
 - Re-fetch changed files and commit metadata from GitHub.
 - Inspect Actions runs/jobs for that exact commit. If no run exists yet, report `Not Run`.
 - Do not call the change validated until qualifying evidence is available.
+- For workflow changes, distinguish configuration inspection from execution and deployment evidence.
 - Provide the full report and next step.
 
 ## 10. Required final report
@@ -183,12 +294,31 @@ Every full implementation report must include:
 - **Validation Status** (separate table)
 - **Roadmap Before vs After**
 - **GitHub Actions job/check status** (when applicable; otherwise explicit `Not Run` reason)
+- **Workflow design summary** (when Workflow Engineering is involved: triggers, jobs, permissions, environments, dependencies, and execution boundary)
 - **Production Safety** (workflow/config paths inspected, production impact, prohibited actions not performed)
 - **Langkah Berikutnya**: Task, exact proposed command or `No command`, Passing Criteria, Dependencies, Risk.
 
 For a read-only request, report only: (1) concise summary, (2) validation/status, and (3) next step. Do not modify `PROGRESS.md` for a read-only task.
 
 If blocked, state **Blocked / Not Completed** and the exact blocker. Do not claim partial inspection as completion.
+
+## 12. Workflow Engineering acceptance criteria
+
+For each prepared workflow, record:
+
+- intended purpose and event triggers;
+- branch and tag filters;
+- jobs, dependencies, and runner selection;
+- commands and delegated scripts;
+- permissions and secret references;
+- environment and deployment target;
+- concurrency and cancellation behavior;
+- third-party actions and pinning status;
+- artifacts and retention;
+- approval gates and execution restrictions;
+- static inspection findings and actual Actions evidence.
+
+Do not report a workflow as production-ready solely because its YAML is syntactically valid. Report unresolved dependencies, missing secrets, unverified targets, and untested execution paths explicitly.
 
 ## 11. Phase 1.6 acceptance tests
 
