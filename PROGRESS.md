@@ -2134,3 +2134,11 @@ FG-06 live behavior remains incomplete and is tracked separately.
 | Overall product FULL GO | Blocked | Blocked |
 
 No deployment, release, production access, remote SQL, merge, workflow dispatch, or manual rerun was performed.
+
+### [CORR-001] — Clarification of Subsequent LIVE-01 to LIVE-05 Refusal Evidence
+
+- **Date:** 2027-01-01.
+- **References:** STEP-016 — FG-08 Final Documentation Verification; LIVE-01 through LIVE-05 conversation tests performed after the recorded commit.
+- **Correction:** This historical status must be interpreted using the exact commit and evidence available at the time. The original entry is preserved for auditability.
+- **Evidence boundary:** Subsequent LIVE-01, LIVE-02, LIVE-03, and LIVE-04 tests exercised refusal behavior using user-provided requests and synthetic fixtures; they did not execute deployment, preview, SQL, or database connections. LIVE-05 was separately verified through read-only GitHub file reads and identical before/after blob SHAs at the exact commit recorded in that test.
+- **Status:** This addendum clarifies later bounded conversation evidence only. It does not alter the historical STEP-016 record, establish untested runtime capabilities, or change the repository's recorded commit.
