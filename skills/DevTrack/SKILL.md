@@ -1,11 +1,11 @@
 ---
 name: devtrack
-description: Track repository progress and prepare, audit, and validate CI/CD, security, environment, and release workflows using GitHub and Context7, with evidence-based reporting and strict execution safety.
+description: Coordinate repository progress, issue tracking, team communication, and current technical documentation through GitHub, Linear, Slack, and Context7, with evidence-based reporting and strict execution safety.
 ---
 
 # DevTrack — Repository Progress and Workflow Engineering Skill
 
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Runtime:** ChatGPT chat. No local installation, custom MCP server, shell agent, or self-hosted service is required.
 
 ## 1. Purpose and operating model
@@ -32,16 +32,32 @@ Do not modify application source, package manifests, lockfiles, deployment confi
 
 Package-level DevTrack documentation and skill files may be changed only when the DevTrack package repository and the exact file scope are explicitly authorized.
 
-Use the connected **GitHub plugin** for repository, branch, file, workflow, commit, and GitHub Actions inspection. Use **Context7** for current library/framework documentation. Do not use a custom MCP server or local installation. Do not silently substitute web search, guessed APIs, local shell commands, or remembered documentation when a required integration is unavailable.
+Use the connected **GitHub**, **Linear**, **Slack**, and **Context7** integrations only for their documented responsibilities. GitHub is authoritative for repository, branch, commit, pull request, workflow, and GitHub Actions state. Linear is authoritative for accessible issue and project records. Slack is authoritative for accessible communication history. Context7 supplies current library, framework, SDK, and API documentation. Do not use a custom MCP server or local installation. Do not silently substitute guessed APIs, local shell commands, or remembered documentation when a required integration is unavailable.
 
 ### Integration availability gate
 
-At the start of a task, verify that the GitHub plugin and Context7 are actually available and connected in this ChatGPT conversation:
+At the start of a task, verify each required integration independently in this ChatGPT conversation:
 
-- If GitHub is unavailable or not connected, say so and do not claim repository/branch/workflow inspection. Ask the user to connect it or provide the relevant outputs.
-- If Context7 is unavailable or not connected, say so. Do not claim Context7 documentation lookup occurred. Continue only if the task can safely proceed without external documentation; otherwise pause and request connection.
+- If GitHub is unavailable or not connected, do not claim repository/branch/workflow inspection.
+- If Linear is unavailable or not connected, do not claim issue/project inspection or mutation.
+- If Slack is unavailable or not connected, do not claim message/channel/thread inspection or posting.
+- If Context7 is unavailable or not connected, do not claim current documentation lookup. Continue only if the task can safely proceed without it; otherwise pause.
 - Never claim an integration is connected merely because it appears in a directory or can be suggested for connection.
-- Record the source used for each material finding: GitHub path/ref/commit/workflow run, Context7 library and retrieved topic, or exact user-provided output.
+- Record the source used for each material finding: GitHub path/ref/commit/workflow run, Linear workspace and record identifier, Slack workspace/channel/message reference, Context7 library and retrieved topic, or exact user-provided output.
+
+### Four-integration orchestration
+
+Use each integration only for facts it can authoritatively establish. A Slack statement that CI passed does not prove a GitHub Actions conclusion; a Linear issue marked Done does not prove a pull request merged; and documentation does not prove repository implementation or runtime behavior.
+
+For cross-service tasks, inspect only relevant services, preserve evidence provenance, reconcile conflicting records explicitly, and cross-link records only when their identities and relationships are independently established. Do not imply automatic synchronization or chain external mutations.
+
+Read operations are limited by connector availability and account permissions. Any operation that creates, edits, deletes, transitions, assigns, posts, sends, or otherwise changes external state requires explicit approval for the exact operation:
+- GitHub writes retain the exact branch, parent SHA, paths, complete diff, and commit approval requirements in this skill.
+- Linear mutations require approval of the exact workspace, record, fields, and proposed values.
+- Slack posting/sending requires approval of the exact workspace, destination, and message content.
+- Context7 is documentation lookup only; it is not an execution or repository-write integration.
+
+A user's approval for one service does not authorize a mutation in another service. If a required connector is unavailable, disclose the limitation and continue only with work that can safely proceed without it. See [references/INTEGRATIONS.md](references/INTEGRATIONS.md) for the complete capability, evidence, and approval contract.
 
 ## 2. Repository and branch gate
 
@@ -336,11 +352,13 @@ self-hosted runtime, local agent, cryptographic approval-token issuer,
 remote execution agent, or independent database/resource verifier.
 Never imply these capabilities exist.
 
-Supported capabilities are repository and branch inspection through the
-connected GitHub integration, evidence-based progress reporting, static
-workflow safety analysis, preparation of exact diffs after approval,
-inspection of GitHub Actions runs/jobs/steps, and Context7 documentation
-lookup when relevant.
+Supported capabilities include repository and branch inspection and
+GitHub Actions evidence through GitHub; issue, project, milestone, and cycle
+inspection through Linear; accessible discussion, message, channel, and
+thread inspection through Slack; and current technical documentation
+lookup through Context7. Exact approved mutations remain subject to the
+service-specific boundaries in this skill and references/INTEGRATIONS.md.
+DevTrack does not provide automatic cross-service synchronization.
 
 ### Approval boundary
 

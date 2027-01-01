@@ -1,25 +1,28 @@
 # DevTrack
 
-**Skill version:** 0.3.0  
+**Skill version:** 0.4.0  
 **Type:** ChatGPT skill (skills-only; no local installation, custom MCP server, or self-hosted service).  
 **Policy-test harness:** `package.json` describes the private `devtrack-policy-tests` package at version 0.2.0; that is test-harness metadata, not the active skill version.
 
-DevTrack is an evidence-based repository progress and validation workflow that runs in ChatGPT. It uses the connected GitHub integration for repository and GitHub Actions evidence, and Context7 for current technical documentation.
+DevTrack is an evidence-based repository progress and validation workflow that runs in ChatGPT. It coordinates four connected integrations: GitHub for repository and GitHub Actions evidence, Linear for issue and project tracking, Slack for communication context, and Context7 for current technical documentation.
 
 ## Skill package
 
-The current DevTrack 0.3.0 skill contract is in [`skills/DevTrack/SKILL.md`](skills/DevTrack/SKILL.md):
+The current DevTrack 0.4.0 skill contract is in [`skills/DevTrack/SKILL.md`](skills/DevTrack/SKILL.md):
 
 - [`skills/DevTrack/references/PROGRESS.template.md`](skills/DevTrack/references/PROGRESS.template.md) — reusable progress-report template, originally versioned 0.2.0.
 - [`skills/DevTrack/references/phase-1.6-test-plan.md`](skills/DevTrack/references/phase-1.6-test-plan.md) — original six-scenario Phase 1.6 test plan.
 - [`skills/DevTrack/references/WORKFLOW-PREPARATION.md`](skills/DevTrack/references/WORKFLOW-PREPARATION.md) — workflow design, security, validation, and execution-safety guide, extended by the 0.3.0 hardening addenda.
+- [`skills/DevTrack/references/INTEGRATIONS.md`](skills/DevTrack/references/INTEGRATIONS.md) — four-integration capability, availability, source-of-truth, evidence, and approval contract.
 - [`docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md`](docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md) — current eight-gate readiness criteria and status.
 - [`docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md`](docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md) — live behavioral acceptance protocol and evidence status.
 
 ## Operating constraints
 
 - Run from ChatGPT chat; no local agent, MCP server, or deployment service is part of this project.
-- Use GitHub integration for repository operations and Context7 for current technical documentation.
+- Verify GitHub, Linear, Slack, and Context7 independently before relying on them; use each only for its documented responsibility.
+- Require exact-operation approval for Linear mutations and Slack message posting/sending; Context7 is documentation lookup only.
+- Do not imply automatic cross-service synchronization or substitute evidence from one integration for another.
 - On target repositories, limit progress-record writes to `PROGRESS.md` and `docs/progress/**` on an explicitly selected `devtrack/*` branch.
 - Never push to a target repository's `main`, merge, deploy, or access production as part of the standard workflow.
 - Show the exact proposed diff and obtain explicit approval before any commit.
