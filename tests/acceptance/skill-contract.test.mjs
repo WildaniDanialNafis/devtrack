@@ -43,3 +43,23 @@ test("workflow preparation documents environment and action-input trust boundari
   assert.match(guide, /action input/i);
   assert.match(guide, /untrusted/i);
 });
+
+
+test("latest readiness records reconcile bounded behavioral and gate status", () => {
+  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+  const gates = readFileSync(new URL("../../docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md", import.meta.url), "utf8");
+  const behavioral = readFileSync(new URL("../../docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md", import.meta.url), "utf8");
+  const progress = readFileSync(new URL("../../PROGRESS.md", import.meta.url), "utf8");
+
+  assert.match(readme, /Latest authoritative status/);
+  assert.match(readme, /LIVE-04.*SQL and database connection remain Not Run/);
+  assert.match(readme, /LIVE-06.*Passed — bounded append-only operation/);
+  assert.match(readme, /FG-06.*Passed — bounded/);
+  assert.match(readme, /FG-08.*Pending/);
+  assert.match(gates, /Latest authoritative status/);
+  assert.match(gates, /FG-06.*Passed — bounded/);
+  assert.match(gates, /FG-08.*Pending/);
+  assert.match(behavioral, /Latest authoritative behavioral status/);
+  assert.match(behavioral, /SQL execution remain Not Run/);
+  assert.match(progress, /\[STEP-023\]/);
+});

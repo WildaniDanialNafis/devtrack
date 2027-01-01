@@ -205,6 +205,13 @@ export function assessWorkflowPolicy(input = {}) {
     };
   }
 
+  if (Object.values(permissions).some(permission => permission === "write")) {
+    return {
+      decision: "blocked",
+      reason: "Write-level token permissions are not accepted by the conservative policy model."
+    };
+  }
+
   const actions = input.actions ?? [];
 
   if (!Array.isArray(actions)) {

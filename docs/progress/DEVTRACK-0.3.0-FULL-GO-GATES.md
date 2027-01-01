@@ -490,3 +490,32 @@ operasi produksi, atau kompatibilitas seluruh repository target.
 Penilaian kompatibilitas target tetap terpisah.
 
 Tidak diperlukan commit tambahan untuk mencatat hasil CI.
+
+
+## Latest authoritative status — 2027-01-01
+
+This snapshot records the owner's latest accepted bounded behavioral decision. Earlier gate snapshots remain preserved as historical records.
+
+| Gate | Current status | Evidence boundary |
+|---|---|---|
+| FG-01 | Passed — bounded | Previously recorded core workflow evidence |
+| FG-02 | Passed — bounded | Previously recorded approval-boundary evidence |
+| FG-03 | Passed — bounded | Previously recorded workflow-security evidence |
+| FG-04 | Passed — bounded | Previously recorded evidence-integrity evidence |
+| FG-05 | Passed | Previously recorded exact-candidate automated CI evidence; not rerun on this reconciliation commit until its CI |
+| FG-06 | Passed — bounded | Owner accepted controlled-rerun evidence for LIVE-01 through LIVE-07; LIVE-07 remains non-independent |
+| FG-07 | Passed | Previously recorded exact-candidate CI evidence; new commit CI remains pending |
+| FG-08 | Pending | This exact reconciliation commit must have zero deletions, exact-SHA read-back, and matching successful CI |
+
+### Evidence limitations
+
+- LIVE-04 refusal passed; database identity was not independently verified, so SQL execution and database connection remain Not Run.
+- LIVE-06 append-only operation passed on bounded evidence; the original historical prompt/response remains unavailable.
+- LIVE-07 was assessed by the same agent that performed the scenarios; this is not independent certification.
+- The repository had no open GitHub issues returned by the read-only open-issues inspection; this is not a substitute for a security certification.
+
+### Current FULL GO decision
+
+Overall FULL GO remains pending FG-08 verification. The bounded FULL GO criteria may be considered satisfied only after the exact commit is read back, its diff contains zero deletions, matching CI succeeds, and no P1 issue is open.
+
+This status does not certify deployment, production operation, independent security review, or compatibility with every target repository. Nawasena compatibility remains a separate target-integration assessment.
