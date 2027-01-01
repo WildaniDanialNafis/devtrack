@@ -344,9 +344,82 @@ export function auditWorkflowSource(source = "") {
   const findEnvAliases = value =>
     [...value.matchAll(/\$\{\{\s*env\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)];
 
-  const referencesShellVariable = (command, name) => {
+  const resolveShellMode = (step, job, workflow) => {
+    const configuredShell =
+      step.shell ?? job.defaults?.run?.shell ?? workflow.defaults?.run?.shell;
+
+    if (typeof configuredShell === "string") {
+      const shell = configuredShell.trim().toLowerCase();
+      if (/^cmd(?:\.exe)?(?:\s|$)/.test(shell)) {
+        return {
+          kind: "cmd",
+          delayedExpansion: /(?:^|\s)\/v:on(?:\s|$)/i.test(shell)
+        };
+      }
+      if (/^(?:pwsh|powershell)(?:\.exe)?(?:\s|$)/.test(shell)) {
+        return { kind: "powershell", delayedExpansion: false };
+      }
+      if (/^(?:bash|sh)(?:\.exe)?(?:\s|$)/.test(shell)) {
+        return { kind: "bash", delayedExpansion: false };
+      }
+      return { kind: "unknown", delayedExpansion: true };
+    }
+
+    const runners = Array.isArray(job["runs-on"])
+      ? job["runs-on"]
+      : [job["runs-on"]];
+    if (
+      runners.length > 0 &&
+      runners.every(value => typeof value === "string" && /windows/i.test(value))
+    ) {
+      return { kind: "powershell", delayedExpansion: false };
+    }
+    if (
+      runners.length > 0 &&
+      runners.every(value =>
+        typeof value === "string" && /(?:ubuntu|macos|linux)/i.test(value)
+      )
+    ) {
+      return { kind: "bash", delayedExpansion: false };
+    }
+
+    return { kind: "unknown", delayedExpansion: true };
+  };
+
+  const referencesShellVariable = (command, name, shellMode) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp("\\$(?:\\{" + escaped + "\\}|" + escaped + "(?![A-Za-z0-9_]))").test(command);
+    const modes = shellMode.kind === "unknown"
+      ? ["bash", "powershell", "cmd"]
+      : [shellMode.kind];
+
+    if (modes.includes("bash")) {
+      const bashReference = new RegExp(
+        "\\$(?:\\{(?:[#!]?)" + escaped +
+          "(?![A-Za-z0-9_])[^}]*\\}|" +
+          escaped + "(?![A-Za-z0-9_]))"
+      );
+      if (bashReference.test(command)) return true;
+    }
+
+    if (modes.includes("powershell")) {
+      const powershellReference = new RegExp(
+        "\\$env:" + escaped + "(?![A-Za-z0-9_])",
+        "i"
+      );
+      if (powershellReference.test(command)) return true;
+    }
+
+    if (modes.includes("cmd")) {
+      const cmdReference = new RegExp("%" + escaped + "(?::[^%]*)?%", "i");
+      if (cmdReference.test(command)) return true;
+
+      if (shellMode.delayedExpansion) {
+        const delayedCmdReference = new RegExp("!" + escaped + "!", "i");
+        if (delayedCmdReference.test(command)) return true;
+      }
+    }
+
+    return false;
   };
 
   // Resolve the effective variable by GitHub Actions precedence:
@@ -502,6 +575,15 @@ export function auditWorkflowSource(source = "") {
 
                 const envScopes = [step.env, job.env, workflow.env];
 
+                const expressionResult = classifyExpression(command, envScopes);
+                if (expressionResult.tainted) {
+                  findings.push(
+                    (expressionResult.cycle ? "Environment alias cycle" :
+                      "Untrusted or secret environment expression") +
+                    " is interpolated directly into shell at " + label + "."
+                  );
+                }
+
                 const envNames = new Set();
                 for (const values of envScopes) {
                   if (isRecord(values)) {
@@ -509,8 +591,9 @@ export function auditWorkflowSource(source = "") {
                   }
                 }
 
+                const shellMode = resolveShellMode(step, job, workflow);
                 for (const name of envNames) {
-                  if (!referencesShellVariable(command, name)) continue;
+                  if (!referencesShellVariable(command, name, shellMode)) continue;
                   const result = classifyEnvName(name, envScopes);
                   if (result.tainted) {
                     findings.push(

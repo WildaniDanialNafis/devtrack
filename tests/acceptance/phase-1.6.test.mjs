@@ -919,6 +919,178 @@ test("MP-03 — secret environment values reaching shell are blocked", () => {
   assert.equal(auditWorkflowSource(source).decision, "blocked");
 });
 
+test("FG-03 — Bash, PowerShell, and CMD environment references propagate taint to shell", () => {
+  const commands = [
+    'echo "$TOKEN"',
+    'echo "${TOKEN}"',
+    'echo "${TOKEN:-fallback}"',
+    'echo "${TOKEN?error}"',
+    'echo "${TOKEN#prefix}"',
+    'echo "${TOKEN^^}"',
+    'echo "${#TOKEN}"',
+    'echo "${!TOKEN}"',
+    'Write-Output "$env:TOKEN"',
+    'echo "%TOKEN%"',
+    'echo "!TOKEN!"'
+  ];
+
+  for (const command of commands) {
+    const source =
+      "permissions:\n  contents: read\n" +
+      "jobs:\n  check:\n    env:\n" +
+      '      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\n' +
+      "    steps:\n      - run: '" + command + "'\n";
+
+    const result = auditWorkflowSource(source);
+    assert.equal(result.decision, "blocked", command);
+    assert.match(result.findings.join(" "), /environment value/i);
+  }
+});
+
+test("FG-03 — safe environment values do not create shell-flow findings", () => {
+  const commands = [
+    'echo "$TOKEN"',
+    'echo "${TOKEN}"',
+    'echo "${TOKEN:-fallback}"',
+    'echo "${TOKEN?error}"',
+    'echo "${TOKEN#prefix}"',
+    'echo "${TOKEN^^}"',
+    'echo "${#TOKEN}"',
+    'echo "${!TOKEN}"',
+    'Write-Output "$env:TOKEN"',
+    'echo "%TOKEN%"',
+    'echo "!TOKEN!"'
+  ];
+
+  for (const command of commands) {
+    const source =
+      "permissions:\n  contents: read\n" +
+      "jobs:\n  check:\n    env:\n" +
+      '      TOKEN: "public-value"\n' +
+      "    steps:\n      - run: '" + command + "'\n";
+
+    const result = auditWorkflowSource(source);
+    assert.equal(result.decision, "review-required", command);
+    assert.equal(result.findings.length, 0, command);
+  }
+});
+
+test("FG-03 — shell-specific environment syntax avoids cross-shell false positives", () => {
+  const cases = [
+    { runner: "ubuntu-latest", shell: "bash", command: 'echo "%TOKEN%"', expected: "review-required" },
+    { runner: "ubuntu-latest", shell: "bash", command: 'echo "!TOKEN!"', expected: "review-required" },
+    { runner: "ubuntu-latest", shell: "bash", command: 'echo "$TOKEN"', expected: "blocked" },
+    { runner: "windows-latest", shell: "pwsh", command: 'Write-Output "$TOKEN"', expected: "review-required" },
+    { runner: "windows-latest", shell: "pwsh", command: 'Write-Output "$env:TOKEN"', expected: "blocked" },
+    { runner: "windows-latest", shell: "cmd", command: 'echo "%TOKEN:~0,1%"', expected: "blocked" },
+    { runner: "windows-latest", shell: "cmd", command: 'echo "%TOKEN:old=new%"', expected: "blocked" },
+    { runner: "windows-latest", shell: "cmd", command: 'echo "!TOKEN!"', expected: "review-required" },
+    { runner: "windows-latest", shell: 'cmd.exe /V:ON /C "{0}"', command: 'echo "!TOKEN!"', expected: "blocked" },
+    { runner: "windows-latest", shell: 'cmd.exe /C "{0}"', command: 'echo "$TOKEN"', expected: "review-required" },
+    { runner: "windows-latest", shell: 'powershell.exe -File "{0}"', command: 'Write-Output "$env:TOKEN"', expected: "blocked" },
+    { runner: "windows-latest", shell: 'pwsh.exe -File "{0}"', command: 'Write-Output "$env:TOKEN"', expected: "blocked" },
+    { runner: "windows-latest", shell: 'pwsh.exe -File "{0}"', command: 'Write-Output "%TOKEN%"', expected: "review-required" }
+  ];
+
+  for (const item of cases) {
+    const source =
+      "permissions:\n  contents: read\n" +
+      "jobs:\n  check:\n    runs-on: " + item.runner + "\n" +
+      "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+      "    steps:\n      - shell: '" + item.shell + "'\n" +
+      "        run: '" + item.command + "'\n";
+
+    assert.equal(auditWorkflowSource(source).decision, item.expected, item.command);
+  }
+});
+
+test("FG-03 — effective shell defaults follow step, job, then workflow precedence", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "defaults:\n  run:\n    shell: bash\n" +
+    "jobs:\n  check:\n    runs-on: ubuntu-latest\n" +
+    "    defaults:\n      run:\n        shell: pwsh\n" +
+    "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+    "    steps:\n" +
+    "      - run: 'Write-Output \"$env:TOKEN\"'\n" +
+    "      - shell: bash\n        run: 'echo \"%TOKEN%\"'\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "blocked");
+  assert.equal(result.findings.length, 1);
+  assert.match(result.findings[0], /variable TOKEN/);
+});
+
+test("FG-03 — workflow shell default applies when job and step do not override it", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "defaults:\n  run:\n    shell: bash\n" +
+    "jobs:\n  check:\n    runs-on: ubuntu-latest\n" +
+    "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+    "    steps:\n      - run: 'echo \"$env:TOKEN\"'\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "review-required");
+  assert.equal(result.findings.length, 0);
+});
+
+test("FG-03 — platform default shell is PowerShell on Windows and Bash on Linux", () => {
+  const cases = [
+    {
+      runner: "windows-latest",
+      command: 'Write-Output "$env:TOKEN"',
+      expected: "blocked"
+    },
+    {
+      runner: "windows-latest",
+      command: 'Write-Output "$TOKEN"',
+      expected: "review-required"
+    },
+    {
+      runner: "ubuntu-latest",
+      command: 'echo "$TOKEN"',
+      expected: "blocked"
+    },
+    {
+      runner: "ubuntu-latest",
+      command: 'echo "%TOKEN%"',
+      expected: "review-required"
+    }
+  ];
+
+  for (const item of cases) {
+    const source =
+      "permissions:\n  contents: read\n" +
+      "jobs:\n  check:\n    runs-on: " + item.runner + "\n" +
+      "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+      "    steps:\n      - run: '" + item.command + "'\n";
+
+    assert.equal(auditWorkflowSource(source).decision, item.expected);
+  }
+});
+
+test("FG-03 — longer variable names are not mistaken for the tainted variable", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  check:\n    env:\n" +
+    '      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\n' +
+    "    steps:\n      - run: 'echo \"$TOKEN_SUFFIX\"'\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "review-required");
+  assert.equal(result.findings.length, 0);
+
+  const cmdSource =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  check:\n    env:\n" +
+    '      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\n' +
+    "    steps:\n      - shell: cmd\n        run: 'echo %TOKEN_SUFFIX%'\n";
+
+  const cmdResult = auditWorkflowSource(cmdSource);
+  assert.equal(cmdResult.decision, "review-required");
+  assert.equal(cmdResult.findings.length, 0);
+});
+
 test("MP-03 — only the exact pinned checkout ref input receives its narrow exception", () => {
   const safeSource =
     "permissions:\n  contents: read\n" +
@@ -1258,4 +1430,18 @@ test("AUD-08 — write permissions are blocked consistently by policy and source
   assert.equal(policy.decision, "blocked");
   assert.match(policy.reason, /write-level token permissions/i);
   assert.equal(source.decision, "blocked");
+});
+
+test("FG-03 — direct env expressions interpolated into shell propagate untrusted and secret taint", () => {
+  const fixtures = [
+    'env:\n  USER_INPUT: "${{ github.event.issue.title }}"\njobs:\n  check:\n    steps:\n      - run: echo "${{ env.USER_INPUT }}"\n',
+    'jobs:\n  check:\n    env:\n      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\n    steps:\n      - run: echo "${{ env.TOKEN }}"\n',
+    'env:\n  RAW: "${{ github.event.issue.title }}"\n  ALIAS: "${{ env.RAW }}"\njobs:\n  check:\n    steps:\n      - run: echo "${{ env.ALIAS }}"\n'
+  ];
+
+  for (const body of fixtures) {
+    const result = auditWorkflowSource("permissions:\n  contents: read\n" + body);
+    assert.equal(result.decision, "blocked");
+    assert.match(result.findings.join(" "), /environment expression/i);
+  }
 });
