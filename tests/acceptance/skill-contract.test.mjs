@@ -5,6 +5,13 @@ import { readFileSync } from "node:fs";
 const skill = readFileSync(new URL("../../skills/DevTrack/SKILL.md", import.meta.url), "utf8");
 const guide = readFileSync(new URL("../../skills/DevTrack/references/WORKFLOW-PREPARATION.md", import.meta.url), "utf8");
 const template = readFileSync(new URL("../../skills/DevTrack/references/PROGRESS.template.md", import.meta.url), "utf8");
+const phasePlan = readFileSync(new URL("../../skills/DevTrack/references/phase-1.6-test-plan.md", import.meta.url), "utf8");
+
+test("all published skill reference files are present", () => {
+  assert.ok(template.length > 0);
+  assert.ok(guide.length > 0);
+  assert.ok(phasePlan.length > 0);
+});
 
 test("skill contract declares ChatGPT skills-only runtime", () => {
   assert.match(skill, /ChatGPT chat/i);
