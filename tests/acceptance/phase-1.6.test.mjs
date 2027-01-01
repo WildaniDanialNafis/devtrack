@@ -987,10 +987,10 @@ test("FG-03 — longer variable names are not mistaken for the tainted variable"
   assert.equal(result.findings.length, 0);
 
   const cmdSource =
-    "permissions:\\n  contents: read\\n" +
-    "jobs:\\n  check:\\n    env:\\n" +
-    '      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\\n' +
-    "    steps:\\n      - shell: cmd\\n        run: 'echo %TOKEN_SUFFIX%'\\n";
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  check:\n    env:\n" +
+    '      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\n' +
+    "    steps:\n      - shell: cmd\n        run: 'echo %TOKEN_SUFFIX%'\n";
 
   const cmdResult = auditWorkflowSource(cmdSource);
   assert.equal(cmdResult.decision, "review-required");
