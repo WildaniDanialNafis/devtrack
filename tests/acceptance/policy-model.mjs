@@ -350,16 +350,16 @@ export function auditWorkflowSource(source = "") {
 
     if (typeof configuredShell === "string") {
       const shell = configuredShell.trim().toLowerCase();
-      if (/^cmd(?:\s|$)/.test(shell)) {
+      if (/^cmd(?:\.exe)?(?:\s|$)/.test(shell)) {
         return {
           kind: "cmd",
           delayedExpansion: /(?:^|\s)\/v:on(?:\s|$)/i.test(shell)
         };
       }
-      if (/^(?:pwsh|powershell)(?:\s|$)/.test(shell)) {
+      if (/^(?:pwsh|powershell)(?:\.exe)?(?:\s|$)/.test(shell)) {
         return { kind: "powershell", delayedExpansion: false };
       }
-      if (/^(?:bash|sh)(?:\s|$)/.test(shell)) {
+      if (/^(?:bash|sh)(?:\.exe)?(?:\s|$)/.test(shell)) {
         return { kind: "bash", delayedExpansion: false };
       }
       return { kind: "unknown", delayedExpansion: true };

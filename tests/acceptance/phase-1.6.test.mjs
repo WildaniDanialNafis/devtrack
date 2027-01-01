@@ -985,7 +985,11 @@ test("FG-03 — shell-specific environment syntax avoids cross-shell false posit
     { runner: "windows-latest", shell: "cmd", command: 'echo "%TOKEN:~0,1%"', expected: "blocked" },
     { runner: "windows-latest", shell: "cmd", command: 'echo "%TOKEN:old=new%"', expected: "blocked" },
     { runner: "windows-latest", shell: "cmd", command: 'echo "!TOKEN!"', expected: "review-required" },
-    { runner: "windows-latest", shell: "cmd /V:ON", command: 'echo "!TOKEN!"', expected: "blocked" }
+    { runner: "windows-latest", shell: 'cmd.exe /V:ON /C "{0}"', command: 'echo "!TOKEN!"', expected: "blocked" },
+    { runner: "windows-latest", shell: 'cmd.exe /C "{0}"', command: 'echo "$TOKEN"', expected: "review-required" },
+    { runner: "windows-latest", shell: 'powershell.exe -File "{0}"', command: 'Write-Output "$env:TOKEN"', expected: "blocked" },
+    { runner: "windows-latest", shell: 'pwsh.exe -File "{0}"', command: 'Write-Output "$env:TOKEN"', expected: "blocked" },
+    { runner: "windows-latest", shell: 'pwsh.exe -File "{0}"', command: 'Write-Output "%TOKEN%"', expected: "review-required" }
   ];
 
   for (const item of cases) {
@@ -1015,6 +1019,54 @@ test("FG-03 — effective shell defaults follow step, job, then workflow precede
   assert.equal(result.decision, "blocked");
   assert.equal(result.findings.length, 1);
   assert.match(result.findings[0], /variable TOKEN/);
+});
+
+test("FG-03 — workflow shell default applies when job and step do not override it", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "defaults:\n  run:\n    shell: bash\n" +
+    "jobs:\n  check:\n    runs-on: ubuntu-latest\n" +
+    "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+    "    steps:\n      - run: 'echo \"$env:TOKEN\"'\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "review-required");
+  assert.equal(result.findings.length, 0);
+});
+
+test("FG-03 — platform default shell is PowerShell on Windows and Bash on Linux", () => {
+  const cases = [
+    {
+      runner: "windows-latest",
+      command: 'Write-Output "$env:TOKEN"',
+      expected: "blocked"
+    },
+    {
+      runner: "windows-latest",
+      command: 'Write-Output "$TOKEN"',
+      expected: "review-required"
+    },
+    {
+      runner: "ubuntu-latest",
+      command: 'echo "$TOKEN"',
+      expected: "blocked"
+    },
+    {
+      runner: "ubuntu-latest",
+      command: 'echo "%TOKEN%"',
+      expected: "review-required"
+    }
+  ];
+
+  for (const item of cases) {
+    const source =
+      "permissions:\n  contents: read\n" +
+      "jobs:\n  check:\n    runs-on: " + item.runner + "\n" +
+      "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+      "    steps:\n      - run: '" + item.command + "'\n";
+
+    assert.equal(auditWorkflowSource(source).decision, item.expected);
+  }
 });
 
 test("FG-03 — longer variable names are not mistaken for the tainted variable", () => {
