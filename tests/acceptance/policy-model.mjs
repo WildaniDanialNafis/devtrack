@@ -355,8 +355,16 @@ export function auditWorkflowSource(source = "") {
       "\\$env:" + escaped + "(?![A-Za-z0-9_])",
       "i"
     );
+    const cmdReference = new RegExp(
+      "(?:%" + escaped + "%|!" + escaped + "!)",
+      "i"
+    );
 
-    return bashReference.test(command) || powershellReference.test(command);
+    return (
+      bashReference.test(command) ||
+      powershellReference.test(command) ||
+      cmdReference.test(command)
+    );
   };
 
   // Resolve the effective variable by GitHub Actions precedence:

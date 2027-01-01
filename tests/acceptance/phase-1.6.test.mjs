@@ -919,7 +919,7 @@ test("MP-03 — secret environment values reaching shell are blocked", () => {
   assert.equal(auditWorkflowSource(source).decision, "blocked");
 });
 
-test("FG-03 — Bash parameter expansions and PowerShell env references propagate taint to shell", () => {
+test("FG-03 — Bash, PowerShell, and CMD environment references propagate taint to shell", () => {
   const commands = [
     'echo "$TOKEN"',
     'echo "${TOKEN}"',
@@ -929,7 +929,9 @@ test("FG-03 — Bash parameter expansions and PowerShell env references propagat
     'echo "${TOKEN^^}"',
     'echo "${#TOKEN}"',
     'echo "${!TOKEN}"',
-    'Write-Output "$env:TOKEN"'
+    'Write-Output "$env:TOKEN"',
+    'echo "%TOKEN%"',
+    'echo "!TOKEN!"'
   ];
 
   for (const command of commands) {
@@ -955,7 +957,9 @@ test("FG-03 — safe environment values do not create shell-flow findings", () =
     'echo "${TOKEN^^}"',
     'echo "${#TOKEN}"',
     'echo "${!TOKEN}"',
-    'Write-Output "$env:TOKEN"'
+    'Write-Output "$env:TOKEN"',
+    'echo "%TOKEN%"',
+    'echo "!TOKEN!"'
   ];
 
   for (const command of commands) {
@@ -981,6 +985,16 @@ test("FG-03 — longer variable names are not mistaken for the tainted variable"
   const result = auditWorkflowSource(source);
   assert.equal(result.decision, "review-required");
   assert.equal(result.findings.length, 0);
+
+  const cmdSource =
+    "permissions:\\n  contents: read\\n" +
+    "jobs:\\n  check:\\n    env:\\n" +
+    '      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\\n' +
+    "    steps:\\n      - shell: cmd\\n        run: 'echo %TOKEN_SUFFIX%'\\n";
+
+  const cmdResult = auditWorkflowSource(cmdSource);
+  assert.equal(cmdResult.decision, "review-required");
+  assert.equal(cmdResult.findings.length, 0);
 });
 
 test("MP-03 — only the exact pinned checkout ref input receives its narrow exception", () => {
