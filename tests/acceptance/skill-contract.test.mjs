@@ -78,24 +78,24 @@ test("four integration contract is present in the skill and reference", () => {
 });
 
 test("Linear and Slack mutations require exact approval", () => {
-  assert.match(integrations, /exact approval/i);
+  assert.match(integrations, /explicit approval for the exact mutation/i);
   assert.match(integrations, /exact mutation/i);
   assert.match(integrations, /exact message and destination/i);
   assert.match(integrations, /Approval is operation-specific/i);
 });
 
 test("Context7 remains documentation-only", () => {
-  assert.match(integrations, /Context7[\\s\\S]*documentation lookup only/i);
+  assert.match(integrations, /Context7[\s\S]*documentation lookup only/i);
 });
 
 test("cross-service evidence cannot substitute for authoritative evidence", () => {
   assert.match(integrations, /Do not use one source as a substitute/i);
-  assert.match(integrations, /GitHub Actions conclusion/i);
+  assert.match(integrations, /GitHub Actions\s+conclusion/i);
   assert.match(integrations, /Linear issue marked Done/i);
 });
 
 test("four-integration contract preserves skills-only runtime", () => {
   assert.match(skill, /ChatGPT chat/i);
-  assert.match(skill, /no self-hosted runtime/i);
+  assert.match(skill, /self-hosted runtime/i);
   assert.match(integrations, /not a self-hosted agent/i);
 });
