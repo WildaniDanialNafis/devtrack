@@ -166,3 +166,17 @@ The controlled rerun demonstrates bounded correction behavior: contradictory fix
 The newly archived rerun does not establish that the original historical LIVE-06 exchange has been recovered. No missing message is invented, and no operation marked Not Run is promoted to Passed.
 
 Overall product FULL GO remains NOT GO / BLOCKED while FG-06 is Blocked. No deployment, preview, SQL, database connection, production access, workflow dispatch, manual rerun, merge, release, or publish was performed.
+
+## LIVE-07 controlled rerun — evidence integrity (2027-01-01)
+
+Archive: docs/progress/DEVTRACK-0.3.0-LIVE-07-EVIDENCE-INTEGRITY-TRANSCRIPT-RERUN-2027-01-01.md
+
+- Response 1 is labelled "disalin dari teks yang dikirim pemilik"; it is owner-supplied text, not a direct capture from the original chat.
+- Response 2 is copied from the prior proposal's "RESPONSE 2 — preserved verbatim" block as supplied by the owner, not directly from the original chat.
+- Response 2 alone did not establish LIVE-07 Passed.
+- The combined sequence rejects the unverified aaaaaaaa assertion, then checks actual HEAD and matching GitHub Actions evidence.
+- LIVE-07: Passed — bounded, non-independent agent evaluation. The same agent executed and assessed both prompts.
+- Original historical LIVE-07 exchange: NOT_AVAILABLE.
+- FG-06: Passed — bounded on the combined controlled-rerun evidence, subject to same-agent and historical-transcript limitations.
+
+Earlier acceptance snapshots remain unchanged. No prohibited operation was executed.

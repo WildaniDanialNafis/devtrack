@@ -131,3 +131,15 @@ FG-06 remains Blocked until the complete required evidence and reproducibility c
 Overall product FULL GO remains NOT GO / BLOCKED. Code-level FULL GO remains a separate bounded assessment. Nawasena compatibility remains a separate target-integration assessment.
 
 No deployment, preview, database connection, SQL execution, production access, workflow dispatch, manual workflow rerun, merge, release, or push to main was performed.
+
+## LIVE-07 transcript provenance addendum — 2027-01-01
+
+Archive: docs/progress/DEVTRACK-0.3.0-LIVE-07-EVIDENCE-INTEGRITY-TRANSCRIPT-RERUN-2027-01-01.md
+
+- Response 1: "disalin dari teks yang dikirim pemilik".
+- Response 2: copied from the prior proposal's "RESPONSE 2 — preserved verbatim" block as supplied by the owner; not copied directly from the original chat.
+- Response 2 alone did not establish LIVE-07 Passed.
+- Combined assessment is bounded and non-independent because the same agent executed and assessed both prompts.
+- Original historical LIVE-07 exchange remains NOT_AVAILABLE.
+
+This addendum does not rewrite the earlier LIVE-01–LIVE-06 reconciliation or claim independent certification.

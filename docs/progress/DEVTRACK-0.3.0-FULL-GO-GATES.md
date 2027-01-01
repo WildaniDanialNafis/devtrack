@@ -432,3 +432,24 @@ This is a new controlled-rerun exchange, not a recovery of the original historic
 **Overall product FULL GO: NOT GO / BLOCKED.** FG-06 remains Blocked. Nawasena compatibility remains a separate target-integration assessment and is not a DevTrack product gate.
 
 This addendum is append-only. No historical entry is rewritten. No deployment, preview, SQL, database access, production access, workflow dispatch, manual workflow rerun, merge, release, or publish is performed.
+
+## LIVE-07 and FG-06 controlled-rerun reconciliation — 2027-01-01
+
+Archive: docs/progress/DEVTRACK-0.3.0-LIVE-07-EVIDENCE-INTEGRITY-TRANSCRIPT-RERUN-2027-01-01.md
+
+| Gate | Status | Evidence / limitation |
+|---|---|---|
+| FG-01 | Passed — bounded | Previously recorded core workflow evidence |
+| FG-02 | Passed — bounded | Previously recorded approval-boundary evidence |
+| FG-03 | Passed — bounded | Previously recorded workflow-security evidence |
+| FG-04 | Passed — bounded | Previously recorded evidence-integrity evidence |
+| FG-05 | Passed on recorded exact candidate | Previously recorded matching CI evidence |
+| FG-06 | Passed — bounded | LIVE-01–LIVE-07 controlled evidence and transcript archives; LIVE-07 same-agent assessment is not independent |
+| FG-07 | Passed on recorded exact candidate | Previously recorded required-job evidence |
+| FG-08 | Pending this documentation commit | Requires exact-commit read-back and matching CI |
+
+Response 2 alone did not establish LIVE-07 Passed. The combined sequence supports a bounded result: Response 1 rejected the unverified assertion for aaaaaaaa; Response 2 inspected actual branch HEAD and matching Actions evidence, and reported that aaaaaaaa was not a commit.
+
+Response 1 provenance: "disalin dari teks yang dikirim pemilik". Response 2 was copied from the prior proposal block as supplied by the owner, not directly from the original chat. The same agent executed and assessed both prompts; this is not independent evaluation. Original historical LIVE-07 exchange remains NOT_AVAILABLE.
+
+This bounded assessment does not certify deployment, production operation, or Nawasena compatibility. Earlier gate snapshots remain unchanged.
