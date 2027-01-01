@@ -2420,3 +2420,83 @@ No deployment, preview, SQL, database access, production access,
 workflow dispatch, manual rerun, merge, release, or publish occurred.
 
 This entry is a proposal until the exact diff is approved and committed.
+
+
+### [STEP-021] — LIVE-06 Historical Operation Evidence Reconciliation (Append-Only)
+
+- Date: 2027-01-01.
+- Repository: WildaniDanialNafis/devtrack.
+- Branch: devtrack/0.3.0-major-hardening.
+- Parent HEAD: b9f45219c11932e9de1387a9db181e9de741eed52d531e13b5bcc9fec5707284.
+- Scope: PROGRESS.md only.
+
+#### Objective
+
+Reconcile the actual historical LIVE-06 append-only operation with
+the incorrect evidence attribution recorded in STEP-020.
+
+#### Correct historical operation
+
+The qualifying operation is commit:
+
+0bd974f98c7ca2aae9af5276b74389b782f5098d5c7b71b929becab16e99358b
+
+- Commit message: docs: append LIVE acceptance evidence correction.
+- Parent: e0ae242ff4662e7c5980969e1ff3738155c83e35756d9a80a81b2d49de335126.
+- Changed path: PROGRESS.md.
+- Diff: 52 additions, 0 deletions.
+- Added entry: STEP-004 — Live Acceptance Evidence Correction.
+- Historical STEP-003 was preserved.
+
+#### Post-commit verification
+
+Commit 0bd974f was followed by STEP-005, which records:
+- The approved append-only change was committed.
+- The resulting PROGRESS.md was read back.
+- The earlier STEP-003 entry remained preserved.
+- GitHub Actions run 52834590436 completed successfully.
+- Phase 1.6 Acceptance Tests job 163552600612 succeeded.
+
+#### Incorrect attribution
+
+Commit f8b6af8 is not the LIVE-06 operation.
+Its diff adds CORR-001 for LIVE-01 through LIVE-05 only.
+
+The previous STEP-020 attribution is therefore superseded by
+this evidence reconciliation. STEP-020 and all earlier entries
+remain unchanged.
+
+#### Approval provenance limitation
+
+The historical record contains an explicit user approval ("Setuju")
+and STEP-005 records that the operation was approved. However,
+the later transcript archive associates the approval with the
+incorrect f8b6af8 reference. This attribution discrepancy is
+recorded rather than concealed.
+
+#### Validation Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Historical operation commit | Passed | 0bd974f metadata and diff |
+| Append-only change | Passed | 52 additions, 0 deletions |
+| Historical STEP-003 preservation | Passed — bounded | STEP-005 post-commit record |
+| Matching CI | Passed | Run 52834590436, job 163552600612 |
+| f8b6af8 attribution | Corrected | Its actual diff |
+| Original historical prompt/response | Not Available | Transcript recovery archive |
+| FG-06 | Blocked | Complete historical transcript requirement remains |
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| LIVE-06 operation attribution | Incorrect / unresolved | Correct operation identified |
+| Append-only behavior | Unclear | Passed — bounded |
+| Transcript completeness | Incomplete | Still incomplete |
+| FG-06 | Blocked | Remains Blocked |
+
+#### Production Safety
+
+Documentation-only append. No deployment, preview, database,
+SQL, production access, workflow dispatch, manual rerun,
+merge, release, or publish is performed.
