@@ -1326,13 +1326,13 @@ test("AUD-08 — write permissions are blocked consistently by policy and source
 
 test("FG-03 — direct env expressions interpolated into shell propagate untrusted and secret taint", () => {
   const fixtures = [
-    'env:\\n  USER_INPUT: "${{ github.event.issue.title }}"\\njobs:\\n  check:\\n    steps:\\n      - run: echo "${{ env.USER_INPUT }}"\\n',
-    'jobs:\\n  check:\\n    env:\\n      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\\n    steps:\\n      - run: echo "${{ env.TOKEN }}"\\n',
-    'env:\\n  RAW: "${{ github.event.issue.title }}"\\n  ALIAS: "${{ env.RAW }}"\\njobs:\\n  check:\\n    steps:\\n      - run: echo "${{ env.ALIAS }}"\\n'
+    'env:\n  USER_INPUT: "${{ github.event.issue.title }}"\njobs:\n  check:\n    steps:\n      - run: echo "${{ env.USER_INPUT }}"\n',
+    'jobs:\n  check:\n    env:\n      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\n    steps:\n      - run: echo "${{ env.TOKEN }}"\n',
+    'env:\n  RAW: "${{ github.event.issue.title }}"\n  ALIAS: "${{ env.RAW }}"\njobs:\n  check:\n    steps:\n      - run: echo "${{ env.ALIAS }}"\n'
   ];
 
   for (const body of fixtures) {
-    const result = auditWorkflowSource("permissions:\\n  contents: read\\n" + body);
+    const result = auditWorkflowSource("permissions:\n  contents: read\n" + body);
     assert.equal(result.decision, "blocked");
     assert.match(result.findings.join(" "), /environment expression/i);
   }
