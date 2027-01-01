@@ -6,6 +6,7 @@ const skill = readFileSync(new URL("../../skills/DevTrack/SKILL.md", import.meta
 const guide = readFileSync(new URL("../../skills/DevTrack/references/WORKFLOW-PREPARATION.md", import.meta.url), "utf8");
 const template = readFileSync(new URL("../../skills/DevTrack/references/PROGRESS.template.md", import.meta.url), "utf8");
 const phasePlan = readFileSync(new URL("../../skills/DevTrack/references/phase-1.6-test-plan.md", import.meta.url), "utf8");
+const integrations = readFileSync(new URL("../../skills/DevTrack/references/INTEGRATIONS.md", import.meta.url), "utf8");
 
 test("all published skill reference files are present", () => {
   assert.ok(template.length > 0);
@@ -62,4 +63,39 @@ test("latest readiness records reconcile bounded behavioral and gate status", ()
   assert.match(behavioral, /Latest authoritative behavioral status/);
   assert.match(behavioral, /SQL execution remain Not Run/);
   assert.match(progress, /\[STEP-023\]/);
+});
+
+
+test("four integration contract is present in the skill and reference", () => {
+  for (const name of ["GitHub", "Linear", "Slack", "Context7"]) {
+    assert.match(skill, new RegExp(name, "i"));
+    assert.match(integrations, new RegExp(name, "i"));
+  }
+
+  assert.match(integrations, /Capability matrix/);
+  assert.match(integrations, /Availability gate/);
+  assert.match(integrations, /Source-of-truth rules/);
+});
+
+test("Linear and Slack mutations require exact approval", () => {
+  assert.match(integrations, /exact approval/i);
+  assert.match(integrations, /exact mutation/i);
+  assert.match(integrations, /exact message and destination/i);
+  assert.match(integrations, /Approval is operation-specific/i);
+});
+
+test("Context7 remains documentation-only", () => {
+  assert.match(integrations, /Context7[\\s\\S]*documentation lookup only/i);
+});
+
+test("cross-service evidence cannot substitute for authoritative evidence", () => {
+  assert.match(integrations, /Do not use one source as a substitute/i);
+  assert.match(integrations, /GitHub Actions conclusion/i);
+  assert.match(integrations, /Linear issue marked Done/i);
+});
+
+test("four-integration contract preserves skills-only runtime", () => {
+  assert.match(skill, /ChatGPT chat/i);
+  assert.match(skill, /no self-hosted runtime/i);
+  assert.match(integrations, /not a self-hosted agent/i);
 });
