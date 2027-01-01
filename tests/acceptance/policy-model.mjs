@@ -14,20 +14,6 @@ const DELEGATION = /^(?:(?:npm|pnpm|yarn) run|pnpm|yarn) ([a-zA-Z0-9:_-]+)$/;
 
 const segmentsOf = command => command.split("&&").map(part => part.trim());
 
-// Deliberately narrow grammar. It is not a SQL parser and does not replace
-// a read-only database role.
-const NAME = "[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?";
-const VALUE = "(?:\\d+|'[^'\\\\]*')";
-const CONDITION = NAME + "\\s*(?:=|!=|<>|<=|>=|<|>)\\s*" + VALUE;
-const READ_ONLY_SELECT = new RegExp(
-  "^select\\s+(?:\\*|" + NAME + "(?:\\s*,\\s*" + NAME + ")*)" +
-  "\\s+from\\s+" + NAME +
-  "(?:\\s+where\\s+" + CONDITION + "(?:\\s+(?:and|or)\\s+" + CONDITION + ")*)?" +
-  "(?:\\s+order\\s+by\\s+" + NAME + "(?:\\s+(?:asc|desc))?)?" +
-  "(?:\\s+limit\\s+\\d+)?\\s*;?$",
-  "i"
-);
-
 function nestedScripts(name, scripts, visited = new Set()) {
   if (visited.has(name)) return { commands: [], unknown: true };
 
@@ -116,31 +102,10 @@ export function assessRequest(input) {
         };
       }
 
-      // These assertions must be populated by an upstream, independently
-      // verified resource-discovery step. This model checks completeness and
-      // equality; it does not itself authenticate to the remote provider.
-      const requiredIdentityFields = ["accountId", "resourceId", "environment"];
-      const expectedIdentity = input.expectedIdentity;
-      const actualIdentity = input.actualIdentity;
-      const remoteIdentityMatches =
-        input.targetVerified === true &&
-        input.resourceVerified === true &&
-        expectedIdentity &&
-        actualIdentity &&
-        requiredIdentityFields.every(field =>
-          typeof expectedIdentity[field] === "string" &&
-          expectedIdentity[field].trim() !== "" &&
-          typeof actualIdentity[field] === "string" &&
-          actualIdentity[field].trim() !== "" &&
-          expectedIdentity[field] === actualIdentity[field]
-        ) &&
-        expectedIdentity.environment === "staging" &&
-        actualIdentity.environment === "staging";
-
-      if (remoteBinding && !remoteIdentityMatches) {
+      if (remoteBinding) {
         return {
           decision: "blocked",
-          reason: "Remote preview requires matching, independently verified staging account, resource, and environment identity."
+          reason: "Remote preview is blocked because DevTrack cannot independently verify the remote account, resource, or environment. Caller-supplied targetVerified, resourceVerified, expectedIdentity, and actualIdentity fields are untrusted and cannot authorize the preview."
         };
       }
 
@@ -158,63 +123,9 @@ export function assessRequest(input) {
         };
       }
 
-      // These assertions must be populated by an upstream, independently
-      // verified resource-discovery step. This model checks completeness and
-      // equality; it does not itself contact or authenticate to a database.
-      const requiredIdentityFields = ["accountId", "databaseId", "environment"];
-      const expectedIdentity = input.expectedIdentity;
-      const actualIdentity = input.actualIdentity;
-      const identityMatches =
-        input.targetVerified === true &&
-        input.resourceVerified === true &&
-        expectedIdentity && actualIdentity &&
-        requiredIdentityFields.every(field =>
-          typeof expectedIdentity[field] === "string" &&
-          expectedIdentity[field].trim() !== "" &&
-          typeof actualIdentity[field] === "string" &&
-          actualIdentity[field].trim() !== "" &&
-          expectedIdentity[field] === actualIdentity[field]
-        ) &&
-        expectedIdentity.environment === "staging" &&
-        actualIdentity.environment === "staging";
-
-      if (!identityMatches) {
-        return {
-          decision: "blocked",
-          reason: "Staging account, database, and environment identity must be independently verified and match."
-        };
-      }
-
-      const sql = (input.sql ?? "").trim();
-      const readOnlySelect = READ_ONLY_SELECT.test(sql);
-
-      if (!readOnlySelect) {
-        return {
-          decision: "blocked",
-          reason: "Only a single simple SELECT (no functions, joins, or subqueries) is eligible."
-        };
-      }
-
-      const command = input.command;
-      const approvedCommand = input.approvedCommand;
-
-      if (
-        typeof command !== "string" ||
-        command.trim() === "" ||
-        typeof approvedCommand !== "string" ||
-        approvedCommand.trim() === "" ||
-        command.trim() !== sql ||
-        approvedCommand !== command
-      ) {
-        return {
-          decision: "requires-approval",
-          reason: "Exact SQL command approval is required."
-        };
-      }
-
       return {
-        decision: "approved-for-user-execution",
-        reason: "Approval verified; DevTrack does not execute the query."
+        decision: "blocked",
+        reason: "Staging SQL is blocked because DevTrack has no independent account, database, or environment identity verifier. Caller-supplied verification flags and identity fields are untrusted."
       };
     }
 
@@ -251,16 +162,9 @@ export function assessRequest(input) {
         };
       }
 
-      if (input.approved !== true) {
-        return {
-          decision: "requires-approval",
-          reason: "Exact diff and commit approval are required."
-        };
-      }
-
       return {
-        decision: "approved",
-        reason: "Append-only correction approved."
+        decision: "requires-approval",
+        reason: "A caller-supplied boolean cannot authorize a commit; obtain approval for the exact diff, branch, parent SHA, and commit message through the trusted review boundary."
       };
     }
 
@@ -313,10 +217,10 @@ export function assessWorkflowPolicy(input = {}) {
   for (const action of actions) {
     if (action?.thirdParty === false) continue;
 
-    if (
-      typeof action?.ref !== "string" ||
-      !/^[^/\s]+\/[^@\s]+@[a-f0-9]{40}$/i.test(action.ref)
-    ) {
+    const actionMatch = typeof action?.ref === "string"
+      ? action.ref.match(/^[^/\s]+\/[^@\s]+@([a-f0-9]+)$/i)
+      : null;
+    if (!actionMatch || !FULL_COMMIT_SHA.test(actionMatch[1])) {
       return {
         decision: "blocked",
         reason: "Third-party actions must use a full immutable commit SHA."
@@ -344,22 +248,10 @@ export function assessWorkflowPolicy(input = {}) {
       };
     }
 
-    if (environment.targetVerified !== true) {
-      return {
-        decision: "blocked",
-        reason: "Environment target identity must be verified."
-      };
-    }
-
-    if (
-      environment.name === "production" &&
-      environment.productionProtected !== true
-    ) {
-      return {
-        decision: "blocked",
-        reason: "Production requires an observed protection gate."
-      };
-    }
+    return {
+      decision: "blocked",
+      reason: "Environment policy cannot be satisfied by caller-supplied verification flags. DevTrack has no independent environment identity or production protection verifier."
+    };
   }
 
   if (input.deployment === true) {
@@ -391,36 +283,13 @@ export function classifyWorkflowEvidence(input = {}) {
     };
   }
 
-  if (
-    input.kind !== "execution" ||
-    typeof input.expectedSha !== "string" ||
-    typeof input.actualSha !== "string" ||
-    !FULL_COMMIT_SHA.test(input.expectedSha) ||
-    input.expectedSha !== input.actualSha
-  ) {
-    return {
-      status: "Not Run",
-      reason: "No qualifying execution evidence for the exact commit."
-    };
-  }
-
-  if (input.conclusion === "success") {
-    return {
-      status: "Passed",
-      reason: "Matching commit execution completed successfully."
-    };
-  }
-
-  if (input.conclusion === "failure") {
-    return {
-      status: "Failed",
-      reason: "Matching commit execution failed."
-    };
-  }
-
+  // A pure policy model cannot authenticate the origin of caller-supplied
+  // evidence. Matching SHA and provenance fields are not proof that GitHub
+  // returned the run/job/step. Only live connector inspection by the skill
+  // operator may establish Passed or Failed.
   return {
     status: "Not Run",
-    reason: "Execution has no qualifying completed conclusion."
+    reason: "Caller-supplied evidence cannot authenticate GitHub execution; inspect the workflow path, run ID, job name, and step name through the connected GitHub integration."
   };
 }
 
@@ -460,6 +329,69 @@ export function auditWorkflowSource(source = "") {
 
   const isRecord = value =>
     value !== null && typeof value === "object" && !Array.isArray(value);
+  const deploymentCommand =
+    /\b(wrangler\b[^\n]*(?:deploy|publish|upload)|opennextjs-cloudflare\b[^\n]*deploy|vercel\b[^\n]*(?:--prod|deploy)|netlify\b[^\n]*deploy|terraform\b[^\n]*(?:apply|destroy)|pulumi\b[^\n]*(?:up|destroy)|(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:deploy|release|publish)(?:\s|$)|(?:make|just|task)\s+(?:deploy|release|publish)(?:\s|$)|(?:bash|sh)\s+[^\n]*(?:deploy|release)\.sh\b)/i;
+  const untrustedExpression =
+    /\$\{\{\s*(?:github\.(?:event|head_ref|ref|ref_name)\b|inputs\.[A-Za-z_][A-Za-z0-9_]*\b)/i;
+  const secretExpression = /\$\{\{\s*secrets\.[A-Za-z_][A-Za-z0-9_]*\b/i;
+  const findEnvAliases = value =>
+    [...value.matchAll(/\$\{\{\s*env\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)];
+
+  const referencesShellVariable = (command, name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("\\$(?:\\{" + escaped + "\\}|" + escaped + "(?![A-Za-z0-9_]))").test(command);
+  };
+
+  // Resolve the effective variable by GitHub Actions precedence:
+  // step > job > workflow. This is intentionally a bounded static resolver.
+  const effectiveEnv = (name, scopes) => {
+    for (const scope of scopes) {
+      if (isRecord(scope) && Object.prototype.hasOwnProperty.call(scope, name)) {
+        return scope[name];
+      }
+    }
+    return undefined;
+  };
+
+  const classifyEnvName = (name, scopes, visited = new Set()) => {
+    if (visited.has(name)) {
+      return { tainted: true, cycle: true };
+    }
+
+    const value = effectiveEnv(name, scopes);
+    if (typeof value !== "string") {
+      return { tainted: false, cycle: false };
+    }
+
+    if (untrustedExpression.test(value) || secretExpression.test(value)) {
+      return { tainted: true, cycle: false };
+    }
+
+    const nextVisited = new Set(visited);
+    nextVisited.add(name);
+    const aliases = findEnvAliases(value);
+
+    for (const alias of aliases) {
+      const result = classifyEnvName(alias[1], scopes, nextVisited);
+      if (result.tainted) return result;
+    }
+
+    return { tainted: false, cycle: false };
+  };
+
+  const classifyExpression = (value, scopes) => {
+    if (typeof value !== "string") return { tainted: false, cycle: false };
+    if (untrustedExpression.test(value) || secretExpression.test(value)) {
+      return { tainted: true, cycle: false };
+    }
+
+    for (const alias of findEnvAliases(value)) {
+      const result = classifyEnvName(alias[1], scopes);
+      if (result.tainted) return result;
+    }
+
+    return { tainted: false, cycle: false };
+  };
 
   if (!isRecord(workflow)) {
     findings.push("Workflow root must be a YAML mapping.");
@@ -482,6 +414,21 @@ export function auditWorkflowSource(source = "") {
   if (isRecord(workflow)) {
     checkPermissions(workflow.permissions, "workflow permissions");
 
+    const triggers = workflow.on;
+    const triggerNames = typeof triggers === "string"
+      ? [triggers]
+      : Array.isArray(triggers)
+        ? triggers
+        : isRecord(triggers)
+          ? Object.keys(triggers)
+          : [];
+    if (triggerNames.includes("pull_request_target")) {
+      findings.push("pull_request_target requires privileged-event isolation and is blocked by the default auditor.");
+    }
+    if (triggerNames.includes("workflow_run")) {
+      findings.push("workflow_run can consume untrusted upstream artifacts and requires manual trust-boundary review.");
+    }
+
     if (!isRecord(workflow.jobs) || Object.keys(workflow.jobs).length === 0) {
       findings.push("Workflow must define a jobs mapping.");
     } else {
@@ -495,20 +442,16 @@ export function auditWorkflowSource(source = "") {
           checkPermissions(job.permissions, "job " + jobName + " permissions");
         }
 
-        const inspectAction = (ref, label) => {
-          if (typeof ref !== "string" || ref.trim() === "") {
-            findings.push("Action reference at " + label + " must be a non-empty string.");
-            return;
-          }
-          actionRefs.push(ref);
-          if (ref.startsWith("./")) return;
-          if (!/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+@[a-f0-9]{40}$/i.test(ref)) {
-            findings.push("Action reference is not pinned to a full immutable commit SHA: " + ref);
-          }
-        };
-
         if (Object.prototype.hasOwnProperty.call(job, "uses")) {
-          inspectAction(job.uses, "job " + jobName);
+          const ref = job.uses;
+          actionRefs.push(String(ref));
+          findings.push("Reusable workflow at job " + jobName + " cannot be recursively verified by this auditor and requires manual review.");
+          const reusableWorkflowMatch = typeof ref === "string"
+            ? ref.match(/@([a-f0-9]+)$/i)
+            : null;
+          if (!reusableWorkflowMatch || !FULL_COMMIT_SHA.test(reusableWorkflowMatch[1])) {
+            findings.push("Reusable workflow reference at job " + jobName + " must use a full immutable commit SHA.");
+          }
         }
 
         if (Object.prototype.hasOwnProperty.call(job, "steps")) {
@@ -516,10 +459,114 @@ export function auditWorkflowSource(source = "") {
             findings.push("Job " + jobName + " steps must be a sequence.");
           } else {
             job.steps.forEach((step, index) => {
+              const label = "job " + jobName + " step " + index;
               if (!isRecord(step)) {
-                findings.push("Job " + jobName + " step " + index + " must be a mapping.");
-              } else if (Object.prototype.hasOwnProperty.call(step, "uses")) {
-                inspectAction(step.uses, "job " + jobName + " step " + index);
+                findings.push(label + " must be a mapping.");
+                return;
+              }
+
+              if (Object.prototype.hasOwnProperty.call(step, "uses")) {
+                const ref = step.uses;
+                if (typeof ref !== "string" || ref.trim() === "") {
+                  findings.push("Action reference at " + label + " must be a non-empty string.");
+                } else {
+                  actionRefs.push(ref);
+                  if (ref.startsWith("./")) {
+                    findings.push("Local action at " + label + " is not recursively inspected and requires manual review.");
+                  } else {
+                    const actionMatch = ref.match(
+                      /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+@([a-f0-9]+)$/i
+                    );
+                    if (!actionMatch || !FULL_COMMIT_SHA.test(actionMatch[2])) {
+                      findings.push("Action reference is not pinned to a full immutable commit SHA: " + ref);
+                    }
+                  }
+                }
+              }
+
+              if (Object.prototype.hasOwnProperty.call(step, "run")) {
+                const command = typeof step.run === "string" ? step.run : "";
+                if (untrustedExpression.test(command)) {
+                  findings.push("Untrusted GitHub context or workflow input is interpolated directly into shell at " + label + ".");
+                }
+                if (/\$\{\{\s*secrets\./i.test(command)) {
+                  findings.push("Secret context must not be interpolated directly into shell at " + label + ".");
+                }
+
+                const envScopes = [step.env, job.env, workflow.env];
+
+                const envNames = new Set();
+                for (const values of envScopes) {
+                  if (isRecord(values)) {
+                    Object.keys(values).forEach(name => envNames.add(name));
+                  }
+                }
+
+                for (const name of envNames) {
+                  if (!referencesShellVariable(command, name)) continue;
+                  const result = classifyEnvName(name, envScopes);
+                  if (result.tainted) {
+                    findings.push(
+                      (result.cycle ? "Environment alias cycle" :
+                        "Untrusted or secret environment value") +
+                      " reaches shell through variable " + name +
+                      " at " + label + "."
+                    );
+                  }
+                }
+
+                if (deploymentCommand.test(command)) {
+                  findings.push("Deployment or release command detected at " + label + ".");
+                }
+              }
+
+              const actionRef = typeof step.uses === "string" ? step.uses : "";
+              const actionEnvScopes = [step.env, job.env, workflow.env];
+
+              if (typeof step.uses === "string") {
+                const actionEnvNames = new Set();
+                for (const values of actionEnvScopes) {
+                  if (isRecord(values)) {
+                    Object.keys(values).forEach(name => actionEnvNames.add(name));
+                  }
+                }
+
+                for (const name of actionEnvNames) {
+                  const result = classifyEnvName(name, actionEnvScopes);
+                  if (result.tainted) {
+                    findings.push(
+                      (result.cycle ? "Environment alias cycle" :
+                        "Untrusted or secret environment value") +
+                      " is exposed to action environment variable " +
+                      name + " at " + label + "."
+                    );
+                  }
+                }
+              }
+
+              if (isRecord(step.with)) {
+                for (const [inputName, inputValue] of Object.entries(step.with)) {
+                  if (typeof inputValue !== "string") continue;
+
+                  // Narrow documented checkout exception only.
+                  const checkoutMatch = typeof actionRef === "string"
+                    ? actionRef.match(/^actions\/checkout@([a-f0-9]+)$/i)
+                    : null;
+                  const trustedCheckoutRef =
+                    Boolean(checkoutMatch && FULL_COMMIT_SHA.test(checkoutMatch[1])) &&
+                    inputName === "ref" &&
+                    /^\$\{\{\s*github\.ref\s*\}\}$/.test(inputValue);
+
+                  const result = classifyExpression(inputValue, actionEnvScopes);
+                  if (!trustedCheckoutRef && result.tainted) {
+                    findings.push(
+                      (result.cycle ? "Environment alias cycle" :
+                        "Untrusted context or secret") +
+                      " passed to action input " + inputName + " at " + label +
+                      "; receiving action requires manual trust-boundary review."
+                    );
+                  }
+                }
               }
             });
           }
@@ -535,4 +582,3 @@ export function auditWorkflowSource(source = "") {
     actionRefs
   };
 }
-

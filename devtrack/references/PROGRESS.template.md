@@ -186,3 +186,11 @@ gate or missing prerequisite prevents proceeding. Static review is
 | Step ID(s) | Archive path | Original pointer | Notes |
 |---|---|---|---|
 | [None] | [None] | [None] | [Add only after complete verbatim archive move] |
+
+### Evidence provenance reminder
+
+For each validation result, record the exact command or connector source,
+repository, branch, commit SHA, and relevant workflow/run/job/step identifiers.
+Use `Inspected` for static review. Use `Passed` or `Failed` only for
+qualifying observed execution. Caller-provided success claims and fixtures
+are not execution evidence.
