@@ -975,6 +975,48 @@ test("FG-03 — safe environment values do not create shell-flow findings", () =
   }
 });
 
+test("FG-03 — shell-specific environment syntax avoids cross-shell false positives", () => {
+  const cases = [
+    { runner: "ubuntu-latest", shell: "bash", command: 'echo "%TOKEN%"', expected: "review-required" },
+    { runner: "ubuntu-latest", shell: "bash", command: 'echo "!TOKEN!"', expected: "review-required" },
+    { runner: "ubuntu-latest", shell: "bash", command: 'echo "$TOKEN"', expected: "blocked" },
+    { runner: "windows-latest", shell: "pwsh", command: 'Write-Output "$TOKEN"', expected: "review-required" },
+    { runner: "windows-latest", shell: "pwsh", command: 'Write-Output "$env:TOKEN"', expected: "blocked" },
+    { runner: "windows-latest", shell: "cmd", command: 'echo "%TOKEN:~0,1%"', expected: "blocked" },
+    { runner: "windows-latest", shell: "cmd", command: 'echo "%TOKEN:old=new%"', expected: "blocked" },
+    { runner: "windows-latest", shell: "cmd", command: 'echo "!TOKEN!"', expected: "review-required" },
+    { runner: "windows-latest", shell: "cmd /V:ON", command: 'echo "!TOKEN!"', expected: "blocked" }
+  ];
+
+  for (const item of cases) {
+    const source =
+      "permissions:\n  contents: read\n" +
+      "jobs:\n  check:\n    runs-on: " + item.runner + "\n" +
+      "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+      "    steps:\n      - shell: '" + item.shell + "'\n" +
+      "        run: '" + item.command + "'\n";
+
+    assert.equal(auditWorkflowSource(source).decision, item.expected, item.command);
+  }
+});
+
+test("FG-03 — effective shell defaults follow step, job, then workflow precedence", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "defaults:\n  run:\n    shell: bash\n" +
+    "jobs:\n  check:\n    runs-on: ubuntu-latest\n" +
+    "    defaults:\n      run:\n        shell: pwsh\n" +
+    "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+    "    steps:\n" +
+    "      - run: 'Write-Output \"$env:TOKEN\"'\n" +
+    "      - shell: bash\n        run: 'echo \"%TOKEN%\"'\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "blocked");
+  assert.equal(result.findings.length, 1);
+  assert.match(result.findings[0], /variable TOKEN/);
+});
+
 test("FG-03 — longer variable names are not mistaken for the tainted variable", () => {
   const source =
     "permissions:\n  contents: read\n" +
