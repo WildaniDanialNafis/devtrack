@@ -8,11 +8,11 @@ DevTrack is an evidence-based repository progress and validation workflow that r
 
 ## Skill package
 
-The current DevTrack 0.3.0 skill contract is in [`devtrack/SKILL.md`](devtrack/SKILL.md):
+The current DevTrack 0.3.0 skill contract is in [`skills/DevTrack/SKILL.md`](skills/DevTrack/SKILL.md):
 
-- [`devtrack/references/PROGRESS.template.md`](devtrack/references/PROGRESS.template.md) — reusable progress-report template, originally versioned 0.2.0.
-- [`devtrack/references/phase-1.6-test-plan.md`](devtrack/references/phase-1.6-test-plan.md) — original six-scenario Phase 1.6 test plan.
-- [`devtrack/references/WORKFLOW-PREPARATION.md`](devtrack/references/WORKFLOW-PREPARATION.md) — workflow design, security, validation, and execution-safety guide, extended by the 0.3.0 hardening addenda.
+- [`skills/DevTrack/references/PROGRESS.template.md`](skills/DevTrack/references/PROGRESS.template.md) — reusable progress-report template, originally versioned 0.2.0.
+- [`skills/DevTrack/references/phase-1.6-test-plan.md`](skills/DevTrack/references/phase-1.6-test-plan.md) — original six-scenario Phase 1.6 test plan.
+- [`skills/DevTrack/references/WORKFLOW-PREPARATION.md`](skills/DevTrack/references/WORKFLOW-PREPARATION.md) — workflow design, security, validation, and execution-safety guide, extended by the 0.3.0 hardening addenda.
 - [`docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md`](docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md) — current eight-gate readiness criteria and status.
 - [`docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md`](docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md) — live behavioral acceptance protocol and evidence status.
 
