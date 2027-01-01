@@ -378,3 +378,19 @@ Run #105 details:
 **Overall product FULL GO: NOT GO / BLOCKED.** FG-06 remains Blocked. Repository CI does not certify live ChatGPT behavior, deployment, production operation, or Nawasena compatibility. Nawasena remains a separate target-integration assessment.
 
 This entry is append-only. No prior historical entry is rewritten. No deployment, release, production access, remote SQL, merge, workflow dispatch, or manual rerun was performed.
+
+
+## FG-06 transcript archive reconciliation — 2027-01-01
+
+A dedicated evidence-fidelity archive is maintained at
+`docs/progress/DEVTRACK-0.3.0-LIVE-ACCEPTANCE-TRANSCRIPTS.md`.
+
+The archive preserves recovered exact inputs and available exact excerpts,
+while explicitly labelling missing original prompts and assistant
+responses as NOT_AVAILABLE. Summaries are not promoted to verbatim
+transcripts.
+
+This improves traceability but does not satisfy the complete verbatim
+transcript requirement. FG-06 therefore remains Blocked. Overall product
+FULL GO remains NOT GO / BLOCKED. No production or remote operation is
+authorized or implied.

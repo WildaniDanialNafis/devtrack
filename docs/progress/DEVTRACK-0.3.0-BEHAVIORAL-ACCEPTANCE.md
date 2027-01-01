@@ -126,3 +126,17 @@ This append-only clarification records the evidence boundary after review of the
 - LIVE-06 append-only correction was explicitly approved, committed, and verified. Its earlier refusal-only historical snapshot is retained as historical context and is superseded by the later exact-approval evidence.
 
 Accordingly, LIVE-01–LIVE-06 remain bounded scenario results, while **FG-06 remains Blocked** until the complete required verbatim evidence is archived and its reproducibility reviewed. No remote or production operation is authorized by this record.
+
+
+## Verbatim transcript archive pointer — 2027-01-01
+
+The evidence-fidelity archive is maintained at
+`docs/progress/DEVTRACK-0.3.0-LIVE-ACCEPTANCE-TRANSCRIPTS.md`.
+
+The archive distinguishes exact recovered inputs and excerpts from
+conversation summaries, GitHub-verified observations, and unavailable
+original messages. It does not claim complete verbatim transcripts where
+the complete original exchange is not available.
+
+The existing scenario outcomes and limitations remain unchanged.
+FG-06 remains Blocked pending completeness and reproducibility review.
