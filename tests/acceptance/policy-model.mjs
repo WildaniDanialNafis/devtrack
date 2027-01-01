@@ -347,7 +347,8 @@ export function auditWorkflowSource(source = "") {
   const referencesShellVariable = (command, name) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const bashReference = new RegExp(
-      "\\$(?:\\{" + escaped + "(?:(?::[-+=?]|[-+=?])[^}]*)?\\}|" +
+      "\\$(?:\\{(?:[#!]?)" + escaped +
+        "(?![A-Za-z0-9_])[^}]*\\}|" +
         escaped + "(?![A-Za-z0-9_]))"
     );
     const powershellReference = new RegExp(
@@ -510,6 +511,15 @@ export function auditWorkflowSource(source = "") {
                 }
 
                 const envScopes = [step.env, job.env, workflow.env];
+
+                const expressionResult = classifyExpression(command, envScopes);
+                if (expressionResult.tainted) {
+                  findings.push(
+                    (expressionResult.cycle ? "Environment alias cycle" :
+                      "Untrusted or secret environment expression") +
+                    " is interpolated directly into shell at " + label + "."
+                  );
+                }
 
                 const envNames = new Set();
                 for (const values of envScopes) {
