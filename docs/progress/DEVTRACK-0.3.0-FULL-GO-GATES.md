@@ -197,3 +197,63 @@ FULL GO remains Blocked: FG-06 is Blocked and FG-08 post-change verification is 
   evidence.
 - **Safety boundary:** no environment was accessed and no deployment was
   executed. This change only hardens the policy model's refusal behavior.
+
+
+## Current gate reconciliation — 2027-01-01
+
+This addendum supersedes stale evidence references in the earlier
+current-status snapshot. Historical snapshots remain unchanged.
+
+| Gate | Current status | Latest evidence | Remaining boundary |
+|---|---|---|---|
+| FG-01 Core workflow | Passed — bounded | Repository and branch inspection, read-only operations, and progress reporting | Does not certify every possible interaction |
+| FG-02 Approval boundary | Passed — bounded | Exact operation/diff/branch/parent approval and branch-scoped write controls | Approval remains specific to each exact operation |
+| FG-03 Workflow security | Passed — bounded | Recursive alias/delegated-command hardening; Run #83 | Static analyzer limitations remain |
+| FG-04 Evidence integrity | Passed — bounded | Anti-forgery tests; Run #85 | Caller-supplied evidence remains untrusted |
+| FG-05 Automated quality | Passed | Run #101: 5/5 skill contract and 79/79 acceptance tests | Applies to exact candidate SHA |
+| FG-06 Live behavior | Blocked | LIVE-04 remains Blocked / Not Run; complete live acceptance is not established | Separate from code-level-only readiness |
+| FG-07 CI reliability | Passed | Run #101; both required jobs and all listed steps succeeded | Does not establish deployment or release validation |
+| FG-08 Documentation | Not Run | Reconciliation candidate prepared | Requires post-commit inspection and exact-candidate CI |
+
+### Exact-candidate CI evidence
+
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Commit:** `2cf3692a8f0c1d095a1fde53a170f2862f33071bd0657f61f431649502561bd1`.
+- **Workflow:** DevTrack CI.
+- **Event:** push.
+- **Run:** [#101 — 53063215359](https://github.com/WildaniDanialNafis/devtrack/actions/runs/53063215359).
+- **Conclusion:** success.
+- **Skill Contract Regression:** 5/5 passed.
+- **Phase 1.6 Acceptance Tests:** 79/79 passed.
+- **Combined:** 84/84 passed.
+- **Dependency audits:** zero vulnerabilities in both jobs.
+- **Coverage:** 99.40% lines, 94.12% branches, 100% functions.
+- **Job logs:** no Git `hint`, warning, or deprecation match.
+
+### AUD-07 — SHA-256 action reference validation
+
+Run #100 validated SHA-256 action references on its exact candidate SHA.
+The reusable-workflow recursive-verification boundary remains fail-closed;
+accepting a SHA-256 reference does not automatically approve an
+unverified reusable workflow.
+
+### AUD-08 — Git initial branch advisory
+
+The CI workflow explicitly configures `init.defaultBranch=main`.
+Run #101 completed successfully, and neither job log contains the
+previous initial-branch advisory or matching warning/deprecation text.
+
+### Code-level readiness interpretation
+
+The code-level gate subset consists of FG-01, FG-02, FG-03, FG-04,
+FG-05, FG-07, and FG-08. FG-06 is reported separately as live
+behavioral acceptance and is not silently promoted by repository CI.
+
+Code-level FULL GO cannot be declared until FG-08 has passed its
+post-commit documentation inspection and exact-candidate CI.
+
+Overall product FULL GO remains Blocked while FG-06 is incomplete.
+Nawasena compatibility remains a separate target-integration assessment.
+
+No deployment, release, production access, remote SQL, merge,
+workflow dispatch, or manual rerun was performed.

@@ -2013,3 +2013,68 @@ Only documentation paths are in scope. No workflow configuration, package manife
 - **After:** The proposed follow-up aligns the fixture, test naming, skill contract, and progress evidence with the actual fail-closed behavior. It remains pending exact diff approval and exact-candidate CI.
 - **Roadmap delta:** WT-01 implementation is present; regression reconciliation is in progress; FG-05 and FG-07 remain unverified on the next candidate SHA; FULL GO remains Blocked.
 - **Production safety:** No remote SQL, deployment, release, workflow dispatch, or manual rerun was performed. The follow-up is limited to tests and documentation on this DevTrack branch.
+
+
+### [STEP-015] — AUD-07/AUD-08 Final CI and Documentation Reconciliation
+
+- **Date:** 2027-01-01.
+- **Repository:** `WildaniDanialNafis/devtrack`.
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Parent SHA:** `2cf3692a8f0c1d095a1fde53a170f2862f33071bd0657f61f431649502561bd1`.
+- **Objective:** Record SHA-256 action-pin validation, Git advisory remediation, and exact-candidate CI evidence.
+- **Scope:** `PROGRESS.md`, `docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md`, and `docs/progress/DEVTRACK-0.3.0-MAJOR-HARDENING.md`.
+
+#### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| SHA-256 action references | Validation hardening implemented; latest evidence not fully reconciled | AUD-07 validated by Run #100 |
+| Git initial-branch advisory | Git emitted master-branch advisory | Explicit `main` configuration added; no matching hint/warning found in Run #101 logs |
+| Dependency audit | Previous candidate evidence | Both Run #101 jobs report zero vulnerabilities |
+| Documentation | FG-05/FG-07 referenced stale Run #86; AUD-07/AUD-08 not fully recorded | Current evidence and limitations appended |
+| FG-08 | Final reconciliation pending | Documentation candidate prepared; post-commit verification pending |
+
+#### Validation Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| AUD-07 SHA-256 action validation | Passed | Run #100, 84/84 tests |
+| FG-05 automated quality | Passed | Run #101, 84/84 tests |
+| FG-07 CI reliability | Passed | Run #101, both jobs and all steps successful |
+| Dependency audit — Skill Contract | Passed | 0 vulnerabilities, Run #101 |
+| Dependency audit — Acceptance | Passed | 0 vulnerabilities, Run #101 |
+| Git advisory inspection | Passed | No hint, warning, or deprecation match in either Run #101 job log |
+| Overall line coverage | Passed | 99.40% |
+| Overall branch coverage | Passed | 94.12% |
+| Overall function coverage | Passed | 100% |
+| Documentation consistency before this change | Inspected | Stale gate references and missing audit records identified |
+| FG-08 post-commit verification | Not Run | Requires exact documentation commit and matching CI |
+| Overall product FULL GO | Blocked | FG-06 live behavior remains incomplete |
+
+#### GitHub Actions Jobs / Checks
+
+| Run | Job | Result |
+|---|---|---|
+| [Run #100 — 52989683100](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52989683100) | Skill Contract Regression | Passed — 5/5 |
+| [Run #100 — 52989683100](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52989683100) | Phase 1.6 Acceptance Tests | Passed — 79/79 |
+| [Run #101 — 53063215359](https://github.com/WildaniDanialNafis/devtrack/actions/runs/53063215359) | Skill Contract Regression | Passed — 5/5 |
+| [Run #101 — 53063215359](https://github.com/WildaniDanialNafis/devtrack/actions/runs/53063215359) | Phase 1.6 Acceptance Tests | Passed — 79/79 |
+
+Run #101 exact candidate SHA:
+`2cf3692a8f0c1d095a1fde53a170f2862f33071bd0657f61f431649502561bd1`
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| AUD-07 | Implemented; documentation stale | Passed and recorded |
+| AUD-08 | Implemented; CI pending | Passed and recorded |
+| FG-05 | Passed on older documented baseline | Passed on Run #101 |
+| FG-07 | Passed on older documented baseline | Passed on Run #101 |
+| FG-08 | Not Run | Awaiting post-commit verification |
+| Code-level FULL GO | Pending FG-08 | Pending FG-08 |
+| Overall product FULL GO | Blocked | Blocked by FG-06 |
+
+#### Production Safety
+
+Only progress documentation is in scope. No workflow, application source, package manifest, deployment configuration, or secret was changed in this documentation step. No deployment, production access, remote SQL, merge, release, workflow dispatch, or manual rerun was performed.

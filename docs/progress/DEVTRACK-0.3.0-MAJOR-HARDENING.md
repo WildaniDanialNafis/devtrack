@@ -97,3 +97,59 @@ This result does not certify live ChatGPT behavior and does not grant FULL GO. N
 FG-04 is Passed within the tested anti-forgery and exact-candidate CI scope. Caller-supplied provenance and status fields do not authenticate GitHub execution. The skill must inspect connector-returned workflow run, job, and step records before classifying execution evidence.
 
 This result does not certify live ChatGPT behavior, does not establish every possible evidence path, and does not grant FULL GO. FG-06 and remaining gate work are still required. No deployment, production access, remote SQL, merge, release, workflow dispatch, or manual rerun was performed.
+
+
+## AUD-07 — SHA-256 immutable action reference validation
+
+- **Date:** 2026-12-31.
+- **Branch:** `devtrack/0.3.0-major-hardening`.
+- **Validated candidate:** `3b84d095f2ebd4a540d5636a2058e104334626d49acb44db7e0658e44255f993`.
+- **Run:** [#100 — 52989683100](https://github.com/WildaniDanialNafis/devtrack/actions/runs/52989683100).
+- **Skill Contract Regression:** 5/5 passed.
+- **Phase 1.6 Acceptance Tests:** 79/79 passed.
+- **Combined:** 84/84 passed.
+- **Dependency audits:** zero vulnerabilities in both jobs.
+
+The action-reference validator supports full immutable SHA-1 and
+SHA-256 references through the shared full-commit-SHA validation rule.
+The regression suite confirms SHA-256 references are not incorrectly
+rejected by a 40-character-only check.
+
+Reusable workflows remain blocked when recursive verification is
+unavailable. SHA-256 recognition does not bypass that trust boundary.
+
+## AUD-08 — Explicit Git initial branch configuration
+
+- **Date:** 2027-01-01.
+- **Parent:** `3b84d095f2ebd4a540d5636a2058e104334626d49acb44db7e0658e44255f993`.
+- **Commit:** `2cf3692a8f0c1d095a1fde53a170f2862f33071bd0657f61f431649502561bd1`.
+- **Changed file:** `.github/workflows/ci.yml`.
+- **Change:** Set `init.defaultBranch=main` through workflow-level Git
+  configuration environment variables.
+- **Exact-candidate CI:** [Run #101 — 53063215359](https://github.com/WildaniDanialNafis/devtrack/actions/runs/53063215359).
+- **Conclusion:** success.
+- **Jobs:** Skill Contract Regression 5/5; Phase 1.6 Acceptance Tests 79/79.
+- **Dependency audits:** zero vulnerabilities in both jobs.
+- **Coverage:** 99.40% lines, 94.12% branches, 100% functions.
+- **Log review:** no matching Git initial-branch hint, warning, or
+  deprecation output in either job.
+
+AUD-08 is Passed for the observed Run #101 execution. This is CI
+evidence for the workflow change, not a claim about every possible
+runner or external environment.
+
+## Current validation summary — 2027-01-01
+
+| Check | Status | Evidence |
+|---|---|---|
+| AUD-07 SHA-256 validation | Passed | Run #100 |
+| AUD-08 Git advisory remediation | Passed | Run #101 |
+| Skill Contract Regression | Passed | Run #101, 5/5 |
+| Phase 1.6 Acceptance Tests | Passed | Run #101, 79/79 |
+| Dependency audits | Passed | Zero vulnerabilities in both jobs |
+| CI warning/advisory inspection | Passed | No matching hint/warning/deprecation output |
+| Documentation reconciliation | Not Run | Exact documentation commit pending |
+| Deployment / production verification | Not Run | Prohibited and outside scope |
+
+No deployment, release, production access, remote SQL, merge,
+workflow dispatch, or manual rerun was performed.
