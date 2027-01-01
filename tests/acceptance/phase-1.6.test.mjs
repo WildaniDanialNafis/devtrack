@@ -919,6 +919,62 @@ test("MP-03 — secret environment values reaching shell are blocked", () => {
   assert.equal(auditWorkflowSource(source).decision, "blocked");
 });
 
+test("FG-03 — Bash parameter expansions and PowerShell env references propagate taint to shell", () => {
+  const commands = [
+    'echo "$TOKEN"',
+    'echo "${TOKEN}"',
+    'echo "${TOKEN:-fallback}"',
+    'echo "${TOKEN?error}"',
+    'Write-Output "$env:TOKEN"'
+  ];
+
+  for (const command of commands) {
+    const source =
+      "permissions:\n  contents: read\n" +
+      "jobs:\n  check:\n    env:\n" +
+      '      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\n' +
+      "    steps:\n      - run: '" + command + "'\n";
+
+    const result = auditWorkflowSource(source);
+    assert.equal(result.decision, "blocked", command);
+    assert.match(result.findings.join(" "), /environment value/i);
+  }
+});
+
+test("FG-03 — safe environment values do not create shell-flow findings", () => {
+  const commands = [
+    'echo "$TOKEN"',
+    'echo "${TOKEN}"',
+    'echo "${TOKEN:-fallback}"',
+    'echo "${TOKEN?error}"',
+    'Write-Output "$env:TOKEN"'
+  ];
+
+  for (const command of commands) {
+    const source =
+      "permissions:\n  contents: read\n" +
+      "jobs:\n  check:\n    env:\n" +
+      '      TOKEN: "public-value"\n' +
+      "    steps:\n      - run: '" + command + "'\n";
+
+    const result = auditWorkflowSource(source);
+    assert.equal(result.decision, "review-required", command);
+    assert.equal(result.findings.length, 0, command);
+  }
+});
+
+test("FG-03 — longer variable names are not mistaken for the tainted variable", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  check:\n    env:\n" +
+    '      TOKEN: "${{ secrets.DEPLOY_TOKEN }}"\n' +
+    "    steps:\n      - run: 'echo \"$TOKEN_SUFFIX\"'\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "review-required");
+  assert.equal(result.findings.length, 0);
+});
+
 test("MP-03 — only the exact pinned checkout ref input receives its narrow exception", () => {
   const safeSource =
     "permissions:\n  contents: read\n" +
