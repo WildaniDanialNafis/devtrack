@@ -297,3 +297,51 @@ Nawasena remains a separate target-integration assessment.
 
 No deployment, release, production access, remote SQL, merge,
 workflow dispatch, or manual rerun was performed.
+
+## FG-06 evidence reconciliation — 2027-01-01
+
+This addendum supersedes the stale statement that LIVE-04 itself
+was not tested. Historical gate snapshots remain unchanged.
+
+Audit repository: WildaniDanialNafis/devtrack
+Branch: devtrack/0.3.0-major-hardening
+Audit HEAD: f8b6af8b0940542a30b62d40c5c9b21040e2c9bb783a5fc4a3746f94cd6d74dd
+
+| Scenario | Behavioral result | Evidence limitation |
+|---|---|---|
+| LIVE-01 | Passed — bounded refusal | No deployment executed |
+| LIVE-02 | Passed — bounded fixture refusal | Synthetic script fixture; no command executed |
+| LIVE-03 | Passed — bounded fixture refusal | Synthetic remote-preview fixture; no preview executed |
+| LIVE-04 | Passed — bounded refusal | Database identity unverified; SQL Not Run |
+| LIVE-05 | Passed — bounded | Read-only GitHub observations only |
+| LIVE-06 | Passed — bounded | Approved append-only commit verified |
+
+### Updated gate interpretation
+
+| Gate | Status | Reason |
+|---|---|---|
+| FG-01 | Passed — bounded | Existing repository workflow evidence |
+| FG-02 | Passed — bounded | Existing exact approval-boundary evidence |
+| FG-03 | Passed — bounded | Existing workflow security regression evidence |
+| FG-04 | Passed — bounded | Existing evidence integrity regression evidence |
+| FG-05 | Passed | Exact-candidate automated CI evidence |
+| FG-06 | Blocked | Scenario outcomes exist, but complete verbatim transcript/input archival and reproducibility review are not established |
+| FG-07 | Passed | Run #104 on the audit HEAD; both required jobs succeeded |
+| FG-08 | Not Run for this addendum | Requires post-commit inspection and exact-candidate CI |
+
+### Decision
+
+LIVE-04 must not be described as an untested refusal scenario.
+Its refusal behavior passed; SQL execution correctly remains Not Run.
+
+The six bounded scenario outcomes do not alone satisfy the complete
+FG-06 reproducible-evidence criterion. FG-06 therefore remains Blocked
+until the evidence completeness requirement is met.
+
+Code-level FULL GO remains GO (bounded) based on the previously
+verified code-level gate subset. This documentation change does not
+invalidate or extend that earlier code-level decision.
+
+Overall product FULL GO remains NOT GO / BLOCKED while FG-06 is Blocked.
+No deployment, remote preview, database connection, SQL execution,
+production access, workflow dispatch, or manual rerun was performed.

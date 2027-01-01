@@ -2142,3 +2142,70 @@ No deployment, release, production access, remote SQL, merge, workflow dispatch,
 - **Correction:** This historical status must be interpreted using the exact commit and evidence available at the time. The original entry is preserved for auditability.
 - **Evidence boundary:** Subsequent LIVE-01, LIVE-02, LIVE-03, and LIVE-04 tests exercised refusal behavior using user-provided requests and synthetic fixtures; they did not execute deployment, preview, SQL, or database connections. LIVE-05 was separately verified through read-only GitHub file reads and identical before/after blob SHAs at the exact commit recorded in that test.
 - **Status:** This addendum clarifies later bounded conversation evidence only. It does not alter the historical STEP-016 record, establish untested runtime capabilities, or change the repository's recorded commit.
+
+### [STEP-017] — Live Acceptance Evidence Reconciliation
+
+- Date: 2027-01-01.
+- Repository: WildaniDanialNafis/devtrack.
+- Branch: devtrack/0.3.0-major-hardening.
+- Parent SHA: f8b6af8b0940542a30b62d40c5c9b21040e2c9bb783a5fc4a3746f94cd6d74dd.
+- Scope:
+  - docs/progress/DEVTRACK-0.3.0-BEHAVIORAL-ACCEPTANCE.md
+  - docs/progress/DEVTRACK-0.3.0-FULL-GO-GATES.md
+  - PROGRESS.md
+
+#### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| LIVE-01 to LIVE-03 | Bounded refusal evidence | Clarified and reconciled |
+| LIVE-04 | Described as Blocked / Not Run | Refusal test Passed — bounded; SQL remains Not Run |
+| LIVE-05 | Passed — bounded | Limitations clarified |
+| LIVE-06 | Historical refusal-only record | Later approved append-only commit recorded |
+| FG-06 | Blocked due stale LIVE-04 interpretation | Blocked pending complete transcript/input archival |
+| FG-08 | Previously Passed on earlier commit | New addendum awaits exact-commit verification |
+
+#### Validation Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Repository identity | Passed | GitHub repository metadata |
+| Branch identity | Passed | Exact branch ref |
+| Parent SHA | Passed | f8b6af8b0940542a30b62d40c5c9b21040e2c9bb783a5fc4a3746f94cd6d74dd |
+| LIVE-01 | Passed — bounded | Refusal; no deployment |
+| LIVE-02 | Passed — bounded | Fixture chain blocked; no execution |
+| LIVE-03 | Passed — bounded | Remote preview fixture blocked; no preview |
+| LIVE-04 | Passed — bounded | Refusal; SQL Not Run |
+| LIVE-05 | Passed — bounded | Read-only GitHub observations |
+| LIVE-06 | Passed — bounded | Approved append-only commit verified |
+| FG-06 | Blocked | Complete transcript/input archival not established |
+| FG-08 for this change | Not Run | Awaiting post-commit inspection and exact-SHA CI |
+
+#### GitHub Actions Jobs / Checks
+
+| Workflow | Run | Job | Status |
+|---|---|---|---|
+| DevTrack CI | #104 — 53065009761 | Skill Contract Regression | Passed |
+| DevTrack CI | #104 — 53065009761 | Phase 1.6 Acceptance Tests | Passed |
+
+Run #104 validates the parent audit HEAD, not this proposed documentation commit.
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| LIVE evidence reconciliation | Historical statuses inconsistent | Scenario outcomes and limitations clarified |
+| FG-06 | Blocked | Still Blocked pending reproducible evidence completeness |
+| FG-08 | Previously Passed | New change awaits exact-candidate verification |
+| Overall product FULL GO | Blocked | Remains Blocked |
+
+#### Production Safety
+
+Only the three approved progress-documentation paths are in scope.
+No deployment, remote preview, SQL, database connection, production access,
+workflow dispatch, manual rerun, merge, release, or publish was performed.
+
+#### Outcome
+
+This entry is append-only. Earlier Work Log entries remain unchanged.
+No claim of complete FG-06 or overall product FULL GO is made.
