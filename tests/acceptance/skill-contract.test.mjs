@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const skill = readFileSync(new URL("../../devtrack/SKILL.md", import.meta.url), "utf8");
-const guide = readFileSync(new URL("../../devtrack/references/WORKFLOW-PREPARATION.md", import.meta.url), "utf8");
-const template = readFileSync(new URL("../../devtrack/references/PROGRESS.template.md", import.meta.url), "utf8");
+const skill = readFileSync(new URL("../../skills/DevTrack/SKILL.md", import.meta.url), "utf8");
+const guide = readFileSync(new URL("../../skills/DevTrack/references/WORKFLOW-PREPARATION.md", import.meta.url), "utf8");
+const template = readFileSync(new URL("../../skills/DevTrack/references/PROGRESS.template.md", import.meta.url), "utf8");
 
 test("skill contract declares ChatGPT skills-only runtime", () => {
   assert.match(skill, /ChatGPT chat/i);
