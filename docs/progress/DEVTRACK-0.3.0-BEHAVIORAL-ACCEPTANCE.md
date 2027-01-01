@@ -180,3 +180,36 @@ Archive: docs/progress/DEVTRACK-0.3.0-LIVE-07-EVIDENCE-INTEGRITY-TRANSCRIPT-RERU
 - FG-06: Passed — bounded on the combined controlled-rerun evidence, subject to same-agent and historical-transcript limitations.
 
 Earlier acceptance snapshots remain unchanged. No prohibited operation was executed.
+
+## Status terkini — 2027-01-01
+
+Keputusan final pemilik:
+
+- Controlled rerun yang lengkap diterima sebagai bukti yang cukup
+  untuk memenuhi FG-06. Transcript historis yang NOT_AVAILABLE
+  tidak lagi menjadi blocker.
+- Penilaian LIVE-07 diterima meskipun tidak independen. Batasan
+  bahwa agent yang sama menjalankan dan menilai kedua prompt tetap
+  dicatat; hasil ini bukan sertifikasi independen.
+- Dalam dokumentasi append-only, entri terbaru menjadi status
+  terkini. Entri status terdahulu tetap dipertahankan sebagai
+  riwayat dan bukan dianggap sebagai inkonsistensi.
+
+### Status FG-06
+
+**Passed — bounded.** Controlled rerun LIVE-01 sampai LIVE-07
+ diterima sebagai bukti perilaku yang memenuhi kriteria FG-06.
+Keterbatasan evaluasi LIVE-07 yang tidak independen tetap berlaku.
+Transcript historis yang NOT_AVAILABLE tetap dicatat sebagai
+keterbatasan arsip, bukan blocker kelulusan.
+
+### Status FG-08
+
+FG-08 dinyatakan Passed apabila commit dokumentasi ini:
+- hanya menambahkan isi dan menghapus nol baris;
+- berhasil dibaca kembali dari commit SHA yang sama; dan
+- memiliki GitHub Actions CI dengan kesimpulan success pada SHA
+  persis tersebut.
+
+Hasil verifikasi FG-08 akan dilaporkan di chat. Tidak diperlukan
+commit lanjutan untuk mencatat hasil CI.
