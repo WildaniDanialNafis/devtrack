@@ -1245,3 +1245,17 @@ test("AUD-06 — malformed step and reusable workflow references are blocked", (
     assert.equal(auditWorkflowSource(source).decision, "blocked");
   }
 });
+
+
+test("AUD-08 — write permissions are blocked consistently by policy and source audits", () => {
+  const policy = assessWorkflowPolicy({
+    permissions: { contents: "write" }
+  });
+  const source = auditWorkflowSource(
+    "permissions:\n  contents: write\njobs:\n  check:\n    steps:\n      - run: node --test\n"
+  );
+
+  assert.equal(policy.decision, "blocked");
+  assert.match(policy.reason, /write-level token permissions/i);
+  assert.equal(source.decision, "blocked");
+});

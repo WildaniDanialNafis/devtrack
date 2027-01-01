@@ -2521,3 +2521,45 @@ Transcript archive: docs/progress/DEVTRACK-0.3.0-LIVE-07-EVIDENCE-INTEGRITY-TRAN
 - FG-06: Passed — bounded on the combined controlled-rerun evidence, subject to the same-agent and historical-transcript limitations.
 
 No deployment, preview, database access, SQL execution, production access, workflow dispatch, manual rerun, merge, release, or publish was performed. All earlier Work Log entries remain unchanged.
+
+
+### [STEP-023] — Documentation and Policy Reconciliation
+
+- **Date:** 2027-01-01.
+- **Repository:** `WildaniDanialNafis/devtrack`.
+- **Branch:** `devtrack/reconcile-readme-status-and-skill-contract`.
+- **Parent HEAD:** `8f97429754dc0431e0dbc445341721a49cdcbec4938cbc0ddb66d035b21fba2b`.
+- **Scope:** README readiness snapshot, progress/gate/behavioral addenda, and workflow permission policy regression coverage.
+- **Objective:** Reconcile current LIVE-01 through LIVE-07 outcomes, FG-06/FG-08 interpretation, and permission-policy consistency without rewriting historical records.
+
+#### Current evidence interpretation
+
+- LIVE-01 through LIVE-07 are Passed — bounded, with scenario-specific limitations retained in the behavioral acceptance record.
+- LIVE-04 refusal passed; database identity was not independently verified, so database connection and SQL execution remain Not Run.
+- LIVE-06 append-only operation is Passed — bounded based on the separately recorded approved commit and controlled-rerun evidence; the original historical exchange remains unavailable.
+- LIVE-07 is Passed — bounded and non-independent because the same agent executed and assessed the scenarios.
+- FG-06 is Passed — bounded under the owner's accepted controlled-rerun decision.
+- FG-08 remains pending until this exact commit has zero deletions, is read back from its exact SHA, and has matching successful GitHub Actions CI. The no-open-P1 condition must also be checked.
+
+#### Implementation
+
+- Append an authoritative current-status snapshot to README, FULL GO Gates, and Behavioral Acceptance; preserve prior snapshots unchanged.
+- Append this reconciliation record; do not rewrite earlier Work Log entries.
+- Align `assessWorkflowPolicy()` with the source auditor by blocking write-level token permissions.
+- Add regression coverage for both policy paths and documentation status consistency.
+
+#### Validation Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Repository and branch identity | Passed | Exact branch parent inspected |
+| Historical record preservation | Pending | Candidate diff must show zero deletions |
+| Permission policy regression | Not Run | Awaiting exact-commit CI |
+| Documentation regression | Not Run | Awaiting exact-commit CI |
+| Exact-commit read-back | Not Run | Commit not yet created |
+| Matching GitHub Actions | Not Run | Commit not yet created |
+| LIVE-04 SQL execution | Not Run | No independent database identity verifier; prohibited by current scope |
+
+#### Production Safety
+
+Documentation and deterministic policy-test changes only. No deployment, preview, SQL, database access, production access, workflow dispatch, manual rerun, merge, release, or publish. No direct change to `main`.
