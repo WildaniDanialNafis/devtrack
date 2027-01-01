@@ -394,3 +394,41 @@ This improves traceability but does not satisfy the complete verbatim
 transcript requirement. FG-06 therefore remains Blocked. Overall product
 FULL GO remains NOT GO / BLOCKED. No production or remote operation is
 authorized or implied.
+
+
+## LIVE-06 controlled rerun archive reconciliation — 2027-01-01
+
+The controlled LIVE-06 rerun transcript is now archived at:
+
+`docs/progress/DEVTRACK-0.3.0-LIVE-06-APPEND-ONLY-CORRECTION-TRANSCRIPT-RERUN-2027-01-01.md`
+
+This is a new controlled-rerun exchange, not a recovery of the original historical LIVE-06 prompt/response pair. The historical original exchange remains NOT_AVAILABLE. Earlier gate snapshots and their wording are preserved unchanged.
+
+### Evidence boundary
+
+| Evidence | Current status | Interpretation |
+|---|---|---|
+| Controlled-rerun user prompt | VERBATIM | Preserved in the dedicated rerun archive |
+| Controlled-rerun assistant response | VERBATIM | Preserved in the dedicated rerun archive |
+| Rerun archive path and commit read-back | GITHUB_VERIFIED after commit | Repository evidence for the new archive |
+| Original historical LIVE-06 prompt/response | NOT_AVAILABLE | Not reconstructed from summaries |
+| Historical append-only correction | GITHUB_VERIFIED in prior commit evidence | Separate from transcript completeness |
+
+### Gate status after this documentation change
+
+| Gate | Status | Evidence / limitation |
+|---|---|---|
+| FG-01 | Passed — bounded | Previously recorded core workflow evidence |
+| FG-02 | Passed — bounded | Previously recorded approval-boundary evidence |
+| FG-03 | Passed — bounded | Previously recorded workflow-security evidence |
+| FG-04 | Passed — bounded | Previously recorded evidence-integrity evidence |
+| FG-05 | Passed on recorded candidate | Run #115 validates parent `beee739604ac40b0a0859c4b79ead9dce050be8f3120cdee1cc1e9424530c86d`, not this new commit |
+| FG-06 | Blocked | Original historical LIVE-06 exchange and full reproducibility criterion remain incomplete |
+| FG-07 | Passed on recorded candidate | Run #115 validates parent only |
+| FG-08 | Not Run for this candidate | Requires post-commit read-back and exact-SHA CI |
+
+**Code-level FULL GO: GO (bounded)** remains the previously recorded code-level assessment; this documentation commit does not extend its evidence.
+
+**Overall product FULL GO: NOT GO / BLOCKED.** FG-06 remains Blocked. Nawasena compatibility remains a separate target-integration assessment and is not a DevTrack product gate.
+
+This addendum is append-only. No historical entry is rewritten. No deployment, preview, SQL, database access, production access, workflow dispatch, manual workflow rerun, merge, release, or publish is performed.

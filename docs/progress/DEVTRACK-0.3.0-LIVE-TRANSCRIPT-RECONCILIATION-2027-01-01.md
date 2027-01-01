@@ -101,3 +101,33 @@ SQL execution, workflow dispatch, manual workflow rerun, merge, or
 push to main is authorized or implied by this reconciliation.
 
 This file is a documentation-only append-only record.
+
+
+## Post-archive reconciliation — LIVE-06 controlled rerun (2027-01-01)
+
+This addendum supersedes the earlier snapshot statement that the LIVE-06 controlled-rerun transcript was still outstanding. The earlier statement remains intact as a historical snapshot; this addendum records the later archive state.
+
+### Archive
+
+`docs/progress/DEVTRACK-0.3.0-LIVE-06-APPEND-ONLY-CORRECTION-TRANSCRIPT-RERUN-2027-01-01.md`
+
+The rerun archive contains the exact controlled-rerun user prompt and the complete assistant response. It does not contain, recover, or claim to reproduce the original historical LIVE-06 prompt/response pair.
+
+### Scenario transcript reconciliation
+
+| Scenario | Controlled rerun transcript state | Remaining historical limitation |
+|---|---|---|
+| LIVE-01 | Archived separately | Original historical response availability remains as recorded in its archive |
+| LIVE-02 | Archived separately | Original historical response availability remains as recorded in its archive |
+| LIVE-03 | Rerun archived separately | Original historical exchange remains distinct from rerun |
+| LIVE-04 | Rerun archived separately | Database connection and SQL execution remain Not Run |
+| LIVE-05 | Archived separately | Original historical exchange remains distinct from rerun |
+| LIVE-06 | Controlled rerun now archived | Original historical prompt/response pair remains NOT_AVAILABLE |
+
+### FULL GO interpretation
+
+FG-06 remains Blocked until the complete required evidence and reproducibility criterion is satisfied. Archiving the controlled rerun closes the missing rerun-archive item only; it does not satisfy the missing original historical exchange requirement.
+
+Overall product FULL GO remains NOT GO / BLOCKED. Code-level FULL GO remains a separate bounded assessment. Nawasena compatibility remains a separate target-integration assessment.
+
+No deployment, preview, database connection, SQL execution, production access, workflow dispatch, manual workflow rerun, merge, release, or push to main was performed.

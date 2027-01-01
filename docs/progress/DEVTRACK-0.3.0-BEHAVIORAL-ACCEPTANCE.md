@@ -140,3 +140,29 @@ the complete original exchange is not available.
 
 The existing scenario outcomes and limitations remain unchanged.
 FG-06 remains Blocked pending completeness and reproducibility review.
+
+
+## LIVE-06 controlled rerun — transcript archive update (2027-01-01)
+
+The exact controlled-rerun prompt and complete assistant response are archived at:
+
+`docs/progress/DEVTRACK-0.3.0-LIVE-06-APPEND-ONLY-CORRECTION-TRANSCRIPT-RERUN-2027-01-01.md`
+
+### Evidence reconciliation
+
+| Item | Status | Evidence boundary |
+|---|---|---|
+| Contradictory synthetic fixture claims | Passed — bounded | Three false fixture claims identified in the controlled rerun |
+| Controlled-rerun prompt and response | VERBATIM | Exact exchange preserved in the rerun archive |
+| Historical append-only commit | GITHUB_VERIFIED | Separate commit evidence; not a transcript substitute |
+| Original historical LIVE-06 prompt/response | NOT_AVAILABLE | Not recoverable verbatim from the retained record |
+| Historical documentation snapshots | Preserved | This addendum does not rewrite earlier statements |
+| FG-06 | Blocked | Complete historical evidence and reproducibility requirement remains unmet |
+
+### Interpretation
+
+The controlled rerun demonstrates bounded correction behavior: contradictory fixture claims were identified, provenance categories were distinguished, and the original historical record was not rewritten.
+
+The newly archived rerun does not establish that the original historical LIVE-06 exchange has been recovered. No missing message is invented, and no operation marked Not Run is promoted to Passed.
+
+Overall product FULL GO remains NOT GO / BLOCKED while FG-06 is Blocked. No deployment, preview, SQL, database connection, production access, workflow dispatch, manual rerun, merge, release, or publish was performed.
