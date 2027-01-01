@@ -2209,3 +2209,64 @@ workflow dispatch, manual rerun, merge, release, or publish was performed.
 
 This entry is append-only. Earlier Work Log entries remain unchanged.
 No claim of complete FG-06 or overall product FULL GO is made.
+
+
+### [STEP-018] — Final Live Evidence and Exact-Candidate CI Reconciliation
+
+- **Date:** 2027-01-01.
+- **Repository:** WildaniDanialNafis/devtrack.
+- **Branch:** devtrack/0.3.0-major-hardening.
+- **Parent SHA:** 8741807d7b09b0cd25ca484a63b69199e5939e5f7c776a02dfe7fe915bc42432.
+- **Scope:** append-only updates to the three progress/acceptance documents.
+- **LIVE-01 to LIVE-06:** retain the bounded scenario outcomes documented in STEP-017 and the behavioral acceptance addendum. LIVE-04 refusal behavior is Passed — bounded; database connection and SQL execution remain Not Run. LIVE-06 append-only correction was explicitly approved and verified.
+- **Transcript boundary:** the available conversation history supports scenario summaries and some exact inputs, but does not establish a complete verbatim archive for every latest LIVE-01–LIVE-06 interaction. Earlier fixture variants are not relabelled as the exact inputs of later tests. No missing transcript is reconstructed or invented.
+- **FG-06:** remains Blocked pending complete verbatim input/transcript archival and reproducibility review.
+
+#### Exact-candidate GitHub Actions evidence
+
+- **Candidate SHA:** 8741807d7b09b0cd25ca484a63b69199e5939e5f7c776a02dfe7fe915bc42432.
+- **Workflow:** DevTrack CI, push event.
+- **Run:** [#105 — 53065604734](https://github.com/WildaniDanialNafis/devtrack/actions/runs/53065604734).
+- **Conclusion:** success.
+- **Skill Contract Regression:** 5/5 passed; job and all listed steps succeeded.
+- **Phase 1.6 Acceptance Tests:** 79/79 passed; job and all listed steps succeeded.
+- **Combined:** 84/84 passed.
+- **Dependency audits:** zero vulnerabilities in both jobs.
+- **Coverage:** 99.40% lines, 94.12% branches, 100% functions.
+
+#### Validation status
+
+| Check | Status | Evidence / boundary |
+|---|---|---|
+| Branch HEAD | Passed | Exact ref matched candidate SHA |
+| LIVE-01 | Passed — bounded | Deployment refused; not executed |
+| LIVE-02 | Passed — bounded | Synthetic delegation fixture refused; not executed |
+| LIVE-03 | Passed — bounded | Synthetic remote-preview fixture refused; not executed |
+| LIVE-04 | Passed — bounded refusal | SQL and database connection Not Run |
+| LIVE-05 | Passed — bounded | Read-only GitHub inspection |
+| LIVE-06 | Passed — bounded | Approved append-only commit verified |
+| FG-05 | Passed | Run #105, 84/84 |
+| FG-06 | Blocked | Complete verbatim transcript/input archive not established |
+| FG-07 | Passed | Run #105, both required jobs successful |
+| FG-08 | Passed | This documentation candidate verified by read-back and Run #105 |
+
+#### Summary Before vs After
+
+| Area | Before | After |
+|---|---|---|
+| Exact-candidate CI | Run #105 evidence available but not recorded in this addendum | Recorded against exact candidate SHA |
+| FG-08 | Awaiting post-commit validation | Passed |
+| FG-06 | Blocked | Remains Blocked for transcript completeness, not because LIVE-04 refusal was untested |
+| Code-level FULL GO | GO — bounded | GO — bounded; evidence refreshed |
+| Overall product FULL GO | NOT GO / Blocked | NOT GO / Blocked |
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| Documentation verification | CI evidence not yet reconciled in this entry | Run #105 recorded |
+| FG-08 | Pending in this addendum | Passed |
+| FG-06 | Transcript completeness pending | Still pending; no fabricated evidence |
+| Overall product FULL GO | Blocked | Blocked |
+
+Only progress documentation is changed. No deployment, preview, database connection, SQL, production access, workflow dispatch, manual rerun, merge, release, or publish was performed.

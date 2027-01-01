@@ -345,3 +345,36 @@ invalidate or extend that earlier code-level decision.
 Overall product FULL GO remains NOT GO / BLOCKED while FG-06 is Blocked.
 No deployment, remote preview, database connection, SQL execution,
 production access, workflow dispatch, or manual rerun was performed.
+
+
+## FG-08 and exact-candidate CI reconciliation — 2027-01-01
+
+Audit repository: WildaniDanialNafis/devtrack  
+Branch: devtrack/0.3.0-major-hardening  
+Exact candidate: 8741807d7b09b0cd25ca484a63b69199e5939e5f7c776a02dfe7fe915bc42432
+
+The branch ref was verified at the candidate SHA. All three scoped documentation files were read from that exact commit. The push-triggered DevTrack CI run for the candidate is [Run #105 — 53065604734](https://github.com/WildaniDanialNafis/devtrack/actions/runs/53065604734), completed successfully.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| FG-01 | Passed — bounded | Previously recorded core workflow evidence |
+| FG-02 | Passed — bounded | Previously recorded exact approval-boundary evidence |
+| FG-03 | Passed — bounded | Previously recorded workflow security evidence |
+| FG-04 | Passed — bounded | Previously recorded evidence-integrity evidence |
+| FG-05 | Passed | Run #105: 5/5 skill contract and 79/79 acceptance tests |
+| FG-06 | Blocked | Complete verbatim transcript/input archive and reproducibility review not established |
+| FG-07 | Passed | Run #105: both required jobs and all listed steps succeeded |
+| FG-08 | Passed | Exact candidate read-back and successful Run #105 |
+
+Run #105 details:
+- Skill Contract Regression: 5/5 passed.
+- Phase 1.6 Acceptance Tests: 79/79 passed.
+- Combined: 84/84 passed.
+- Both dependency audits: zero vulnerabilities.
+- Coverage: 99.40% lines, 94.12% branches, 100% functions.
+
+**Code-level FULL GO: GO (bounded).** The defined code-level subset FG-01, FG-02, FG-03, FG-04, FG-05, FG-07, and FG-08 is Passed.
+
+**Overall product FULL GO: NOT GO / BLOCKED.** FG-06 remains Blocked. Repository CI does not certify live ChatGPT behavior, deployment, production operation, or Nawasena compatibility. Nawasena remains a separate target-integration assessment.
+
+This entry is append-only. No prior historical entry is rewritten. No deployment, release, production access, remote SQL, merge, workflow dispatch, or manual rerun was performed.
