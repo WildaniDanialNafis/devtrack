@@ -345,8 +345,20 @@ export function auditWorkflowSource(source = "") {
     [...value.matchAll(/\$\{\{\s*env\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)];
 
   const referencesShellVariable = (command, name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\  const referencesShellVariable = (command, name) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp("\\$(?:\\{" + escaped + "\\}|" + escaped + "(?![A-Za-z0-9_]))").test(command);
+  };");
+    const bashReference = new RegExp(
+      "\\$(?:\\{" + escaped + "(?:(?::[-+=?]|[-+=?])[^}]*)?\\}|" +
+        escaped + "(?![A-Za-z0-9_]))"
+    );
+    const powershellReference = new RegExp(
+      "\\$env:" + escaped + "(?![A-Za-z0-9_])",
+      "i"
+    );
+
+    return bashReference.test(command) || powershellReference.test(command);
   };
 
   // Resolve the effective variable by GitHub Actions precedence:
