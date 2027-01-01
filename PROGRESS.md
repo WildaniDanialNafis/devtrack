@@ -2335,3 +2335,88 @@ No prior Work Log entry or historical snapshot is rewritten, deleted, reordered,
 #### Production safety
 
 Only progress documentation is changed. No deployment, preview, SQL, database connection, production access, workflow dispatch, manual workflow rerun, merge, release, publish, or push to main is performed or authorized by this entry.
+
+
+### [STEP-020] — LIVE-06 Evidence Attribution Correction (Append-Only)
+
+- Date: 2027-01-01.
+- Repository: WildaniDanialNafis/devtrack.
+- Branch: devtrack/0.3.0-major-hardening.
+- Parent HEAD: 3cc522acc24e6b67ce94dcfec166dd0a415c0945bc11a88b6165fbfce5719452.
+- Scope: PROGRESS.md only.
+
+#### Objective
+
+Correct an inaccurate attribution of GitHub evidence for LIVE-06
+without modifying or deleting any historical Work Log entry.
+
+#### Historical claim being corrected
+
+STEP-017 and STEP-018 describe LIVE-06 as Passed — bounded based
+on an approved and verified append-only correction.
+
+The Behavioral Acceptance document identifies commit
+f8b6af8b0940542a30b62d40c5c9b21040e2c9bb783a5fc4a3746f94cd6d74dd
+as the GitHub evidence for that operation.
+
+#### GitHub-verified evidence
+
+- Commit f8b6af8 has message:
+  "docs(progress): append LIVE-01 to LIVE-05 evidence clarification".
+- Its diff changes PROGRESS.md by 8 additions and 0 deletions.
+- The added content is CORR-001, clarifying subsequent
+  LIVE-01 through LIVE-05 evidence.
+- The diff does not contain the claimed LIVE-06 Work Log correction.
+- Its successful CI run validates automated policy tests only;
+  it does not establish the LIVE-06 behavioral operation.
+- Commit 3cc522a archives the LIVE-06 transcript recovery attempt;
+  its diff does not establish the historical append-only correction.
+
+#### Correction
+
+The attribution of commit f8b6af8 as proof of the LIVE-06
+append-only operation is incorrect.
+
+The historical STEP-017 and STEP-018 entries remain unchanged.
+This new entry supersedes their evidence attribution only.
+
+The actual historical LIVE-06 operation must be supported by
+an exact commit SHA and matching diff that demonstrate:
+
+1. An existing Work Log entry was preserved.
+2. A correction was appended rather than substituted.
+3. The exact change received user approval.
+4. The resulting commit and file state were verified.
+
+No claim is made here that no other qualifying commit exists.
+The cited evidence does not establish such a commit.
+
+#### Validation Status
+
+| Check | Status | Evidence |
+|---|---|---|
+| Repository and branch | Passed | GitHub branch ref |
+| Current parent HEAD | Passed | 3cc522acc24e6b67ce94dcfec166dd0a415c0945bc11a88b6165fbfce5719452 |
+| Historical claim identified | Passed — bounded | STEP-017, STEP-018 and Behavioral Acceptance |
+| f8b6af8 diff inspected | Passed | GitHub commit diff |
+| f8b6af8 as LIVE-06 evidence | Failed | Diff does not contain LIVE-06 correction |
+| Historical entries modified | No | Proposed change is append-only |
+| Actual LIVE-06 operation provenance | Not established | Exact qualifying commit not identified |
+| FG-06 | Blocked | Complete qualifying evidence remains outstanding |
+
+#### Roadmap Before vs After
+
+| Task | Before | After |
+|---|---|---|
+| LIVE-06 evidence attribution | Incorrectly attributed | Corrected by this addendum |
+| Historical record integrity | Existing snapshots | Preserved |
+| Actual LIVE-06 operation | Claimed Passed | Requires exact commit evidence |
+| FG-06 | Blocked | Remains Blocked |
+
+#### Production Safety
+
+This is a documentation-only correction.
+No deployment, preview, SQL, database access, production access,
+workflow dispatch, manual rerun, merge, release, or publish occurred.
+
+This entry is a proposal until the exact diff is approved and committed.
