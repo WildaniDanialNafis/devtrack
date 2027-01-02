@@ -222,15 +222,13 @@ export function assessWorkflowPolicy(input = {}) {
   }
 
   for (const action of actions) {
-    if (action?.thirdParty === false) continue;
-
     const actionMatch = typeof action?.ref === "string"
       ? action.ref.match(/^[^/\s]+\/[^@\s]+@([a-f0-9]+)$/i)
       : null;
     if (!actionMatch || !FULL_COMMIT_SHA.test(actionMatch[1])) {
       return {
         decision: "blocked",
-        reason: "Third-party actions must use a full immutable commit SHA."
+        reason: "All action references must use a full immutable commit SHA."
       };
     }
   }
@@ -338,11 +336,16 @@ export function auditWorkflowSource(source = "") {
     value !== null && typeof value === "object" && !Array.isArray(value);
   const deploymentCommand =
     /\b(wrangler\b[^\n]*(?:deploy|publish|upload)|opennextjs-cloudflare\b[^\n]*deploy|vercel\b[^\n]*(?:--prod|deploy)|netlify\b[^\n]*deploy|terraform\b[^\n]*(?:apply|destroy)|pulumi\b[^\n]*(?:up|destroy)|(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:deploy|release|publish)(?:\s|$)|(?:make|just|task)\s+(?:deploy|release|publish)(?:\s|$)|(?:bash|sh)\s+[^\n]*(?:deploy|release)\.sh\b)/i;
+  const delegatedDeploymentScript =
+    /(?:^|[\s;&|])(?:(?:bash|sh|python(?:[23])?|node|deno|bun|pwsh|powershell)(?:\.exe)?\s+)?(?:\.{1,2}[\\/])?(?:[\w.-]+[\\/])*[\w.-]*(?:deploy|release|publish|ship)[\w.-]*\.(?:sh|bash|py|js|mjs|cjs|ts|ps1|bat|cmd)(?=$|[\s;&|])/im;
   const untrustedExpression =
-    /\$\{\{\s*(?:github\.(?:event|head_ref|ref|ref_name)\b|inputs\.[A-Za-z_][A-Za-z0-9_]*\b)/i;
-  const secretExpression = /\$\{\{\s*secrets\.[A-Za-z_][A-Za-z0-9_]*\b/i;
+    /\$\{\{\s*(?:github(?:\s*\.\s*(?:event|head_ref|ref|ref_name)\b|\s*\[\s*['"](?:event|head_ref|ref|ref_name)['"]\s*\])|inputs(?:\s*\.\s*[A-Za-z_][A-Za-z0-9_]*\b|\s*\[\s*['"][^'"]+['"]\s*\]))/i;
+  const secretExpression =
+    /\$\{\{\s*secrets(?:\s*\.\s*[A-Za-z_][A-Za-z0-9_]*\b|\s*\[\s*['"][^'"]+['"]\s*\])/i;
   const findEnvAliases = value =>
-    [...value.matchAll(/\$\{\{\s*env\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g)];
+    [...value.matchAll(
+      /\$\{\{\s*env(?:\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)|\s*\[\s*['"]([^'"]+)['"]\s*\])\s*\}\}/gi
+    )].map(match => match[1] ?? match[2]);
 
   const resolveShellMode = (step, job, workflow) => {
     const configuredShell =
@@ -403,7 +406,8 @@ export function auditWorkflowSource(source = "") {
 
     if (modes.includes("powershell")) {
       const powershellReference = new RegExp(
-        "\\$env:" + escaped + "(?![A-Za-z0-9_])",
+        "(?:\\$env:" + escaped + "(?![A-Za-z0-9_])|\\$\\{env:" +
+          escaped + "\\})",
         "i"
       );
       if (powershellReference.test(command)) return true;
@@ -451,8 +455,8 @@ export function auditWorkflowSource(source = "") {
     nextVisited.add(name);
     const aliases = findEnvAliases(value);
 
-    for (const alias of aliases) {
-      const result = classifyEnvName(alias[1], scopes, nextVisited);
+    for (const aliasName of aliases) {
+      const result = classifyEnvName(aliasName, scopes, nextVisited);
       if (result.tainted) return result;
     }
 
@@ -465,8 +469,8 @@ export function auditWorkflowSource(source = "") {
       return { tainted: true, cycle: false };
     }
 
-    for (const alias of findEnvAliases(value)) {
-      const result = classifyEnvName(alias[1], scopes);
+    for (const aliasName of findEnvAliases(value)) {
+      const result = classifyEnvName(aliasName, scopes);
       if (result.tainted) return result;
     }
 
@@ -569,7 +573,7 @@ export function auditWorkflowSource(source = "") {
                 if (untrustedExpression.test(command)) {
                   findings.push("Untrusted GitHub context or workflow input is interpolated directly into shell at " + label + ".");
                 }
-                if (/\$\{\{\s*secrets\./i.test(command)) {
+                if (secretExpression.test(command)) {
                   findings.push("Secret context must not be interpolated directly into shell at " + label + ".");
                 }
 
@@ -607,6 +611,8 @@ export function auditWorkflowSource(source = "") {
 
                 if (deploymentCommand.test(command)) {
                   findings.push("Deployment or release command detected at " + label + ".");
+                } else if (delegatedDeploymentScript.test(command)) {
+                  findings.push("Delegated deployment or release script requires manual review and is blocked at " + label + ".");
                 }
               }
 

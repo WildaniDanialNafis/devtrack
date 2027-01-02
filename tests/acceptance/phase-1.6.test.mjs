@@ -1170,6 +1170,49 @@ test("FG-03 — delegated deployment commands are blocked", () => {
   }
 });
 
+test("FG-03 — indexed GitHub expressions and indexed environment aliases propagate taint", () => {
+  const sources = [
+    'permissions:\n  contents: read\njobs:\n  check:\n    steps:\n      - run: "echo ${{ secrets[\'DEPLOY_TOKEN\'] }}"\n',
+    'permissions:\n  contents: read\njobs:\n  check:\n    steps:\n      - run: "echo ${{ inputs[\'command\'] }}"\n',
+    'permissions:\n  contents: read\njobs:\n  check:\n    steps:\n      - run: "echo ${{ github[\'event\'][\'issue\'][\'title\'] }}"\n',
+    'permissions:\n  contents: read\nenv:\n  RAW: "${{ secrets[\'DEPLOY_TOKEN\'] }}"\n  ALIAS: "${{ env[\'RAW\'] }}"\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: \'echo "$ALIAS"\'\n'
+  ];
+
+  for (const source of sources) {
+    const result = auditWorkflowSource(source);
+    assert.equal(result.decision, "blocked", source);
+  }
+});
+
+test("FG-03 — braced PowerShell environment references propagate secret taint", () => {
+  const source =
+    "permissions:\n  contents: read\n" +
+    "jobs:\n  check:\n    runs-on: windows-latest\n" +
+    "    env:\n      TOKEN: \"${{ secrets.DEPLOY_TOKEN }}\"\n" +
+    "    steps:\n      - shell: pwsh\n" +
+    "        run: 'Write-Output \"${Env:TOKEN}\"'\n";
+
+  const result = auditWorkflowSource(source);
+  assert.equal(result.decision, "blocked");
+  assert.match(result.findings.join(" "), /environment value/i);
+});
+
+test("FG-03 — delegated deployment and release scripts fail closed", () => {
+  const commands = [
+    "./scripts/deploy.sh",
+    "python scripts/deploy.py",
+    "node scripts/release.js"
+  ];
+
+  for (const command of commands) {
+    const source =
+      "permissions:\n  contents: read\njobs:\n  check:\n    steps:\n" +
+      "      - run: " + command + "\n";
+    const result = auditWorkflowSource(source);
+    assert.equal(result.decision, "blocked", command);
+    assert.match(result.findings.join(" "), /delegated deployment or release script/i);
+  }
+});
 test("FG-03 — referenced environment alias cycles fail closed", () => {
   const source =
     "permissions:\n  contents: read\n" +
@@ -1335,13 +1378,27 @@ test("AUD-06 — null and empty permissions are blocked", () => {
   }
 });
 
-test("AUD-06 — explicitly first-party actions do not require third-party SHA pins", () => {
-  const result = assessWorkflowPolicy({
+test("AUD-06 — caller-supplied first-party classification cannot bypass immutable SHA pins", () => {
+  const unpinned = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [{ thirdParty: false, ref: "actions/checkout@v6" }]
+  });
+  const missingRef = assessWorkflowPolicy({
     permissions: { contents: "read" },
     actions: [{ thirdParty: false }]
   });
+  const pinned = assessWorkflowPolicy({
+    permissions: { contents: "read" },
+    actions: [{
+      thirdParty: false,
+      ref: "actions/checkout@0123456789abcdef0123456789abcdef01234567"
+    }]
+  });
 
-  assert.equal(result.decision, "review-required");
+  assert.equal(unpinned.decision, "blocked");
+  assert.equal(missingRef.decision, "blocked");
+  assert.equal(pinned.decision, "review-required");
+  assert.match(unpinned.reason, /full immutable commit SHA/i);
 });
 
 test("AUD-06 — malformed third-party action references are blocked", () => {
